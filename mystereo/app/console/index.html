@@ -99,6 +99,21 @@ html.night .band::before{display:none}
 .kb{margin:14px 0 18px;padding:12px 14px 14px;border-radius:12px;background:rgba(0,0,0,.08)}
 html.night .kb,html.dk .kb{background:rgba(255,255,255,.07)}
 .kb-h{font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--mark)}
+/* 0.1.14 · a button can be hidden: its name and link stay, it just leaves the home screen */
+.kb-t{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kb-t .seg{margin:0}
+.kb.off{opacity:.6}
+.kb.off>:not(.kb-t){display:none}
+.keys .key.wide{grid-column:1/-1}
+.keys.none{display:none}
+/* 0.1.14 · Update ready · Reload, like myStereo and Flipside: a Home Screen app often wakes an old copy instead of starting fresh */
+.upd{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 10px);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:12px;background:linear-gradient(180deg,#f6f0e0 0%,#ebe2cb 70%,#d9cfb5 100%);color:#1f2a26;box-shadow:0 0 0 2.5px #2b2b2b,0 4px 0 2.5px #1e1e1e,0 8px 14px rgba(0,0,0,.3);font-size:16px;transform:translateY(-140%);transition:transform .3s}
+.upd.on{transform:none}
+.upd span{flex:1;min-width:0}
+.upd b{color:#b3261e;text-transform:uppercase;letter-spacing:.05em}
+.upd button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:8px 12px;background:#1f2a26;color:#f6efe0;cursor:pointer}
+.upd button.x{background:none;color:#1f2a26;font-size:22px;padding:4px 6px}
+.keys.few{grid-auto-rows:72px;align-content:start;flex:0 1 auto}
 .kb label{margin-top:8px}
 .seg{display:flex;gap:12px;margin:6px 0 8px}
 .seg .chip.on{background:linear-gradient(180deg,#1f2a26,#2f3a36);color:#f6efe0}
@@ -143,7 +158,7 @@ html.custom .band::before{display:none}
 <section class="sheet" id="sheet" hidden>
   <button class="chip done" type="button" id="doneBtn">done</button>
   <h2>settings<span class="red">.</span></h2>
-  <p class="small" id="ver"></p>
+  <p class="small"><span id="ver"></span> · <button class="chip" type="button" id="updBtn">check for update</button></p>
   <div class="seg mode" role="group" aria-label="Light or dark"><button class="chip" type="button" id="lightBtn">light</button><button class="chip" type="button" id="darkBtn">dark</button></div>
   <h3>weather</h3>
   <label for="town">your town</label>
@@ -167,7 +182,7 @@ html.custom .band::before{display:none}
 </section>
 <script>
 (() => {
-const VERSION = 'Console 0.1.13';
+const VERSION = 'Console 0.1.14';
 const KEYS = [['phone', 'phone'], ['messages', 'messages'], ['signal', 'signal'], ['audible', 'audible'], ['podcasts', 'podcasts'], ['finch', 'finch']];
 const LINKS = { phone: 'shortcuts://run-shortcut?name=Console%20Phone', messages: 'shortcuts://run-shortcut?name=Console%20Messages', signal: 'sgnl://', audible: 'audible://', podcasts: 'podcasts://', finch: 'shortcuts://run-shortcut?name=Console%20Finch' };
 const STEREO = '../index.html';   /* myStereo, one folder up; its TAPES key opens Flipside */
@@ -264,7 +279,10 @@ $('strip').onclick = deckUp;
 $('homeBtn').onclick = deckDown;
 /* the six buttons */
 function keysDraw() {
-  $('keys').replaceChildren(...cfg.keys.map((b, i) => { const a = document.createElement('a'); a.className = 'key'; a.href = keyHref(b); a.textContent = b.name; a.dataset.k = i; return a; }));
+  /* 0.1.14 · hidden buttons stay out; one left, or the last of an odd number, goes full width; none, and the keys leave the room to the clock */
+  const on = cfg.keys.map((b, i) => [b, i]).filter(([b]) => !b.off);
+  $('keys').classList.toggle('none', !on.length); $('keys').classList.toggle('few', on.length > 0 && on.length < 5);
+  $('keys').replaceChildren(...on.map(([b, i], j) => { const a = document.createElement('a'); a.className = 'key' + (on.length % 2 && j === on.length - 1 ? ' wide' : ''); a.href = keyHref(b); a.textContent = b.name; a.dataset.k = i; return a; }));
 }
 /* the quote: shown at the bottom, written under set (0.1.7: editing it in place misbehaved on the phone). Tapping it opens set at the box */
 const note = $('note'), quote = $('quote');
@@ -276,7 +294,7 @@ noteDraw();
 function openSheet() {
   $('ver').textContent = VERSION; quote.value = cfg.note || ''; noteDraw();
   $('townNow').textContent = cfg.place ? 'now: ' + cfg.place.name : 'no town set yet';
-  $('keysHow').textContent = ANDROID ? 'Six buttons, yours to name. Each one opens an app on your phone, or a link.' : 'Six buttons, yours to name. Each one opens an app (by a Shortcut, which works for any app) or a link.';
+  $('keysHow').textContent = ANDROID ? 'Six buttons, yours to name. Each one opens an app on your phone, or a link. Hide the ones you don\u2019t need.' : 'Six buttons, yours to name. Each one opens an app (by a Shortcut, which works for any app) or a link. Hide the ones you don\u2019t need.';
   keyEdit(); swatches();
   $('sheet').hidden = false;
 }
@@ -307,7 +325,11 @@ function keyEdit() {
         el('p', { className: 'small', textContent: 'In Shortcuts: + › Add Action › Open App › pick the app. Name the shortcut exactly this.' }));
     const lnk = el('div', {}, el('label', { htmlFor: 'ku-' + n, textContent: 'the link' }), url,
       el('div', { className: 'presets' }, ...(ANDROID ? LINKS_ANDROID : PRESETS).map(([t, u]) => pick(t, () => { b.url = u; delete b.sc; delete b.pkg; }))));
-    return el('div', { className: 'kb' }, el('div', { className: 'kb-h', textContent: 'button ' + (n + 1) }),
+    const show = v => () => { if (v) delete b.off; else b.off = true; done(); keyEdit(); };
+    return el('div', { className: 'kb' + (b.off ? ' off' : '') },
+      el('div', { className: 'kb-t' }, el('div', { className: 'kb-h', textContent: 'button ' + (n + 1) + (b.off ? ' · hidden' : '') }),
+        el('div', { className: 'seg' }, el('button', { type: 'button', className: 'chip' + (b.off ? '' : ' on'), textContent: 'show', ariaPressed: String(!b.off), onclick: show(true) }),
+          el('button', { type: 'button', className: 'chip' + (b.off ? ' on' : ''), textContent: 'hide', ariaPressed: String(!!b.off), onclick: show(false) }))),
       el('label', { htmlFor: 'kn-' + n, textContent: 'name' }), name,
       el('label', { textContent: 'opens' }),
       el('div', { className: 'seg' }, el('button', { type: 'button', className: 'chip' + (isApp ? ' on' : ''), textContent: 'an app', onclick: mode('app') }), el('button', { type: 'button', className: 'chip' + (isApp ? '' : ' on'), textContent: 'a link', onclick: mode('link') })),
@@ -355,7 +377,40 @@ addEventListener('resize', turned); addEventListener('orientationchange', turned
 if (window.visualViewport) visualViewport.addEventListener('resize', turned);
 document.addEventListener('scroll', e => { if (e.target === document || e.target === document.documentElement || e.target === document.body || e.target === deck) pin(); }, { capture: true, passive: true });
 setTimeout(frameIn, 600);   /* myStereo loads quietly so the strip can follow it */
-window.CONSOLE = { cfg, ANDROID, LINKS, strip, deckUp, deckDown, barShow, pin, wxGet, VERSION };
+/* 0.1.14 · a new Console on the site: say so, and reload in place on a tap. version.txt and this page come no-cache from the myStereo address */
+const UPD = { at: 0, ver: null, shut: null };
+const verNum = s => (String(s || '').match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
+const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (x.length < 3 || y.length < 3) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+async function updSite() { const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? ((await r.text()).match(/\d+\.\d+\.\d+/) || [])[0] || null : null; }
+async function updCheck(force) {
+  if (!navigator.onLine || (!force && Date.now() - UPD.at < 5 * 60000)) return;
+  UPD.at = Date.now();
+  try { const v = await updSite(); if (v && verNewer(v, VERSION) && UPD.shut !== v) { UPD.ver = v; updShow(); } } catch {}
+}
+function updShow() {
+  let b = $('upd');
+  if (!b) {
+    b = el('div', { id: 'upd', className: 'upd' }); b.setAttribute('role', 'status'); document.body.appendChild(b);
+    b.addEventListener('click', e => { const t = e.target.closest('[data-upd]'); if (!t) return;
+      if (t.dataset.upd === 'go') { t.textContent = 'reloading…'; location.reload(); } else { UPD.shut = UPD.ver; b.classList.remove('on'); } });
+  }
+  b.replaceChildren(el('span', {}, el('b', { textContent: 'update ready' }), ' · ' + UPD.ver),
+    el('button', { type: 'button', textContent: 'reload' }), el('button', { type: 'button', className: 'x', textContent: '×' }));
+  for (const x of b.querySelectorAll('button')) x.dataset.upd = x.classList.contains('x') ? 'x' : 'go';
+  b.querySelector('.x').setAttribute('aria-label', 'Later');
+  requestAnimationFrame(() => b.classList.add('on'));
+}
+$('updBtn').onclick = async () => {
+  const btn = $('updBtn'); btn.textContent = 'checking…';
+  try { const v = await updSite();
+    if (v && verNewer(v, VERSION)) { UPD.ver = v; UPD.shut = null; updShow(); btn.textContent = v + ' is ready'; }
+    else btn.textContent = v ? 'up to date' : 'can\u2019t reach the site'; }
+  catch { btn.textContent = 'can\u2019t reach the site'; }
+  setTimeout(() => { btn.textContent = 'check for update'; }, 4000);
+};
+setTimeout(() => updCheck(true), 4000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(); });
+window.CONSOLE = { cfg, updCheck, ANDROID, LINKS, strip, deckUp, deckDown, barShow, pin, wxGet, VERSION };
 })();
 </script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2c3c0cf6367140999d0d1c59ae6a5626"}'></script>
