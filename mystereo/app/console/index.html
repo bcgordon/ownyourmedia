@@ -114,6 +114,27 @@ html.night .kb,html.dk .kb{background:rgba(255,255,255,.07)}
 .upd button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:8px 12px;background:#1f2a26;color:#f6efe0;cursor:pointer}
 .upd button.x{background:none;color:#1f2a26;font-size:22px;padding:4px 6px}
 .keys.few{grid-auto-rows:72px;align-content:start;flex:0 1 auto}
+/* and on any screen, the keys give way before the quote does */
+.keys{grid-auto-rows:minmax(44px,1fr)}
+.note{flex:none}
+/* 0.1.15 · a short phone (iPhone 8, 667pt): American Typewriter runs wider and taller than the fallbacks, so the keys pushed the quote over
+   their last row. Below 700pt tall the top half tightens, the keys shrink a little, and the quote keeps its own room under them */
+@media (max-height:700px){
+.frame{padding-top:max(18px,calc(env(safe-area-inset-top) + 4px));padding-bottom:max(14px,calc(env(safe-area-inset-bottom) + 4px))}
+.top{margin-bottom:2px}
+.top .gear{width:44px;height:44px}
+.oym{font-size:30px}
+.clock{font-size:56px;margin-top:0}
+.date{font-size:19px;margin:4px 0 12px}
+.strip{padding:9px 14px 10px;margin-bottom:16px}
+.strip .ttl{font-size:21px;margin:3px 0 1px}
+.strip .sub{font-size:16px}
+.strip .icon{width:54px;height:54px}
+.keys{grid-auto-rows:minmax(46px,1fr);gap:10px;margin-top:12px}
+.keys.few{grid-auto-rows:60px}
+.key{font-size:20px}
+.note{font-size:17px;margin-top:10px}
+}
 .kb label{margin-top:8px}
 .seg{display:flex;gap:12px;margin:6px 0 8px}
 .seg .chip.on{background:linear-gradient(180deg,#1f2a26,#2f3a36);color:#f6efe0}
@@ -182,7 +203,7 @@ html.custom .band::before{display:none}
 </section>
 <script>
 (() => {
-const VERSION = 'Console 0.1.14';
+const VERSION = 'Console 0.1.15';
 const KEYS = [['phone', 'phone'], ['messages', 'messages'], ['signal', 'signal'], ['audible', 'audible'], ['podcasts', 'podcasts'], ['finch', 'finch']];
 const LINKS = { phone: 'shortcuts://run-shortcut?name=Console%20Phone', messages: 'shortcuts://run-shortcut?name=Console%20Messages', signal: 'sgnl://', audible: 'audible://', podcasts: 'podcasts://', finch: 'shortcuts://run-shortcut?name=Console%20Finch' };
 const STEREO = '../index.html';   /* myStereo, one folder up; its TAPES key opens Flipside */
