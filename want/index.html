@@ -434,7 +434,7 @@ html.wprint #cPrint{display:block!important}
   var tag = function (x) { return hash(id + '|' + x.kind + '|' + norm(x.title) + '|' + norm(x.artist)); };
   var qs = function (o) { return new URLSearchParams(o).toString(); };
   var shops = function (x) { var q = (x.artist + ' ' + x.title).trim(); return [['Bandcamp', 'https://bandcamp.com/search?' + qs({ q: q, item_type: x.kind === 'album' ? 'a' : 't' })],
-    ['Qobuz', 'https://www.qobuz.com/us-en/search?' + qs({ q: q })], ['iTunes', 'itunes'], ['7digital', 'https://us.7digital.com/search?' + qs({ q: q })]]; };
+    ['Qobuz', 'https://www.qobuz.com/us-en/search?' + qs({ q: q })], ['iTunes', 'itunes'], ['7digital', 'https://us.7digital.com/search?' + qs({ q: q })], ['Presto', 'https://www.prestomusic.com/search?' + qs({ search_query: q })]]; };
   /* iTunes (Nov 18): the record's page in the iTunes Store with app=itunes, so a phone opens the iTunes Store app (where the Buy button is), not
      Apple Music. Looked up while the page is open (Apple's store search), so the tap opens it right away. Same matching as the app. */
   var IT = {};
