@@ -357,13 +357,13 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <h2>The Knob and Buttons</h2>
     <p class="lead">Turn the knob to scroll. Press its center to choose. The buttons around it do the rest.</p>
     <figure class="ctlfig">
-      <svg viewBox="0 0 340 360" role="img" aria-label="myStereo controls: a row of five buttons with Back in the middle, the knob below it with Select in the center, and previous, play or pause, and next along the bottom">
+      <svg viewBox="0 0 340 360" role="img" aria-label="myStereo controls: the four inputs, Music, Tapes, Vinyl and Video, then Home, Back and More, the knob below them with Select in the center, and previous, play or pause, and next along the bottom">
         <g font-family="Source Sans 3, Helvetica, Arial, sans-serif" font-weight="700" font-size="11" text-anchor="middle">
-          <rect x="20" y="20" width="56" height="34" rx="5" fill="#2c2c30"/><text x="48" y="43" fill="#ece8df">HOME</text>
-          <rect x="82" y="20" width="56" height="34" rx="5" fill="#2c2c30"/><text x="110" y="43" fill="#ece8df">VIDEO</text>
-          <rect x="144" y="20" width="56" height="34" rx="5" fill="#5FE3C6"/><text x="172" y="43" fill="#141414">‹ BACK</text>
-          <rect x="206" y="20" width="56" height="34" rx="5" fill="#2c2c30"/><text x="234" y="43" fill="#ece8df">EXTRAS</text>
-          <rect x="268" y="20" width="56" height="34" rx="5" fill="#2c2c30"/><text x="296" y="43" fill="#ece8df">SETUP</text>
+          <rect x="20" y="8" width="304" height="30" rx="6" fill="#16171a"/>
+          <circle cx="36" cy="23" r="4" fill="#5FE3C6"/><text x="64" y="27" fill="#ece8df">MUSIC</text><circle cx="108" cy="23" r="4" fill="#55575c"/><text x="136" y="27" fill="#9a9da2">TAPES</text><circle cx="180" cy="23" r="4" fill="#55575c"/><text x="207" y="27" fill="#9a9da2">VINYL</text><circle cx="252" cy="23" r="4" fill="#55575c"/><text x="280" y="27" fill="#9a9da2">VIDEO</text>
+          <rect x="20" y="44" width="92" height="34" rx="5" fill="#2c2c30"/><text x="66" y="66" fill="#ece8df">HOME</text>
+          <rect x="118" y="44" width="108" height="34" rx="5" fill="#5FE3C6"/><text x="172" y="66" fill="#141414">‹ BACK</text>
+          <rect x="232" y="44" width="92" height="34" rx="5" fill="#2c2c30"/><text x="278" y="66" fill="#ece8df">⋯ MORE</text>
         </g>
         <g stroke="#9a9da2" stroke-width="3" stroke-linecap="round"><path d="M172 92v12" transform="rotate(-150 172 186)"/><path d="M172 92v12" transform="rotate(-125 172 186)"/><path d="M172 92v12" transform="rotate(-100 172 186)"/><path d="M172 92v12" transform="rotate(-75 172 186)"/><path d="M172 92v12" transform="rotate(-50 172 186)"/><path d="M172 92v12" transform="rotate(-25 172 186)"/><path d="M172 92v12" transform="rotate(0 172 186)"/><path d="M172 92v12" transform="rotate(25 172 186)"/><path d="M172 92v12" transform="rotate(50 172 186)"/><path d="M172 92v12" transform="rotate(75 172 186)"/><path d="M172 92v12" transform="rotate(100 172 186)"/><path d="M172 92v12" transform="rotate(125 172 186)"/><path d="M172 92v12" transform="rotate(150 172 186)"/></g>
         <circle cx="172" cy="186" r="76" fill="#3a3a40" stroke="#000" stroke-width="2"/>
@@ -382,17 +382,18 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <dl class="terms">
       <div><dt>Select</dt><dd>Press the center of the knob to choose what’s highlighted. On Now Playing it says <b>Mode</b>; on a record it turns the sleeve over.</dd></div>
       <div><dt>Back</dt><dd>The lit button in the middle of the row. It’s the same reach for a left or right thumb.</dd></div>
-      <div><dt>Home</dt><dd>Back to the main menu, the screen labeled myStereo, from anywhere.</dd></div>
-      <div><dt>Video</dt><dd>Your Plex movies and shows.</dd></div>
-      <div><dt>Extras, Setup</dt><dd>Jump straight to that part of myStereo from anywhere. The one you’re in lights up.</dd></div>
+      <div><dt>Home</dt><dd>Back to the top of the input you’re on, from anywhere.</dd></div>
+      <div><dt>⋯ More</dt><dd>The once-in-a-while things: <b>Play On</b>, the <b>Sleep Timer</b>, <b>Settings</b>, <b>Help &amp; Extras</b> (How to Use, Games, the Want List, Alpha) and <b>Join the Club</b>.</dd></div>
       <div><dt>Previous, Play / Pause, Next</dt><dd>The three buttons along the bottom. Previous restarts the song first, then goes back a song.</dd></div>
     </dl>
-    <h3>Music, Tapes, Vinyl</h3>
-    <p>The three inputs under the screen, like the input buttons on a receiver. The one you’re listening to lights up.</p>
+    <div class="note"><b>On the Duo,</b> the row is <b>HOME</b> · <b>VIDEO</b> · <b>BACK</b> · <b>EXTRAS</b> · <b>SETUP</b>. Home goes to the main menu (Music, Tapes, Vinyl, Play On and the rest), Extras has Games and the Sleep Timer, and Setup is Settings.</div>
+    <h3>Music, Tapes, Vinyl, Video</h3>
+    <p>The four inputs under the screen, like the input buttons on a receiver. The one you’re on lights up.</p>
     <dl class="terms">
       <div><dt>Music</dt><dd>Your library: artists, albums, playlists and everything else. See <a href="#music">Finding Music</a>.</dd></div>
       <div><dt>Tapes</dt><dd>Your mixtapes, on Flipside’s cassette deck. See <a href="#tapes">Tapes</a>.</dd></div>
       <div><dt>Vinyl</dt><dd>Whole albums on the turntable, a side at a time. See <a href="#vinyl">Vinyl</a>.</dd></div>
+      <div><dt>Video</dt><dd>Your Plex movies and TV shows. See <a href="#videos">Videos</a>.</dd></div>
     </dl>
     <h3>The source light</h3>
     <p>The little light at the top of the screen, next to the clock, says where the music is coming from.</p>
@@ -434,9 +435,9 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <dl class="terms">
       <div><dt>Genres</dt><dd>Every genre in your library. Pick one for <b>Shuffle Songs</b>, or browse its Artists, Albums, and Songs.</dd></div>
       <div><dt>This phone</dt><dd>Music stored on this phone (albums you saved from Plex and files you added) is in <b>Music</b> when the source light says <b>PHONE</b>. Tap the light to switch.</dd></div>
-      <div><dt>♥ For a Tape</dt><dd>On the main menu: the songs you’ve saved with <span class="key">♥ TAPE</span> for your next mixtape.</dd></div>
+      <div><dt>♥ For a Tape</dt><dd>In Music: the songs you’ve saved with <span class="key">♥ TAPE</span> for your next mixtape.</dd></div>
       <div><dt>Search</dt><dd>Type with the iPhone keyboard. Results show genres, artists, albums, and songs.</dd></div>
-      <div><dt>Shuffle Songs</dt><dd>On the main menu. Plays your library in random order.</dd></div>
+      <div><dt>Shuffle All</dt><dd>In Music. Plays your library in random order.</dd></div>
       <div><dt>Now Playing bar</dt><dd>Shows on every menu while music plays. Tap it to jump to Now Playing.</dd></div>
     </dl>
     <h3>On Phone: music with no signal, no data</h3>
@@ -536,7 +537,7 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <h2>Widescreen and Cover Flow</h2>
     <p class="lead">Turn your iPhone sideways and myStereo fills the screen: the song in big letters, with the album, the turntable or the tape beside it.</p>
     <ol class="steps">
-      <li>Turn your phone sideways. You can also choose <b>Widescreen Mode</b> on the main menu.</li>
+      <li>Turn your phone sideways. You can also choose <span class="path">⋯ More › Settings › Widescreen Mode</span>.</li>
       <li>Tap the screen for the keys along the bottom: <span class="key">⏮</span> <span class="key">▶ PLAY</span> <span class="key">⏭</span>. On a record you get <span class="key">⇄ FLIP</span>, <span class="key">≡ SIDES</span> and <span class="key">◉</span> for the turntable instead of skipping. Tap the album cover to turn the sleeve over, and tap it again to turn it back.</li>
       <li><span class="key">◐</span> changes the look. Turn your phone upright, or press <span class="key">✕</span>, to go back.</li>
     </ol>
@@ -559,7 +560,7 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <h2>Videos</h2>
     <p class="lead">Your movies and TV shows, right on the big display.</p>
     <ol class="steps">
-      <li>Choose <span class="path">Videos</span> on the main menu, then <b>Movies</b>, <b>TV Shows</b>, or <b>Continue Watching</b>.</li>
+      <li>Press <b>VIDEO</b>, then <b>Movies</b>, <b>TV Shows</b>, or <b>Continue Watching</b>.</li>
       <li>Pick something. It starts playing right on the display.</li>
       <li>Turn your iPhone sideways to watch full screen. Tap the video to show the controls.</li>
     </ol>
@@ -579,11 +580,11 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <p class="lead">Use myStereo as a remote for Plexamp anywhere in the house.</p>
     <ol class="steps">
       <li>Make sure Plexamp is open on the other device.</li>
-      <li>Go to <span class="path">Play On</span> and choose it. A checkmark shows your pick.</li>
+      <li>Go to <span class="path">⋯ More › Play On</span> and choose it. A checkmark shows your pick.</li>
       <li>Everything you play now plays there. Choose <b>This myStereo</b> to play on your phone again.</li>
     </ol>
     <h3>AirPlay and Bluetooth</h3>
-    <p>Choose <span class="path">Play On › AirPlay &amp; Bluetooth</span> and your iPhone’s own speaker list pops up: HomePods, Apple TVs, AirPlay speakers, Bluetooth headphones and car stereos. Pick one and myStereo keeps playing there. It works for videos too.</p>
+    <p>Choose <span class="path">⋯ More › Play On › AirPlay &amp; Bluetooth</span> and your iPhone’s own speaker list pops up: HomePods, Apple TVs, AirPlay speakers, Bluetooth headphones and car stereos. Pick one and myStereo keeps playing there. It works for videos too.</p>
     <div class="note"><b>Plexamp or AirPlay?</b> Plexamp sends the music from your server straight to that device, so your phone is only the remote. AirPlay and Bluetooth stream from your phone, so keep myStereo open nearby.</div>
   </section>
 
@@ -591,7 +592,7 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <p class="num">Chapter 10</p>
     <h2>Extras</h2>
     <h3>Games</h3>
-    <p>Choose <b>Extras › Games</b>. There are four, and myStereo remembers your best score in each.</p>
+    <p>Choose <span class="path">⋯ More › Help &amp; Extras › Games</span>. There are four, and myStereo remembers your best score in each.</p>
     <p><b>Brick.</b> The classic. Turn the knob or drag on the screen to move the paddle. Press the center to launch the ball.</p>
     <p><b>Music Quiz.</b> myStereo plays a few seconds from a random song in your library. Pick its name from four choices. The faster you answer, the more points you get. Ten songs a round. It plays on your phone, so it needs your Plex library, not the demo.</p>
     <p><b>Snake.</b> Eat the dots to grow, and don’t hit the walls or your own tail. The knob becomes a d-pad with arrows on it: press its top, bottom, left or right edge to go that way. ⏮ and ⏭ still turn left and right, arrow keys work on a computer, and on the screen you can swipe the way you want to go. Press the center or tap to pause.</p>
@@ -603,7 +604,7 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <h3>Secrets</h3>
     <p>Two surprises are hidden in the controls: one in the knob, one in the Back button. Patience helps with both.</p>
     <h3>Sleep Timer</h3>
-    <p>Choose 15, 30, 45, or 60 minutes, or <b>End of Song</b>. A small moon appears in the top bar while it’s set.</p>
+    <p>In <span class="path">⋯ More › Sleep Timer</span>, choose 15, 30, 45, or 60 minutes, or <b>End of Song</b>. A small moon appears in the top bar while it’s set.</p>
     <div class="note"><b>Falling asleep to Plexamp in another room?</b> The timer works most reliably when music is playing on your phone itself.</div>
   </section>
 
@@ -672,36 +673,35 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
   <section class="ch" id="desktop">
     <p class="num">Chapter 12</p>
     <h2>Desktop Mode</h2>
-    <p class="lead">On a computer, myStereo opens up into a walnut console built for a mouse. The turntable sits on the left, the cassette deck on the right, the display in the middle, and your whole library below. There’s no knob to turn. Everything is a click.</p>
-    <figure><img class="shot" src="guide-desktop.jpg" alt="myStereo in Desktop Mode: a walnut console with a turntable, the song display and a cassette deck across the top, and below it the library list, a wall of album covers and the Now Playing column"><figcaption>Desktop Mode: albums as a wall of covers, the song that’s playing on the right.</figcaption></figure>
+    <p class="lead">On a computer or an iPad, myStereo opens up into a walnut stereo built for a mouse or a finger. What’s playing and the knob sit across the top, and your albums fill the space below. Everything is a click or a tap.</p>
+    <figure><img class="shot" src="guide-desktop.jpg" alt="myStereo in Desktop Mode: a walnut band across the top with the album cover, the song, the play keys and a knob marked Music, Tapes, Vinyl and Video, and below it the chips and the album's songs"><figcaption>Desktop Mode: what’s playing across the top, your music below.</figcaption></figure>
     <h3>Turn it on</h3>
     <ol class="steps">
-      <li>Open myStereo in a browser on your computer.</li>
+      <li>Open myStereo in a browser on your computer. On an iPad it’s already on.</li>
       <li>Click <b>Switch to Desktop Mode</b> under the player, or go to <span class="path">Settings › Look › Widescreen &amp; Desktop › Desktop Mode</span>.</li>
       <li>myStereo remembers your choice. Next time it opens straight onto your albums.</li>
     </ol>
     <h3>Across the top</h3>
     <dl class="terms">
-      <div><dt>Inputs</dt><dd><b>MUSIC</b>, <b>TAPES</b>, <b>VINYL</b> and <b>VIDEO</b>, under the display. Click one to switch the whole window over to it.</dd></div>
-      <div><dt>Turntable</dt><dd>Click it to go to Vinyl. With a record on, it spins and shows which side is up.</dd></div>
-      <div><dt>Cassette deck</dt><dd>Click it to go to Tapes. With a tape playing, the tape’s name is on the cassette.</dd></div>
-      <div><dt>Display</dt><dd>The cover, the song and the artist, with a line underneath. Click the line to jump ahead. Click the artist to switch to the album name. Click the time to switch between time left and total time.</dd></div>
-      <div><dt>Source light</dt><dd>The little light that says <b>PLEX</b> or <b>PHONE</b>. If you use both, click it to switch where your music comes from.</dd></div>
-      <div><dt>Stars</dt><dd>Click one to rate the song. Click the same star again to take one away. Records don’t get stars.</dd></div>
-      <div><dt>Play buttons and volume</dt><dd>Previous, play or pause, and next on the left. Volume on the right.</dd></div>
+      <div><dt>The cover</dt><dd>What’s playing. It says <b>CLICK FOR SONGS</b> (<b>TAP</b> on an iPad): click it to see every song on the album and jump to one. Click it again to go back.</dd></div>
+      <div><dt>The song</dt><dd>The song and the artist, with the time underneath.</dd></div>
+      <div><dt>Play keys</dt><dd>Previous, play or pause, and next. <b>♥ Save</b> puts the song on a playlist.</dd></div>
+      <div><dt>The knob</dt><dd><b>MUSIC</b>, <b>TAPES</b>, <b>VINYL</b> and <b>VIDEO</b> sit around it. Click the one you want and the whole window switches over. <b>TAPES</b> opens Flipside right in the window.</dd></div>
+      <div><dt>Source light</dt><dd>The little light by the name that says <b>PLEX</b> or <b>PHONE</b>. If you use both, click it to switch where your music comes from.</dd></div>
     </dl>
     <h3>Down below</h3>
     <dl class="terms">
-      <div><dt>Library list</dt><dd>On the left: search at the top, then the menu for whichever input is on (Playlists, Artists, Albums and the rest for Music). Play On, Extras, Settings and Alpha are at the bottom.</dd></div>
-      <div><dt>The wall</dt><dd>Albums show as covers. Movies and TV shows show as posters, with a red line under anything you’ve started. Click one to open it. Click the title above to go back.</dd></div>
-      <div><dt>Now Playing</dt><dd>The right column lists the songs on what’s playing. Click any song to jump to it. With a record on, you get Side A, Side B and the rest, plus the color of the pressing.</dd></div>
-      <div><dt>Tapes</dt><dd>Press <b>TAPES</b> and Flipside opens right in the window, and the name across the top changes to Flipside. Pick a tape from the rack and it plays through the same buttons.</dd></div>
+      <div><dt>Chips</dt><dd><b>Albums</b>, <b>Artists</b>, <b>Playlists</b> and <b>More ▾</b>: the parts of the input you’re on. Click the title above a list to go back.</dd></div>
+      <div><dt>The wall</dt><dd>Albums show as covers, and movies and TV shows as posters. Click one to open it.</dd></div>
+      <div><dt>Search and ＋ Add Music</dt><dd>The magnifying glass searches the input you’re on. <b>＋ Add Music</b> brings in songs from your computer, or signs you in to Plex.</dd></div>
+      <div><dt>⋯</dt><dd>The button at the far right: <b>Play On</b>, the <b>Sleep Timer</b>, <b>Widescreen</b>, <b>Mini Player</b> and <b>Phone View</b> (on a computer), <b>Extras</b> (Games), <b>Settings</b> and the <b>Welcome Screen</b>.</dd></div>
+      <div><dt>Keyboard</dt><dd>The arrow keys move, <b>Enter</b> opens, <b>Esc</b> goes back, and <b>Space</b> plays or pauses.</dd></div>
     </dl>
     <h3>The Mini Player</h3>
     <figure><img class="shot" src="guide-mini.png" alt="The Mini Player: a small walnut bar with the album cover, the song, play buttons, the source light and volume"><figcaption>The whole stereo in one walnut bar.</figcaption></figure>
-    <p>Click the <b>Mini Player</b> button next to the volume. In Chrome and Edge, the Mini Player floats in its own small window above everything else, and the big window says <b>Playing in the Mini Player</b>. Close it, or click <b>Bring it back</b>, to return. In Safari and Firefox, the window shrinks to just the bar. Click the button again for the full player.</p>
-    <p>The phone button next to the Mini Player takes you back to the handheld player.</p>
-    <div class="note"><b>Good to know:</b> In a narrower window, the turntable, the deck and the Now Playing column step aside so the library has room. Widen the window and they come back. Make it really small and myStereo switches to the handheld player on its own, then comes back when there’s room again.</div>
+    <p>Choose <span class="path">⋯ › Mini Player</span>. In Chrome and Edge, the Mini Player floats in its own small window above everything else, and the big window says <b>Playing in the Mini Player</b>. Close it, or click <b>Bring it back</b>, to return. In Safari and Firefox, the window shrinks to just the bar.</p>
+    <p><span class="path">⋯ › Phone View</span> takes you back to the handheld player.</p>
+    <div class="note"><b>Good to know:</b> make the window really small and myStereo switches to the handheld player on its own, then comes back when there’s room again.</div>
   </section>
 
   <section class="ch" id="elite">
