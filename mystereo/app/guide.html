@@ -8,13 +8,6 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <style>body{margin:0}</style>
 <title>myStereo User’s Guide</title>
-<script>
-/* Elite: opened as guide.html?ed=elite, or from inside the myStereo Elite app */
-(() => { let el = new URLSearchParams(location.search).get('ed') === 'elite';
-  try { el = el || window.parent.MYPOD_EDITION === 'elite'; } catch (e) {}
-  if (el) { document.documentElement.classList.add('elite'); document.title = 'myStereo User’s Guide · Musaka Edition';
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = '#000000'; } })();
-</script>
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,7 +84,6 @@ dl.terms .path{white-space:normal}
 
 /* figures: little iPod screens */
 figure{margin:22px 0}
-img.shot.el-only{display:none}html.elite img.shot.el-only{display:block}html.elite img.shot.std-only{display:none}
 img.shot{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:10px;box-shadow:0 10px 30px -12px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.08)}
 figcaption{font-size:15px;color:var(--gray);margin-top:8px;text-align:center}
 .lcd{width:min(300px,100%);margin:0 auto;border:9px solid #26282b;border-radius:6px;background:#fff;overflow:hidden;font-weight:600;font-size:17px;box-shadow:0 1px 0 #fff,0 10px 30px -14px rgba(0,0,0,.45)}
@@ -116,6 +108,27 @@ figcaption{font-size:15px;color:var(--gray);margin-top:8px;text-align:center}
 .lcd.dark{background:#16181b;color:#f2f3f5}
 .lcd.dark .lcd-bar{background:linear-gradient(#3a3e44,#24272c);border-bottom-color:#0b0c0e}
 .lcd.dark .lcd-row span{color:#a7adb5}
+/* the app's own screens: Club (the default), Dark and Mini LCD */
+.lcd.club{background:#f4ede0;color:#1c1b19;text-transform:uppercase;letter-spacing:.02em}
+.lcd.club .lcd-bar{background:#1c1b19;color:#f4ede0;border-bottom:0;box-shadow:0 4px 0 #e0412f,0 6px 0 #d9a441,0 8px 0 #1c1b19;margin-bottom:8px}
+.lcd.club .lcd-bar i{color:#f4ede0}
+.lcd.club .lcd-row span{color:#6b665c}
+.lcd.club .lcd-row.sel{background:#1c1b19;color:#f4ede0;box-shadow:inset 4px 0 0 #e0412f}
+.lcd.club .lcd-row.sel span{color:#d9a441}
+.lcd.club .lcd-row.dim{color:#a39c8e}
+.lcd.club .lcd-strip{background:#1c1b19;color:#f4ede0;border-top:0;text-transform:none}
+.lcd.club .lcd-strip b{color:#d9a441}
+.lcd.dark{background:linear-gradient(#121214,#070708);color:#f2f2f2;text-transform:uppercase}
+.lcd.dark .lcd-bar{background:transparent;color:#f2f2f2;border-bottom:1px solid #2a2a2e}
+.lcd.dark .lcd-row.sel{background:#f2f2f2;color:#0b0b0c}
+.lcd.dark .lcd-row.sel span{color:#0b0b0c}
+.lcd.mini{background:linear-gradient(#c3d1dc,#a9bac8);color:#132230;text-transform:uppercase}
+.lcd.mini .lcd-bar{background:transparent;color:#132230;border-bottom:2px solid #132230}
+.lcd.mini .lcd-row span{color:#132230}
+.lcd.mini .lcd-row.sel{background:#132230;color:#c3d1dc}
+.lcd.mini .lcd-row.sel span{color:#c3d1dc}
+.swatches li.arch{color:var(--light)}
+.swatches li.arch small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .pair .lcd{font-size:13px;border-width:6px;min-width:0}
 .pair .lcd-row{padding:5px 7px}
 .pair .lcd-bar{padding:3px 4px;grid-template-columns:.6em 1fr .6em}
@@ -145,108 +158,6 @@ footer .club{display:flex;align-items:center;justify-content:center;gap:10px;mar
 @media (max-width:380px){.pair{grid-template-columns:1fr}.modes{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
 
-/* ---------- myStereo Elite: Starship Console edition of the guide (html.elite) ---------- */
-html.elite{--paper:#000;--ink:#ffcc99;--gray:#e8c9a8;--light:#9999ff;--rule:#2a2a44;--wash:#14142a;--blue:#9999ff;
-  --lc-peach:#ffcc99;--lc-orange:#ff9966;--lc-lilac:#cc99cc;--lc-peri:#9999ff;--lc-gold:#e7b24a;--lc-red:#cc6666;
-  --fa:Antonio,"Arial Narrow","Roboto Condensed",sans-serif;color-scheme:dark}
-html.elite body{color:#f3dcc4}
-html.elite a{color:var(--lc-peri)}
-html.elite .el-only{display:revert}
-html.elite .std-only,.el-only{display:none}
-html.elite h1,html.elite h2,html.elite h3,html.elite .label,html.elite .num,html.elite .kicker,html.elite .toc a,html.elite dl.terms dt,
-html.elite figcaption,html.elite footer,html.elite .backbar{font-family:var(--fa);letter-spacing:.04em}
-/* hero: an LCARS header frame */
-html.elite .hero{background:#000;padding:18px 0 0}
-html.elite .hero .wrap{position:relative;padding-block:30px 26px;padding-left:max(118px,calc(env(safe-area-inset-left,0px) + 98px));
-  grid-template-columns:1fr auto;align-items:center}
-html.elite .hero .wrap::before{content:"";position:absolute;left:max(20px,env(safe-area-inset-left,0px));top:0;bottom:0;width:70px;
-  background:var(--lc-lilac);border-top-left-radius:44px;border-bottom-left-radius:44px}
-html.elite .hero .wrap::after{content:"";position:absolute;left:calc(max(20px,env(safe-area-inset-left,0px)) + 40px);right:max(20px,env(safe-area-inset-right,0px));top:0;height:16px;
-  background:linear-gradient(90deg,var(--lc-lilac) 0 46%,#000 46% calc(46% + 6px),var(--lc-orange) calc(46% + 6px) 70%,#000 70% calc(70% + 6px),var(--lc-peri) calc(70% + 6px));border-top-left-radius:30px}
-html.elite .hero .kicker{color:var(--lc-orange);font-size:15px;letter-spacing:.2em;margin:10px 0 6px}
-html.elite .hero h1{color:var(--lc-peach);font-weight:600;text-transform:uppercase;font-size:clamp(46px,13vw,76px);letter-spacing:.02em;line-height:.95}
-html.elite .hero .sub{color:#f3dcc4;margin-bottom:6px}
-html.elite .hero svg{width:clamp(96px,26vw,150px)}
-html.elite .hero .wrap>div{min-width:0}html.elite .hero h1{overflow-wrap:normal;font-size:clamp(26px,7vw,60px)}
-.hero svg.el-only{display:none}html.elite .hero svg.el-only{display:block}html.elite .hero svg.std-only{display:none}
-html.elite .hero .bars{display:flex;gap:6px;margin:0 max(20px,env(safe-area-inset-right,0px)) 0 calc(max(20px,env(safe-area-inset-left,0px)) + 40px);height:16px}
-html.elite .hero .bars i{display:block;height:100%;background:var(--lc-peri)}
-html.elite .hero .bars i:nth-child(1){flex:3;background:var(--lc-lilac);border-bottom-left-radius:30px;margin-left:-40px}
-html.elite .hero .bars i:nth-child(2){flex:1;background:var(--lc-gold)}
-html.elite .hero .bars i:nth-child(3){flex:2;background:var(--lc-orange)}
-html.elite .hero .bars i:nth-child(4){flex:4;background:var(--lc-peri)}
-/* own your media band */
-html.elite .own{background:#000}
-html.elite .own .wrap{border:3px solid var(--lc-orange);border-left-width:22px;border-radius:30px 0 0 30px;margin-top:22px;padding:30px 22px 30px 22px;max-width:620px}
-@media (min-width:660px){html.elite .own .wrap{margin-inline:auto}}
-@media (max-width:659px){html.elite .own .wrap{margin-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}}
-html.elite .own .label{color:var(--lc-orange)}
-html.elite .own h2{text-transform:uppercase;font-weight:600;color:var(--lc-peach);font-size:clamp(40px,11vw,60px)}
-html.elite .own h2 em{color:var(--lc-orange)}
-html.elite .own p{color:#f3dcc4}
-html.elite .own li{border-top-color:#33335a}
-html.elite .own li b{color:var(--lc-peri);font-family:var(--fa);letter-spacing:.04em;text-transform:uppercase}
-html.elite .own li span{color:#e8c9a8}
-html.elite .own .sign{color:var(--lc-peach);font-family:var(--fa);text-transform:uppercase;letter-spacing:.05em}
-/* contents: LCARS pill buttons */
-html.elite .label{color:var(--lc-peri)}
-html.elite .toc ol{border:0;display:grid;gap:6px}
-html.elite .toc li{border:0}
-html.elite .toc a{background:var(--c,var(--lc-peach));color:#000;border-radius:999px 0 0 999px;padding:9px 16px;text-transform:uppercase;font-size:20px;font-weight:600;align-items:center}
-html.elite .toc li:nth-child(3n+2) a{--c:var(--lc-lilac)}
-html.elite .toc li:nth-child(3n) a{--c:var(--lc-peri)}
-html.elite .toc li a[href="#elite"]{--c:var(--lc-orange)}
-html.elite .toc a span{color:#000;opacity:.6;width:1.8em}
-/* chapters: an elbow rail down the left */
-html.elite .ch{border:0;position:relative;padding-left:26px;margin-top:30px;padding-block:0 26px}
-html.elite .ch::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--rail,var(--lc-lilac));border-radius:12px 0 0 12px}
-html.elite .ch::after{content:"";position:absolute;left:0;top:0;width:min(170px,40%);height:12px;background:var(--rail,var(--lc-lilac));border-top-left-radius:12px}
-html.elite .ch:nth-of-type(3n+2){--rail:var(--lc-peri)}
-html.elite .ch:nth-of-type(3n){--rail:var(--lc-orange)}
-html.elite .ch#elite{--rail:var(--lc-gold)}
-html.elite .ch .num{color:var(--rail,var(--lc-lilac));padding-top:22px;font-size:16px;letter-spacing:.18em}
-html.elite .ch h2{text-transform:uppercase;color:var(--lc-peach);font-weight:600;letter-spacing:.03em}
-html.elite .ch h2 em{font-style:normal;color:var(--lc-orange)}
-html.elite .ch h3{text-transform:uppercase;color:var(--lc-orange);font-weight:600;font-size:21px}
-html.elite .lead{color:#e8c9a8}
-html.elite .steps li::before{background:var(--lc-orange);color:#000;border-radius:999px;width:32px;font-family:var(--fa)}
-html.elite .path{color:var(--lc-peach)}
-html.elite .key{background:#20203a;border:0;border-radius:999px;color:var(--lc-peach);padding:0 .6em}
-html.elite .note{background:#000;border:2px solid var(--lc-peri);border-left:14px solid var(--lc-peri);border-radius:18px 0 0 18px;color:#e8c9a8}
-html.elite .note b{color:var(--lc-peri)}
-html.elite dl.terms div{border-bottom-color:var(--rule)}
-html.elite dl.terms dt{color:var(--lc-peri);text-transform:uppercase;font-weight:600;font-size:19px}
-html.elite dl.terms dd{color:#f3dcc4}
-html.elite figcaption{color:var(--lc-peri);text-transform:uppercase;font-size:16px}
-/* little screens become Starship Consoles */
-html.elite .lcd:not(.classic):not(.dark){background:#000;border-color:#2a2e35;color:var(--lc-peach);font-family:var(--fa);text-transform:uppercase;letter-spacing:.04em;
-  box-shadow:0 0 0 1px #5b616a,0 10px 30px -14px rgba(0,0,0,.8);position:relative}
-html.elite .lcd:not(.classic):not(.dark) .lcd-bar{background:var(--lc-lilac);color:#000;border:0;border-top-left-radius:14px;margin:6px 6px 4px}
-html.elite .lcd:not(.classic):not(.dark) .lcd-bar i{color:#000}
-html.elite .lcd:not(.classic):not(.dark) .lcd-row{margin:2px 6px 2px 22px;border-radius:999px}
-html.elite .lcd:not(.classic):not(.dark) .lcd-row.sel{background:var(--lc-orange);color:#000}
-html.elite .lcd:not(.classic):not(.dark) .lcd-row span{color:var(--lc-peri)}
-html.elite .lcd:not(.classic):not(.dark) .lcd-row.sel span{color:#000}
-html.elite .lcd:not(.classic):not(.dark) .lcd-strip{background:#000;border-top:3px solid var(--lc-peri);color:var(--lc-peach)}
-html.elite .lcd:not(.classic):not(.dark) .lcd-strip b{color:var(--lc-orange)}
-html.elite .lcd.classic,html.elite .lcd.dark{border-color:#2a2e35}
-/* the wheel diagram: Away Mission gunmetal with a gold ring */
-html.elite .wheelfig circle:nth-of-type(1){fill:#2a2e35;stroke:var(--lc-gold)}
-html.elite .wheelfig circle:nth-of-type(2){fill:#1f2227;stroke:var(--lc-gold)}
-html.elite .wheelfig svg>text,html.elite .wheelfig svg>path[fill="#9a9da2"]{fill:var(--lc-gold)}
-html.elite .wheelfig g text{fill:var(--lc-peach)}
-html.elite .wheelfig g text[fill]{fill:var(--lc-peri)}
-html.elite .wheelfig path[stroke="#2f6fd2"]{stroke:var(--lc-orange)}html.elite .wheelfig path[fill="#2f6fd2"]{fill:var(--lc-orange)}
-html.elite .wheelfig g text[x="170"][y="155"]{fill:var(--lc-gold)}
-html.elite .modes div{border-color:var(--rule);border-radius:999px 999px 18px 18px;font-family:var(--fa);text-transform:uppercase;color:var(--lc-peach)}
-html.elite .modes b{color:var(--lc-peri)}
-html.elite .modes i u{border-color:var(--lc-peri)}html.elite .modes i u.on{background:var(--lc-orange);border-color:var(--lc-orange)}
-html.elite .swatches li{color:#e8c9a8}
-html.elite .rotate svg [fill="#1d1d1f"]{fill:var(--lc-peach)}
-html.elite .backbar{background:var(--lc-orange);color:#000;text-transform:uppercase;font-weight:600}
-html.elite footer{color:var(--lc-peri)}
-html.elite footer .mark{color:var(--lc-peach);text-transform:uppercase;font-weight:600}
-html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-transform:uppercase;letter-spacing:.05em}
 .ctlfig svg{display:block;width:min(340px,100%);margin:0 auto}
 </style>
 
@@ -255,25 +166,11 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
 <header class="hero">
   <div class="wrap">
     <div>
-      <p class="kicker"><span class="std-only">User’s Guide</span><span class="el-only">User’s Guide · Musaka Edition</span></p>
-      <h1><span class="std-only">myStereo.</span><span class="el-only">myStereo</span></h1>
-      <p class="sub"><span class="std-only">Own your media. Hold it in one hand.</span><span class="el-only">Own your media. Make it so.</span></p>
+      <p class="kicker">User’s Guide</p>
+      <h1>myStereo.</h1>
+      <p class="sub">Own your media. Hold it in one hand.</p>
     </div>
-    <svg class="el-only" viewBox="0 0 180 300" role="img" aria-label="myStereo on the Musaka faceplate: a starship console display, pill buttons and a gold-ringed knob">
-      <rect x="30" y="20" width="120" height="270" rx="10" fill="#2a2e35" stroke="#5b616a" stroke-width="1.5"/>
-      <rect x="40" y="32" width="100" height="78" rx="4" fill="#050506"/>
-      <path d="M45 42 a7 7 0 0 1 7 -7 h83 v8 h-76 v62 h-14z" fill="#cc99cc"/>
-      <rect x="63" y="50" width="70" height="10" rx="5" fill="#ff9966"/>
-      <rect x="63" y="65" width="52" height="8" rx="4" fill="#ffcc99" opacity=".9"/>
-      <rect x="63" y="78" width="60" height="8" rx="4" fill="#ffcc99" opacity=".9"/>
-      <rect x="63" y="91" width="42" height="8" rx="4" fill="#9999ff"/>
-      <g><rect x="40" y="120" width="17" height="12" rx="6" fill="#ffcc99"/><rect x="60" y="120" width="17" height="12" rx="6" fill="#cc99cc"/><rect x="80" y="120" width="20" height="12" rx="6" fill="#ff9966"/><rect x="103" y="120" width="17" height="12" rx="6" fill="#9999ff"/><rect x="123" y="120" width="17" height="12" rx="6" fill="#ffcc99"/></g>
-      <circle cx="90" cy="198" r="44" fill="#1f2227" stroke="#e7b24a" stroke-width="2.5"/>
-      <circle cx="90" cy="198" r="16" fill="#2f333a" stroke="#e7b24a" stroke-width="1.5"/>
-      <circle cx="90" cy="162" r="4" fill="#ff9966"/>
-      <g fill="#cc99cc"><rect x="40" y="262" width="30" height="14" rx="7"/><rect x="75" y="262" width="30" height="14" rx="7" fill="#ff9966"/><rect x="110" y="262" width="30" height="14" rx="7"/></g>
-    </svg>
-    <svg class="std-only" viewBox="0 0 180 300" role="img" aria-label="myStereo on the black faceplate: a glowing display, a row of buttons, a big knob and play buttons">
+    <svg viewBox="0 0 180 300" role="img" aria-label="myStereo on the black faceplate: a glowing display, a row of buttons, a big knob and play buttons">
       <rect x="30" y="20" width="120" height="270" rx="10" fill="#1d1d20" stroke="#000" stroke-width="1.5"/>
       <rect x="40" y="32" width="100" height="78" rx="4" fill="#0b0a07"/>
       <rect x="44" y="40" width="92" height="12" fill="#F2B84B"/>
@@ -287,7 +184,6 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
       <g fill="#2c2c30"><rect x="40" y="262" width="30" height="14" rx="2"/><rect x="75" y="262" width="30" height="14" rx="2"/><rect x="110" y="262" width="30" height="14" rx="2"/></g>
     </svg>
   </div>
-  <div class="bars el-only" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </header>
 
 <section class="own" aria-labelledby="own-h">
@@ -342,10 +238,12 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
       <li>Tap <b>Open Plex sign-in</b> and sign in on the Plex page.</li>
       <li>Come back to myStereo. It finds your server on its own.</li>
     </ol>
-    <div class="note"><b>Just looking?</b> Until you sign in, myStereo plays a small demo library with no sound, so you can try everything first.</div>
+    <div class="note"><b>Just looking?</b> Until you sign in, myStereo plays the club’s demo albums, real songs that are free to share, so you can try everything first.</div>
+    <h3>The Welcome screen</h3>
+    <p>The first time you open myStereo, it asks where your music is: <b>The Club’s Albums</b> (the demo), <b>Add Your Own Songs</b>, or <b>Sign In to Plex</b>. Not sure what Plex is? <b>What’s Plex?</b> explains it in two lines. Want it again later? It’s in <span class="path">⋯ More › Help &amp; Extras › Welcome Screen</span>.</p>
     <h3>No Plex? Use music on this phone</h3>
     <ol class="steps">
-      <li>Tap the source light at the top of the screen until it says <b>PHONE</b>, open <b>Music</b>, then <b>Add Files</b>. (Not signed in? It’s right on the sign-in screen as <b>Music on This Phone</b>.)</li>
+      <li>Tap the source light at the top of the screen until it says <b>PHONE</b>, open <b>Music</b>, then <b>Add Files</b>. (Brand new? The Welcome screen has <b>Add Your Own Songs</b> too.)</li>
       <li>Pick songs from the Files app. You can choose many at once. On a computer or Android phone, <b>Add a Folder</b> brings in a whole folder.</li>
       <li>myStereo reads each song’s name, artist, album and cover art, and keeps its own copy, so it plays even with no internet.</li>
     </ol>
@@ -383,7 +281,7 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
       <div><dt>Select</dt><dd>Press the center of the knob to choose what’s highlighted. On Now Playing it says <b>Mode</b>; on a record it turns the sleeve over.</dd></div>
       <div><dt>Back</dt><dd>The lit button in the middle of the row. It’s the same reach for a left or right thumb.</dd></div>
       <div><dt>Home</dt><dd>Back to the top of the input you’re on, from anywhere.</dd></div>
-      <div><dt>⋯ More</dt><dd>The once-in-a-while things: <b>Play On</b>, the <b>Sleep Timer</b>, <b>Settings</b>, <b>Help &amp; Extras</b> (How to Use, Games, the Want List, Alpha) and <b>Join the Club</b>.</dd></div>
+      <div><dt>⋯ More</dt><dd>The once-in-a-while things: <b>Play On</b>, the <b>Sleep Timer</b>, <b>Settings</b>, <b>Help &amp; Extras</b> (How to Use, the Welcome Screen, Games, the Want List, Notes for BC and Alpha) and <b>Join the Club</b>.</dd></div>
       <div><dt>Previous, Play / Pause, Next</dt><dd>The three buttons along the bottom. Previous restarts the song first, then goes back a song.</dd></div>
     </dl>
     <div class="note"><b>On the Duo,</b> the row is <b>HOME</b> · <b>VIDEO</b> · <b>BACK</b> · <b>EXTRAS</b> · <b>SETUP</b>. Home goes to the main menu (Music, Tapes, Vinyl, Play On and the rest), Extras has Games and the Sleep Timer, and Setup is Settings.</div>
@@ -418,28 +316,36 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <h2>Finding Music</h2>
     <p class="lead">Everything starts in <span class="path">Music</span>.</p>
     <figure>
-      <div class="lcd" aria-hidden="true">
+      <div class="lcd club" aria-hidden="true">
         <div class="lcd-bar"><i>‹</i>Music<i></i></div>
         <div class="lcd-row sel">Cover Flow<span>›</span></div>
-        <div class="lcd-row">Playlists<span>›</span></div>
-        <div class="lcd-row">Ratings<span>›</span></div>
-        <div class="lcd-row">Artists<span>›</span></div>
+        <div class="lcd-row">Put on an Album<span>›</span></div>
+        <div class="lcd-row">Ask the Clerk<span>›</span></div>
+        <div class="lcd-row">Recently Played<span>›</span></div>
         <div class="lcd-row">Albums<span>›</span></div>
-        <div class="lcd-row">Genres<span>›</span></div>
+        <div class="lcd-row">Artists<span>›</span></div>
+        <div class="lcd-row">Playlists<span>›</span></div>
         <div class="lcd-row">Songs<span>›</span></div>
-        <div class="lcd-row">Search<span>›</span></div>
-        <div class="lcd-strip"><b>▶</b> Glass Harbor · The Lantern Hours</div>
+        <div class="lcd-strip"><b>▶</b> Lights Up · Pipe Choir</div>
       </div>
       <figcaption>The Music menu. The bar at the bottom shows what’s playing.</figcaption>
     </figure>
     <dl class="terms">
-      <div><dt>Genres</dt><dd>Every genre in your library. Pick one for <b>Shuffle Songs</b>, or browse its Artists, Albums, and Songs.</dd></div>
+      <div><dt>Genres</dt><dd>Every genre in your library. Pick one for <b>Put on an Album</b>, <b>Shuffle Songs</b>, or its Artists, Albums and Songs.</dd></div>
       <div><dt>This phone</dt><dd>Music stored on this phone (albums you saved from Plex and files you added) is in <b>Music</b> when the source light says <b>PHONE</b>. Tap the light to switch.</dd></div>
-      <div><dt>♥ For a Tape</dt><dd>In Music: the songs you’ve saved with <span class="key">♥ TAPE</span> for your next mixtape.</dd></div>
+      <div><dt>♥ For a Tape</dt><dd>In Music: the songs you’ve saved with <span class="key">♥ SAVE</span> › <b>♥ For a Tape</b> for your next mixtape.</dd></div>
       <div><dt>Search</dt><dd>Type with the iPhone keyboard. Results show genres, artists, albums, and songs.</dd></div>
       <div><dt>Shuffle All</dt><dd>In Music. Plays your library in random order.</dd></div>
       <div><dt>Now Playing bar</dt><dd>Shows on every menu while music plays. Tap it to jump to Now Playing.</dd></div>
     </dl>
+    <h3>Put on an Album</h3>
+    <p>Can’t decide? <span class="path">Music › Put on an Album</span> pulls one album off your shelf at random. <b>Put It On</b> plays it start to finish, <b>Another One</b> picks a different one, and <b>See the Songs</b> shows what’s on it. Every genre has its own Put on an Album too.</p>
+    <h3>Recently Added and Recently Played</h3>
+    <p><b>Recently Added</b> shows the newest albums in your Plex library, with the day each one came in. <b>Recently Played</b> shows the albums you’ve played, newest first. Songs on your phone have both too, in Music when the source light says <b>PHONE</b>.</p>
+    <h3>Ask the Clerk</h3>
+    <p>Like asking the clerk at a record store. <span class="path">Music › Ask the Clerk</span> asks up to three quick questions about your day, and hands you one record to play a side at a time. Don’t like it? You get one <b>Nah, Another</b>. It needs Plex, because it goes by Plex’s moods for each album.</p>
+    <h3>Playlists</h3>
+    <p>Press <span class="key">♥ SAVE</span> on Now Playing, or hold SELECT on any song in a list, and <b>Save It</b> puts the song on a playlist, or on <b>♥ For a Tape</b>. To start one from scratch, go to <span class="path">Music › Playlists › + New Playlist</span>. Open a playlist and choose <b>Edit This Playlist</b> to move songs, take songs off, rename it, or make a tape from it. Plex songs go on your Plex playlists, so they show up in Plexamp too.</p>
     <h3>On Phone: music with no signal, no data</h3>
     <p>Save albums and playlists to your phone before a road trip, a flight or a weekend at the cabin. Music on your phone plays with no signal and uses none of your data plan.</p>
     <ol class="steps">
@@ -461,7 +367,7 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
   <section class="ch" id="playing">
     <p class="num">Chapter 4</p>
     <h2>Now Playing</h2>
-    <p class="lead">On Now Playing, the button row becomes <b>Scrub · Rate · Back · Shuffle · Repeat</b>, with <b>♥ Tape</b> at the end. Tap one and the knob controls it, or press <b>Mode</b> in the knob’s center to step through them. A light shows which one the knob is set to.</p>
+    <p class="lead">On Now Playing, the button row becomes <b>Scrub · Rate · Back · Shuffle · Repeat</b>, with <b>♥ Save</b> at the end. Tap one and the knob controls it, or press <b>Mode</b> in the knob’s center to step through them. A light shows which one the knob is set to.</p>
     <div class="modes" role="list">
       <div role="listitem"><b>1</b><i><u class="on"></u><u></u><u></u><u></u><u></u></i>Normal</div>
       <div role="listitem"><b>2</b><i><u></u><u class="on"></u><u></u><u></u><u></u></i>Scrub</div>
@@ -478,8 +384,7 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <p>You can also tap a choice right on the screen. Tap the lit button again, or wait a few seconds, and the knob goes back to Normal.</p>
     <div class="note"><b>Volume</b> lives on your iPhone’s side buttons. For more bass or clearer voices, see <b>Tone</b> in <a href="#settings">Chapter 11</a>.</div>
     <dl class="terms">
-      <div><dt>♥ Tape</dt><dd>Saves the song for your next mixtape. See <a href="#tapes">Tapes</a>.</dd></div>
-      <div><dt>VU meters</dt><dd>The two needles under the art swing with the music. Turn them off under <span class="path">Settings › Look › VU Meters</span>.</dd></div>
+      <div><dt>♥ Save</dt><dd>Puts the song on a playlist, or on <b>♥ For a Tape</b> for your next mixtape. You can also hold SELECT on any song. See <a href="#music">Playlists</a>.</dd></div>
     </dl>
     <h3>What’s playing next</h3>
     <p>On Now Playing, tap the album art. You’ll see the whole album or list that’s playing, with the current song marked <b>♪</b>. Tap any song to jump to it.</p>
@@ -504,8 +409,10 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
       <div><dt>On all your devices</dt><dd>Signed in to Plex, every tape is saved to Plex as a playlist, so it shows up in the Flipside app and on your other devices too. Tapes made with songs on this phone stay on this phone. Move them with <b>Back Up My Tapes</b> and <b>Open a Backup</b>.</dd></div>
       <div><dt>Its own look</dt><dd>Flipside keeps its own deck colors and looks, under <span class="path">Menu › Settings › Look</span>. Your faceplate doesn’t change them.</dd></div>
       <div><dt>Older tapes</dt><dd>Made tapes in myStereo before they moved to Flipside? They come along the first time you open Tapes.</dd></div>
-      <div><dt>♥ TAPE</dt><dd>Hear a song you want on a tape? Press <span class="key">♥ TAPE</span> on Now Playing. It goes on your <b>For a Tape</b> list in Plex and waits for you on Flipside’s Workbench.</dd></div>
+      <div><dt>♥ SAVE</dt><dd>Hear a song you want on a tape? Press <span class="key">♥ SAVE</span> on Now Playing and pick <b>♥ For a Tape</b>. It goes on your <b>For a Tape</b> list in Plex and waits for you on Flipside’s Workbench.</dd></div>
     </dl>
+    <h3>The Want List and Flip it</h3>
+    <p>Hear something you don’t own yet? Put it on your Want List. Open it from <span class="path">⋯ More › Help &amp; Extras › Want List</span>, and it opens in TAPES. Each song or album has <b>Find It on</b> Bandcamp, Qobuz, the iTunes Store, 7digital or Presto, so you can buy it and own it. To send songs in from Apple Music or Spotify, choose <b>+ Add From Your Phone › Get Flip it</b> and add the Flip it Shortcut. Then share a song to it.</p>
   </section>
 
   <section class="ch" id="vinyl">
@@ -526,7 +433,7 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
       <div><dt>SIDES</dt><dd>Jump to any side of the record that’s playing. The needle drops at the top of it.</dd></div>
       <div><dt>DECK</dt><dd>Change the turntable.</dd></div>
       <div><dt>The sleeve</dt><dd>Press the center of the knob to turn the sleeve over: every side’s songs, the one playing, the pressing and how many times you’ve spun it. Press again to go back to the record.</dd></div>
-      <div><dt>Play / Pause and ♥ TAPE</dt><dd>The two keys along the bottom. <span class="key">♥ TAPE</span> saves the song that’s playing to your <b>For a Tape</b> list.</dd></div>
+      <div><dt>Play / Pause and ♥ SAVE</dt><dd>The two keys along the bottom. <span class="key">♥ SAVE</span> puts the song that’s playing on a playlist, or on your <b>For a Tape</b> list.</dd></div>
       <div><dt>Pressings</dt><dd>Each album gets its own pressing: black, a color, clear or tie-dye. Holiday albums get holiday pressings.</dd></div>
       <div><dt>Needle drop</dt><dd>The soft thump and crackle when a side starts. Turn it off under <span class="path">Settings › Sound › Needle Drop</span>.</dd></div>
     </dl>
@@ -538,15 +445,17 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <p class="lead">Turn your iPhone sideways and myStereo fills the screen: the song in big letters, with the album, the turntable or the tape beside it.</p>
     <ol class="steps">
       <li>Turn your phone sideways. You can also choose <span class="path">⋯ More › Settings › Widescreen Mode</span>.</li>
-      <li>Tap the screen for the keys along the bottom: <span class="key">⏮</span> <span class="key">▶ PLAY</span> <span class="key">⏭</span>. On a record you get <span class="key">⇄ FLIP</span>, <span class="key">≡ SIDES</span> and <span class="key">◉</span> for the turntable instead of skipping. Tap the album cover to turn the sleeve over, and tap it again to turn it back.</li>
-      <li><span class="key">◐</span> changes the look. Turn your phone upright, or press <span class="key">✕</span>, to go back.</li>
+      <li>Tap the screen for the keys along the bottom: <span class="key">⏮</span> <span class="key">▶ PLAY</span> <span class="key">⏭</span>. On a record you get <span class="key">⇄ FLIP</span>, <span class="key">≡ SIDES</span> and <span class="key">◉</span> for the turntable instead of skipping. Tap the album cover (it says <b>TAP FOR SONGS</b>) to see the songs and jump to one, and tap again for the cover. On a record, tapping the cover turns the sleeve over.</li>
+      <li><span class="key">◐</span> changes the look. Turn your phone upright to go back (or press <span class="key">✕</span> if you opened it from Settings).</li>
     </ol>
     <dl class="terms">
       <div><dt>Looks</dt><dd>Paper &amp; Stripes, Musaka, Typewriter, Saber, Mid-Century Walnut, Quiet Tartan, Neon Club and Help Desk.</dd></div>
       <div><dt>Turntables</dt><dd>Each look comes with a turntable that suits it. Pick a different one with <span class="key">◉</span>, and that look remembers it.</dd></div>
     </dl>
+    <h3>Sideways is TV Mode</h3>
+    <p>On an iPhone, sideways means Widescreen. Turn the phone on the menus or Now Playing and you get TV Mode. Tapes, Cover Flow, videos and games have their own sideways, and when you close one while you’re holding the phone sideways, you land in TV Mode, never on a squashed stereo. Turn it back upright for the knob.</p>
     <h3>Cover Flow</h3>
-    <p>Your albums, flipping by like a record bin. Open it from <span class="path">Music › Cover Flow</span>, then turn your phone sideways.</p>
+    <p>Your albums, flipping by like a record bin. Open it from <span class="path">Music › Cover Flow</span>. It works upright or sideways.</p>
     <ol class="steps">
       <li>Swipe left or right to flip through albums. Flick to fly.</li>
       <li>Tap the middle album to turn it over and see its songs.</li>
@@ -611,7 +520,7 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
   <section class="ch" id="settings">
     <p class="num">Chapter 11</p>
     <h2>Settings</h2>
-    <p class="lead">Settings is grouped so it’s quick to scan: <b>Look</b> (Music, Vinyl, Tapes, Display, Corner, Large Text, Menu Art, Turntable, VU Meters), <b>Sound</b> (Tone, Key Sounds, Needle Drop), <b>Your Music</b> (Play From, Plex, Server, Network Share, Demo Library), <b>On Your Phone</b>, <b>Back Up Everything</b>, <b>Ratings Backup</b>, and <b>Help &amp; About</b> (the guide, About Us, and your version and what’s new).</p>
+    <p class="lead">Settings is grouped so it’s quick to scan: <b>Look</b> (Player, Screen, Knob, Widescreen &amp; Desktop, Large Text), <b>Widescreen Mode</b>, <b>Sound</b> (Tone, Key Sounds, Needle Drop), <b>Your Music</b> (Play From, Plex, Network Share, Demo Library), <b>On Your Phone</b>, <b>Back Up Everything</b>, <b>Ratings Backup</b>, and <b>Help &amp; About</b> (Quick Start, this guide, About Us, Music Credits, and your version and what’s new).</p>
     <h3>Desktop Mode</h3>
     <p>On a computer, myStereo opens up into a walnut console built for a mouse. See <a href="#desktop">Chapter 12</a>.</p>
     <h3>Tone</h3>
@@ -627,43 +536,38 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <p>Prefer to fine-tune? <b>Bass</b> and <b>Treble</b> go from −8 to +8, and <b>Loudness</b> adds body at low volume, like the button on an old receiver. <b>Reset to Flat</b> puts it all back.</p>
     <div class="note"><b>On iPhone:</b> while the tone isn’t flat, music may pause when the screen locks. After going back to Flat, close and reopen myStereo to get lock-screen playback back.</div>
     <h3>Look</h3>
-    <p>Pick what the player wears. <b>Music</b> sets the look for Music and Video. <b>Vinyl</b> can have a look of its own: press VINYL and the player changes into it, press MUSIC and it changes back. Leave Vinyl on <b>Same as Music</b> if you want one look everywhere. <b>Tapes</b> wears whatever you picked in Flipside, so a tape always looks like your mixtape deck.</p>
-    <p>Each look comes from one of five groups, the same in myStereo and Flipside. Turn the knob to try one on, and press the center to keep it.</p>
+    <p>Pick what the player wears in <span class="path">Settings › Look › Player</span>. One look covers Music, Vinyl and Video. <b>Tapes</b> wears whatever you picked in Flipside, so a tape always looks like your mixtape deck.</p>
+    <p>Each look comes from one of four groups. Turn the knob to try one on, and press the center to keep it.</p>
     <dl class="terms">
-      <div><dt>OYM Players</dt><dd>The three Own Your Media Club players: <b>Club White</b>, <b>Club Red</b> and <b>Club Ink</b>, with the oym. button, the club stripes and the cream Club screen.</dd></div>
-      <div><dt>Standard</dt><dd>The classic receiver in any color. Turn the knob through the colors (a ring of color shows around the knob while you pick) and press the center to keep one. The <b>Shade</b> row at the top makes them all lighter or darker. Black, Charcoal, Silver, White and Oat are at the bottom, plus <b>Auto</b>, which is white in light mode and black in dark mode. The knob and SELECT button stay the standard black, and the little lights pick up your color.</dd></div>
-      <div><dt>Sport Series</dt><dd>The rugged, rubber-bumpered player, also in any color from the same list.</dd></div>
-      <div><dt>Seasonal Editions</dt><dd>Evergreen, Gingerbread and Ugly Sweater. With <b>Automatic</b> on, your pick comes on November 1 and your usual looks come back January 1.</dd></div>
-      <div><dt>Special Editions</dt><dd>The one-of-a-kind players, plus See-Through.</dd></div>
+      <div><dt>Members Only</dt><dd>For club members: <b>Cream</b>, <b>Red</b> and <b>Ink</b>, with the Members Only sticker and your number on the back. Type the No. from your member card to turn them on. <b>Name on the Back</b> adds your name.</dd></div>
+      <div><dt>Standard</dt><dd>The classic receiver in any color. Turn the knob around the 18-color wheel (a ring of color shows while you pick) and press SELECT to keep one. Black, Silver, White and <b>Auto</b> (white in light mode, black in dark mode) come after the wheel. <span class="path">Look › Knob</span> picks a black, smoke-grey or white record knob.</dd></div>
+      <div><dt>Sport</dt><dd>The rugged, rubber-bumpered player, in six bright colors.</dd></div>
+      <div><dt>Editions</dt><dd>The one-of-a-kind players: Musaka, Typewriter, Help Desk, Saber and Runaway Anchor, with Away Mission and Field Scanner in <b>Archive</b>. <b>Seasonal</b> is at the top: Evergreen, Gingerbread and Ugly Sweater. With <b>Automatic</b> on, your pick comes on November 1 and your usual look comes back January 1.</dd></div>
     </dl>
     <ul class="swatches">
-      <li style="--c:linear-gradient(180deg,#f2ad2e,#ea5a1e 40%,#dc171c 78%)">BC Edition</li>
-      <li style="--c:linear-gradient(170deg,#e6dcbe,#c7b88e)">JL Edition</li>
-      <li style="--c:linear-gradient(170deg,#41464f,#16181c)">Away Mission</li>
-      <li style="--c:linear-gradient(180deg,#e8743b 0 30%,#4f545a 30%)">Field Scanner</li>
-      <li style="--c:radial-gradient(circle at 50% 50%,#f0d396 0 22%,#1e3f5c 23%)">Runaway Anchor</li>
-      <li style="--c:linear-gradient(170deg,#41464f,#2a2e35 45%,#17191d)">Musaka Edition</li>
-      <li style="--c:linear-gradient(90deg,#c9cdd2,#2a2c30 50%,#c9cdd2)">LG Edition</li>
-      <li style="--c:linear-gradient(170deg,rgba(225,238,245,.9),#9fb8c4)">See-Through</li>
+      <li style="--c:radial-gradient(ellipse 90% 26% at 30% 0%,rgba(255,255,255,.09),rgba(255,255,255,0) 70%),linear-gradient(170deg,#1c1c1f 0%,#0c0c0d 45%,#040404 100%)">Musaka</li>
+      <li style="--c:radial-gradient(ellipse 85% 26% at 35% 0%,rgba(255,255,255,.38),rgba(255,255,255,0) 70%),linear-gradient(175deg,#b9ccb7 0%,#a4baa3 45%,#8fa78f 100%)">Typewriter</li>
+      <li style="--c:radial-gradient(ellipse 80% 40% at 30% 10%,rgba(255,252,235,.45),rgba(255,252,235,0) 70%),linear-gradient(170deg,#e6dcbe 0%,#d8cba5 45%,#c7b88e 100%)">Help Desk</li>
+      <li style="--c:repeating-linear-gradient(180deg,#3b3d42 0 3px,#0d0e10 3px 9px) 0 86%/100% 40% no-repeat,linear-gradient(90deg,#7d838a 0%,#e6e9ec 16%,#aeb3b9 30%,#fafbfc 48%,#a7acb2 64%,#dde0e3 80%,#7a8087 100%)">Saber</li>
+      <li style="--c:radial-gradient(circle at 50% 50%,#f0d396 0 22%,#1e3f5c 23%),linear-gradient(175deg,#27506f 0%,#1e3f5c 48%,#162f45 100%)">Runaway Anchor</li>
+      <li class="arch" style="--c:linear-gradient(170deg,#41464f 0%,#2a2e35 42%,#16181c 100%)">Away Mission<small>Archive</small></li>
+      <li class="arch" style="--c:repeating-linear-gradient(45deg,#3b3f44 0 2px,#1d2023 2px 5px) 0 0/100% 12px no-repeat,linear-gradient(175deg,#4f545a 0%,#2d3034 58%,#18191c 100%)">Field Scanner<small>Archive</small></li>
     </ul>
-    <p>The <b>JL Edition</b> is a beige 1995 desktop PC, floppy drive and all. <b>Field Scanner</b> is a rugged sci-fi field instrument with signal-orange keys and a ridged aluminum knob. Pair it with the Field Scanner display. <b>Runaway Anchor</b> is navy and gold with the anchor on the knob, and the bar’s logo on the back. <b>Musaka Edition</b> is gunmetal with a gold-ringed knob. <b>LG Edition</b> is a chrome laser-sword hilt with blue keys. Every edition wears its own knob and button.</p>
-    <p>Had a color picked before? It’s still there, now as a Standard color.</p>
+    <p><b>Help Desk</b> is a beige 1995 desktop PC, floppy drive and all. <b>Typewriter</b> is seafoam enamel with BC’s signature. <b>Musaka</b> is piano black with champagne-gold trim. <b>Saber</b> is a laser-sword hilt with keys that glow blue. <b>Runaway Anchor</b> is navy and brass. Each edition wears its own knob, button and screen.</p>
     <h3>Display</h3>
-    <p>The screen’s look, separate from the faceplate. <b>Club</b> is cream with the club stripes; the OYM Players use it on Auto. <b>Light</b> is black lettering on white, <b>Dark</b> is white on black. <b>LCD</b> is the pale green of an old car stereo, <b>Amber</b> and <b>Teal</b> glow like a hi-fi display. <b>Classic LCD</b> and <b>Mini LCD</b> are throwbacks to small players. The two <b>Auto</b> choices follow your phone’s light or dark setting. <b>Special Editions</b> at the bottom has <b>Starship Console</b> and <b>Field Scanner</b>, a glowing teal readout with scan lines, <b>Runaway Anchor</b> in navy and gold, and <b>Blade</b>, glowing white-blue lettering on deep black.</p>
+    <p>The screen’s look, in <span class="path">Look › Screen › Display</span>. <b>Club</b> is cream with the club stripes. <b>Light</b> is black on white, <b>Dark</b> is white on black, and <b>Mini LCD</b> is a throwback to small players. A special edition wears its own screen while you have it on.</p>
     <figure>
       <div class="pair" aria-hidden="true">
-        <div class="lcd"><div class="lcd-bar"><i></i><span style="text-transform:none">myStereo</span><i></i></div><div class="lcd-row sel" style="background:#141414;color:#fff">MUSIC<span>›</span></div><div class="lcd-row">PLAY ON<span>›</span></div><div class="lcd-row">EXTRAS<span>›</span></div></div>
-        <div class="lcd" style="background:#0b0a07;color:#F2B84B"><div class="lcd-bar" style="color:#F2B84B;background:#0b0a07"><i></i><span style="text-transform:none">myStereo</span><i></i></div><div class="lcd-row sel" style="background:#F2B84B;color:#0b0a07">MUSIC<span>›</span></div><div class="lcd-row">PLAY ON<span>›</span></div><div class="lcd-row">EXTRAS<span>›</span></div></div>
-        <div class="lcd classic"><div class="lcd-bar"><i></i>myStereo<i></i></div><div class="lcd-row sel">Music<span>›</span></div><div class="lcd-row">Play On<span>›</span></div><div class="lcd-row">Extras<span>›</span></div></div>
+        <div class="lcd club"><div class="lcd-bar"><i></i>Music<i></i></div><div class="lcd-row sel">Albums<span>›</span></div><div class="lcd-row">Artists<span>›</span></div><div class="lcd-row">Songs<span>›</span></div></div>
+        <div class="lcd dark"><div class="lcd-bar"><i></i>Music<i></i></div><div class="lcd-row sel">Albums<span>›</span></div><div class="lcd-row">Artists<span>›</span></div><div class="lcd-row">Songs<span>›</span></div></div>
+        <div class="lcd mini"><div class="lcd-bar"><i></i>Music<i></i></div><div class="lcd-row sel">Albums<span>›</span></div><div class="lcd-row">Artists<span>›</span></div><div class="lcd-row">Songs<span>›</span></div></div>
       </div>
-      <figcaption>Light, Amber, and Classic LCD.</figcaption>
+      <figcaption>Club, Dark and Mini LCD.</figcaption>
     </figure>
     <dl class="terms">
       <div><dt>Server</dt><dd>Switch between Plex servers. Each one remembers its music library.</dd></div>
       <div><dt>Corner</dt><dd>What shows in the top-right corner of the screen: the time, a little equalizer that dances while music plays, both (the clock that turns into the equalizer while music plays), the phone or Plexamp player the music is going to, or nothing.</dd></div>
-      <div><dt>Turntable</dt><dd>The deck your records spin on in Vinyl.</dd></div>
-      <div><dt>VU Meters</dt><dd>The needles that swing with the music on Now Playing.</dd></div>
-      <div><dt>Menu Art</dt><dd>Album art drifting beside the main and Music menus. Off to start; turn it on here.</dd></div>
+      <div><dt>Menu Art</dt><dd>In <span class="path">Look › Screen</span>. Album art drifting beside the main and Music menus. Off to start; turn it on here.</dd></div>
       <div><dt>Large Text</dt><dd>Bigger, easier-to-read menus. On from the start.</dd></div>
       <div><dt>Key Sounds</dt><dd>The little tick you hear as you scroll.</dd></div>
       <div><dt>How to Use</dt><dd>A short version of this guide, right on your myStereo.</dd></div>
@@ -711,8 +615,6 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <dl class="terms">
       <div><dt>Network Share</dt><dd>Play music from your own WebDAV server, with no Plex needed. Set it up under <span class="path">Settings › Your Music › Network Share</span>, then tap the source light to <b>NET</b> and open <b>Music</b>.</dd></div>
       <div><dt>Videos on your phone</dt><dd>With Plex, save a movie or episode to your phone and watch it with no connection.</dd></div>
-      <div><dt>Musaka Edition</dt><dd>A gunmetal faceplate with a gold-ringed knob and a dark back engraved <b>Musaka Edition</b>. Pick it under <span class="path">Settings › Look › Music › Special Editions</span>.</dd></div>
-      <div><dt>Saber Edition</dt><dd>A laser-sword hilt: a chrome faceplate with a black ridged grip, keys that glow blue, and the <b>Blade</b> display. It’s under <span class="path">Special Editions</span> too.</dd></div>
     </dl>
     <h3>Set up a network share</h3>
     <ol class="steps">
@@ -730,13 +632,17 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
     <p class="lead">myStereo is brand new, and you’re one of its first testers. Thank you. Your notes go straight to BC.</p>
     <h3>Send feedback</h3>
     <ol class="steps">
-      <li>Go to <span class="path">Alpha › Send Feedback</span>, or <span class="path">Alpha › Share an Idea</span>.</li>
+      <li>Go to <span class="path">⋯ More › Help &amp; Extras › Notes for BC › New Note</span>.</li>
       <li>Pick <b>Something broke</b>, <b>An idea</b> or <b>I love this</b>, and write a few words.</li>
       <li>Press <b>Send to BC</b>. Your mail app opens with the note ready. Press Send there.</li>
     </ol>
     <div class="note"><b>No mail app on your computer?</b> Press <b>Copy Note</b> and paste it into an email to hello@ownyourmedia.club. Leave <b>Include device details</b> checked when something breaks. It tells BC what you were using, which makes the problem much easier to find.</div>
     <h3>What to test</h3>
-    <p><span class="path">Alpha › What to Test</span> lists what BC most wants to hear about right now.</p>
+    <p><span class="path">Alpha › Testing › What to Test</span> lists what BC most wants to hear about right now. Alpha is in <span class="path">⋯ More › Help &amp; Extras</span>.</p>
+    <h3>Check for Update</h3>
+    <p>Want to be sure you’re on the newest version? <span class="path">Alpha › Testing › Check for Update</span> asks the site. If there’s a new one, it says so and you press <b>Reload</b>. If not, it tells you you’re up to date.</p>
+    <h3>Copy the Playback Log</h3>
+    <p>When a song stalls, skips or stops, the Playback Log shows BC what happened. Go to <span class="path">Alpha › Logs &amp; Backups › Copy Playback Log</span>, then paste it into your note to BC.</p>
   </section>
 
   <section class="ch" id="help">
@@ -746,15 +652,15 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
       <div><dt>Can’t reach Plex</dt><dd>Make sure your server is on and Remote Access is turned on in Plex. Then try <span class="path">Settings › Your Music › Plex › Reconnect</span>.</dd></div>
       <div><dt>Song won’t play</dt><dd>myStereo tries a second, converted stream automatically. If it still won’t play, the file may be damaged on your server.</dd></div>
       <div><dt>Plexamp ignores myStereo</dt><dd>Open Plexamp on that device, then pick it again in <span class="path">Play On</span>.</dd></div>
-      <div><dt>Icon looks old</dt><dd>Delete myStereo from your Home Screen and add it again from Safari. Your sign-in and settings stay.</dd></div>
+      <div><dt>Icon looks old</dt><dd>Back up first (<span class="path">Settings › Back Up Everything</span>), then delete myStereo from your Home Screen and add it again from Safari.</dd></div>
       <div><dt>Black strip at the bottom</dt><dd>Some iPhones keep a strip at the bottom of Home Screen apps for themselves. myStereo fits its buttons above it.</dd></div>
-      <div><dt>Music stops when the screen locks</dt><dd>Set <span class="path">Settings › Sound › Tone</span> to Flat, then close and reopen myStereo.</dd></div>
+      <div><dt>Music stops when the screen locks</dt><dd><span class="path">Settings › Sound › Tone › Reset to Flat</span>, then close and reopen myStereo.</dd></div>
       <div><dt>Start fresh</dt><dd><span class="path">Settings › Your Music › Plex › Sign Out</span>, then sign in again.</dd></div>
     </dl>
   </section>
 
   <footer>
-    <div class="mark"><span class="std-only">myStereo.</span><span class="el-only">myStereo</span></div>
+    <div class="mark">myStereo.</div>
     <p class="own-line">Own your media.</p>
     <p>Built by BC Gordon.</p>
     <p class="club"><img src="/assets/club-logo-96.png" alt="" width="40" height="40">An Own Your Media Club project · ownyourmedia.club</p>
@@ -766,7 +672,6 @@ html.elite footer .own-line{color:var(--lc-orange);font-family:var(--fa);text-tr
   const inFrame = window.self !== window.top;
   const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   const bb = document.getElementById('backbar');
-  if (document.documentElement.classList.contains('elite')) bb.href = '/elite/';
   if (!inFrame && standalone) bb.hidden = false;
 })();
 </script>

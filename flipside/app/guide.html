@@ -61,7 +61,7 @@ figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 <body>
 <div class="stripes" aria-hidden="true"></div>
 <main class="w">
-<p class="small" style="margin-top:18px">User’s Guide · Flipside 1.9 · Powered by myStereo</p>
+<p class="small" style="margin-top:18px">User’s Guide · Flipside 1.24 · Powered by myStereo</p>
 <h1>Flipside.</h1>
 <p class="tag">Make someone a mixtape.</p>
 <p>A mixtape is a few songs picked for one person, in an order that means something. Flipside gives you a C60 or a C90, two sides, a label you write yourself and a cassette deck with real keys. It plays music you own: songs on your phone, or your own Plex server.</p>
@@ -89,15 +89,15 @@ figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 <h3>iPhone</h3>
 <p>Open <b>flipside.ownyourmedia.club</b> in Safari. Tap Share, then Add to Home Screen, then Add.</p>
 <h3>Android</h3>
-<p>Open it in Chrome. Tap ⋮, then Add to Home screen or Install app. Your phone’s Back button works like the MENU key.</p>
+<p>Open it in Chrome. Tap ⋮, then Add to Home screen or Install app. Your phone’s Back button steps back, like the BACK key.</p>
 <h3>Where’s your music?</h3>
 <p>The first time you open Flipside, a card on the deck asks.</p>
 <dl>
 <dt>This Phone</dt><dd>The Files app opens. Pick songs you’ve ripped or bought (tap Select to choose several). They’re saved inside Flipside and play with no signal. You land back on the deck, ready to press REC.</dd>
 <dt>My Plex</dt><dd>Sign in to Plex and your whole library is on the bench. Tapes save to Plex too, so they follow you to every device and show up in myStereo.</dd>
-<dt>Just looking?</dt><dd>Try the demo songs. Turn them off later in <span class="path">Settings › Your Music › Demo Library</span>.</dd>
+<dt>Just looking?</dt><dd>Try the demo songs. A tape from the club, <b>yourMix.</b>, is waiting in the rack so you have something to play. Turn the demo off later in <span class="path">Settings › Your Music › Demo Library</span>.</dd>
 </dl>
-<p>You can do both. Add songs any time in <span class="path">Settings › Your Music › Add Songs from Files</span>, and sign in to Plex from the same place.</p>
+<p>You can do both. Add songs any time in <span class="path">Settings › Your Music › Songs on This Phone › Add Files</span>, and sign in to Plex in <span class="path">Settings › Your Music › Plex</span>.</p>
 <figure><img src="gimg/welcome.webp" alt="The welcome card on the deck, with This Phone and My Plex" width="402" height="874" loading="lazy"><figcaption>The welcome card.</figcaption></figure>
 <p class="note">Use the Home Screen app for your real tapes. A private Safari tab forgets everything when you close it.</p>
 </section>
@@ -124,6 +124,7 @@ figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 <li><b>ON PHONE</b> A song you added, or a copy saved on this phone. No data used.</li>
 <li><b>FROM PLEX</b> Streaming from your Plex server.</li>
 <li><b>APPLE MUSIC</b> A tape someone sent you, playing from Apple Music.</li>
+<li><b>SPOTIFY</b> A tape someone sent you on Spotify. It plays in Spotify.</li>
 <li><b>NO SIGNAL</b> You’re offline and this tape isn’t saved on this phone yet.</li>
 <li><b>DEMO</b> The demo songs.</li>
 </ul>
@@ -132,6 +133,8 @@ figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 <h3>Turn it sideways</h3>
 <p>Turn your phone on its side on the deck and Flipside goes into Widescreen Mode: the tape turning on the left, and on the right the song’s album art with the song, band and album in big letters. A song’s note tucks in under the tape. It’s made for Screen Mirroring to a TV too. Tap the screen for the keys. Turn it upright and you’re back on the deck; nothing stops playing.</p>
 <p>Tapes remember where you stopped. Load one again and it picks up on the same side, in the same song.</p>
+<h3>On an iPad</h3>
+<p>The deck opens like a cassette case: the tape and its keys on one side, the J-card with every song on the other, the playing one marked. There’s no SONGS key, since the list is always out. <span class="key">TAPES</span> slides the rack out from the left; tap outside it, or load a tape, and it slides back.</p>
 </section>
 
 <section class="ch" id="rack"><p class="no">Chapter 3</p><h2>The Tape Rack</h2>
@@ -145,21 +148,26 @@ figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 <dt><span class="key">ASSIGN</span></dt><dd>Files it in drawers. A tape can sit in as many as you like.</dd>
 <dt><span class="key">REWORK</span></dt><dd>Takes it back to the bench to change, drawers and notes and all.</dd>
 <dt><span class="key">TAPE OUT</span></dt><dd>Records it onto a real cassette (Chapter 9).</dd>
+<dt><span class="key">PRINT</span></dt><dd>Prints the tape’s J-card: the label and the songs, ready to fold into a real case.</dd>
+<dt><span class="key">ERASE</span></dt><dd>Erases it. Tap again to be sure.</dd>
 </dl>
 <p>Your first tape shows LOAD TAPE, SEND and <span class="key">⋯ MORE</span>; MORE has the rest.</p>
+<h3>Up top</h3>
+<p>With Plex, a line at the top says whether every tape is saved there: <b>✓ All saved</b>, with <span class="key">SYNC</span> to check again. If one didn’t save, it says why, with <span class="key">TRY AGAIN</span>.</p>
+<p>If a tape runs longer than a real cassette holds, a gold line says so. <span class="key">SEE</span> lists the sides that are over, and <span class="key">TRIM ›</span> takes that side to the bench so you can move a song.</p>
 <h3>Drawers</h3>
 <p>The tabs down the side. ALL shows every tape once. A drawer gets a tab once something’s in it: Morning, Road Trip, Late Night or one you make with +. NO DRAWER shows the tapes you haven’t filed. Press and hold a tab to rename it or take it out.</p>
 <h3>From friends</h3>
-<p>A tape someone sent you has a pink ♫ mark with their name on its spine. The FROM FRIENDS tab shows just those.</p>
+<p>A tape someone sent you has a ♫ mark with their name on its spine: pink for Apple Music, blue for Spotify, green for Plex. The FROM FRIENDS tab shows just those.</p>
 <h3>Search, erase and paste</h3>
 <p>The search bar finds tapes by name, who they’re for, or a song on them. Swipe a tape left and tap <span class="key">ERASE</span>, then <span class="key">SURE?</span> to erase it; a backup is saved first. <b>＋ PASTE A TAPE LINK</b> at the top adds a tape from a link you’ve copied (Chapter 8).</p>
 </section>
 
 <section class="ch" id="make"><p class="no">Chapter 4</p><h2>Making a Tape</h2>
-<p>Tapes are made on the bench. Press <span class="key">REC</span> on the deck, or BENCH on the menu side.</p>
+<p>Tapes are made on the bench. Press <span class="key">REC</span> on the deck, or BENCH on the menu side and <b>+ New Tape</b>. Six short steps set the tape up, one choice per screen.</p>
 <ol class="steps">
-<li>Write the label: the tape’s name.</li>
-<li>Pick a <b>C60</b> (30 minutes a side) or a <b>C90</b> (45). When a side is full, it’s full.</li>
+<li>Name it, and say who it’s for. In a hurry? <b>Start from a look</b> or <b>✦ Surprise Me</b> dresses the whole tape, and you can still change any part on the next steps.</li>
+<li>Pick a <b>C60</b> (30 minutes a side) or a <b>C90</b> (45). When a side is full, it’s full. Then the label, the tape’s color (its spine in the rack), pen and ink, and the shell. Press <b>Start Making</b>. Cancel leaves nothing behind.</li>
 <li>The library opens. Tap a song for <b>+ Side A</b> or <b>+ Side B</b>. Each side shows the time left, and a song too long for the room left is crossed out. Press Done Adding to see the tape.</li>
 <li>To change the order, press and hold a song until it lifts, then drag it. Tap a song for its buttons: the other side, Play, + Why, or take it off.</li>
 <li>When it’s ready, open the <b>Finish</b> tab and press <b>Send to the Rack</b>. The deck turns over and your tape is waiting in the rack.</li>
@@ -167,7 +175,7 @@ figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 <div class="two"><figure><img src="gimg/bench.webp" alt="The bench with songs on Side A" width="402" height="874" loading="lazy"><figcaption>The bench.</figcaption></figure>
 <figure><img src="gimg/finish.webp" alt="The Finish tab" width="402" height="874" loading="lazy"><figcaption>Finish.</figcaption></figure></div>
 <h3>Every tape fits a real cassette</h3>
-<p>Side times count four seconds of quiet between songs, so a Flipside C90 fits a real C90. A side that’s too long shows in red, and the tape can’t go in the rack until you move a song.</p>
+<p>Side times count four seconds of quiet between songs and keep a spare minute at the end, so a C60 side holds 29 minutes and a C90 side 44. That way a Flipside C90 fits a real C90, even on a deck that runs a little fast. A side that’s too long shows in red, and the tape can’t go in the rack until you move a song.</p>
 <h3>Fill</h3>
 <p>A side with a minute or more left shows a <b>Fill</b> button. It offers songs that fit the time: from your crate first, then by artists already on the tape, then from your library.</p>
 <h3>After your first tape</h3>
@@ -176,7 +184,7 @@ figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 <dt>The Crate</dt><dd>A maybe pile beside Side A and Side B, with no time limit. Choose later.</dd>
 <dt>Plan</dt><dd>The Coach, for a tape with a story (Chapter 6).</dd>
 <dt>♡ Want List</dt><dd>A saved spot for a song you’ll buy (Chapter 10).</dd>
-<dt>Tape</dt><dd>The Finish tab becomes Tape: length, label, who it’s for, drawers, Apple Music Copy, sync, and Erase This Tape.</dd>
+<dt>Tape</dt><dd>The Finish tab becomes Tape: length, label, who it’s for, drawers, Apple Music Copy, Spotify Copy, sync (with Plex), Print the J-Card, and Erase This Tape.</dd>
 </dl>
 <h3>Sideways</h3>
 <p>Turn your phone on its side and the bench spreads out: the library, the crate and the tape side by side. Drag songs between columns. Swipe left or right across the columns to give one more room.</p>
@@ -208,23 +216,26 @@ figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 <dl>
 <dt>Hold a Spot</dt><dd>Know you need “something slow, about four minutes” but not which song? Hold the spot. It counts toward the time until the real song goes in.</dd>
 <dt>The Mixtape Coach</dt><dd>Gentle notes on the rules of thumb: an artist twice in a row, a long opener, the song right before the flip. Press Got It to dismiss one. Turn the Coach off in <span class="path">Settings › Making Tapes</span>.</dd>
-<dt>The Art of the Mixtape</dt><dd>Ten rules of thumb for the craft, on the menu side.</dd>
+<dt>The Art of the Mixtape</dt><dd>Ten rules of thumb for the craft, in <span class="path">Menu › Help &amp; Extras</span> or <span class="path">Settings › Making Tapes</span>.</dd>
 </dl>
 </section>
 
 <section class="ch" id="send"><p class="no">Chapter 7</p><h2>Sending a Tape</h2>
 <p>Press <span class="key">SEND</span> on the deck, or lift the tape in the rack and press SEND. If you use Plex, Flipside asks who it’s for.</p>
-<figure><img src="gimg/send.webp" alt="SEND: Anyone, as a link, or Someone on my Plex" width="402" height="874" loading="lazy"></figure>
+<figure><img src="gimg/send.webp" alt="SEND: Anyone, as a link, Anyone, on Spotify, or Someone on my Plex" width="402" height="874" loading="lazy"></figure>
 <h3>Anyone, as a link</h3>
 <ol class="steps">
-<li>Flipside matches each song to Apple Music. ✓ means it found the same song. ? means Apple’s version runs a different length, maybe live or remastered: KEEP sends Apple’s, OFF leaves that song off the link.</li>
+<li>Flipside matches each song to Apple Music. ✓ means it found the same song. ? means Apple’s version runs a different length, maybe live or remastered: KEEP sends Apple’s, OFF leaves that song off the link (on a tape of songs from your phone, it moves to your crate).</li>
 <li>Press <span class="key">GET THE LINK</span>, then SHARE THE LINK. Pick Messages, Mail, anything.</li>
 </ol>
 <p>A song Apple Music doesn’t have stays on your tape, marked <b>tape only</b>, and is left off the link. Your tape doesn’t change.</p>
 <p>In Messages the link shows an Own Your Media tape with your name and the title. The songs ride inside the link itself, so no server ever sees them. A friend with Apple Music hears every song in full; without it, 30 seconds of each.</p>
+<h3>Anyone, on Spotify</h3>
+<p>Flipside helps you make a Spotify playlist of the tape: sign in with Spotify and it makes it for you, or copy the songs into Spotify’s importer and paste the playlist’s link back. Then <span class="key">SHARE THE LINK</span>. Your friend gets the tape card and plays it in Spotify.</p>
 <h3>Someone on my Plex</h3>
 <p>Pick a person you share your Plex server with. They hear the tape from your library, every song as you have it. Song List decides whether they see the songs up front or hear them as a surprise.</p>
 <p class="small">Using only songs on your phone? SEND goes straight to the link.</p>
+<p class="small">The first time, Flipside asks how tapes should say who made them. Change it in <span class="path">Settings › Your Music › Your Name on Tapes</span>.</p>
 <p class="small">Songs on your Want List are left off every copy until you own them.</p>
 </section>
 
@@ -243,9 +254,9 @@ figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 <figure><img src="gimg/realtape.webp" alt="The Real Tape screen" width="402" height="874" loading="lazy"></figure>
 <ol class="steps">
 <li>Lift the tape in the rack and press <span class="key">TAPE OUT</span>.</li>
-<li>Check the list: cable in, Do Not Disturb on, volume all the way up, phone charging, blank tape at the start of Side A.</li>
-<li>Set your levels with the tone, or with the loudest ten seconds of the side.</li>
-<li>Press record on your deck, then start the countdown. Flipside waits for the leader tape, then plays the side with four seconds of quiet between songs, so your deck can find each break.</li>
+<li>Check the list: cable in, Do Not Disturb on, Bluetooth off, volume set (all the way up with a level meter, about three-quarters on a boombox), phone charging, the record tab covered, blank tape at the start of the side.</li>
+<li>Say whether your deck has a level meter. With one, set your levels with the tone; without, record the loudest ten seconds of the side and listen back.</li>
+<li>Start the countdown, then press REC and PLAY on your deck when it says so. Flipside waits for the leader tape, then plays the side with four seconds of quiet between songs, so your deck can find each break.</li>
 <li>When it tells you, stop the deck, flip the tape, and do Side B.</li>
 </ol>
 <p>A tape you’ve recorded says so on its card in the rack.</p>
@@ -261,46 +272,53 @@ figcaption{font-size:14px;color:var(--mut);margin-top:6px}
 <li>Add the file to your music. Flipside fills it in on the tape by itself.</li>
 </ol>
 <p>In the Want List search, <b>♡ Song</b> or <b>♡ Album</b> saves it under <b>Saved</b>, along with every ♡ song already on a tape. The Want List is in the Menu, too. The deck plays right past songs you don’t have yet.</p>
+<h3>Got it? Ready to tape</h3>
+<p>In <span class="path">Menu › Want List</span>, <b>Check My Library</b> looks for anything you’ve added since. A song you own now shows up top with ✓ and <b>Ready</b>: tap it for Put It on a Tape, Play It Now, or Done With It.</p>
+<h3>Share It</h3>
+<p><b>Share It</b> sends your Want List as a link, or prints it as a card, so friends know what to get you. They mark what they buy. With Keep It a Surprise on, you only see how many, not which.</p>
+<h3>Flip it, from your phone</h3>
+<p>Hear a song on Apple Music or Spotify? Flip it puts it on your Want List from the Share button. Set it up in <span class="path">Menu › Want List › + Add From Your Phone › Get Flip it</span>; How It Works walks you through it. It lands on your list the next time you open Flipside.</p>
 </section>
 
 <section class="ch" id="menu"><p class="no">Chapter 11</p><h2>The Menu Side and Settings</h2>
-<p>Press <span class="key">Menu</span> on the deck and the player turns over: a screen, five keys and a knob. Turn the knob to move, press the center to choose. <span class="key">BENCH</span> opens the bench, <span class="key">DECK</span> turns back to the deck.</p>
+<p>Press <span class="key">Menu</span> on the deck and the player turns over: a screen, a knob, three keys and the play keys at the bottom. Turn the knob to move, press the center to choose. <span class="key">BENCH</span> opens the bench, <span class="key">BACK</span> steps back, <span class="key">DECK</span> turns back to the deck.</p>
 <dl>
+<dt>Sleep Timer</dt><dd>Stops the tape at the end of the side, the end of the tape, or after 15 to 60 minutes.</dd>
 <dt>Want List</dt><dd>Songs and albums you want to buy.</dd>
 <dt>Widescreen Mode</dt><dd>Turn the phone sideways on the deck, or open it here. Your tape, the song’s album art, the song, band and album in big letters, and its note. Great for Screen Mirroring to a TV. Tap for the keys; LOOK changes the room.</dd>
 <dt>Settings</dt><dd>Six groups, below.</dd>
-<dt>The Art of the Mixtape</dt><dd>How great tapes are made.</dd>
-<dt>Alpha</dt><dd>For testers: the Notepad, What to Test, What’s New, the Quick Start, Logs &amp; Backups.</dd>
+<dt>Help &amp; Extras</dt><dd>The Art of the Mixtape, How to Use, the Quick Start, this guide, and Alpha.</dd>
+<dt>Alpha</dt><dd>In Help &amp; Extras. For testers: Notes for BC, Testing (What to Test, What’s New), Logs &amp; Backups. A new version can take a few minutes to show up; <span class="path">Alpha › Testing › Check for Update</span> asks right away.</dd>
 </dl>
 <h3>Settings</h3>
 <dl>
-<dt>Look</dt><dd><b>Deck</b>: your player’s look, the deck and the menu side. Pick from the OYM Players (Club White, Club Red, Club Ink), Standard or the Sport Series in any color (turn the knob through the colors, press the center to keep one), the Seasonal Editions, or the Special Editions. myStereo uses the same list, and its TAPES input wears your Flipside look. Also Tape Window, Menu Screen, Widescreen Mode, Large Text, and Desktop Mode on a computer.</dd>
+<dt>Look</dt><dd><b>Deck</b>: your player’s look, the deck and the menu side. Pick from the OYM Players (Club White, Club Red, Club Ink), Standard (turn the knob through the colors, press the center to keep one), Sport, or Editions (the Seasonal Editions and the Special Editions). myStereo uses the same list, and its TAPES input wears your Flipside look. Also Tape Window, Screen, Knob, Music in the Menu, Widescreen &amp; Desktop (the Widescreen look, song notes, and Layout if your device guesses wrong) and Large Text.</dd>
 <dt>Playing</dt><dd><b>Sleep Timer</b> (stop at the End of Side, the End of Tape, or after 15 to 60 minutes; a ☾ shows on the deck’s readout, and Widescreen has a ☾ SLEEP key), Auto Reverse, Key Sounds, AirPlay &amp; Bluetooth.</dd>
 <dt>Making Tapes</dt><dd>The Mixtape Coach, on or off, and The Art of the Mixtape.</dd>
-<dt>Your Music</dt><dd>Songs on This Phone, Add Songs from Files, Back Up My Tapes, Open a Backup, Plex, Demo Library, and Music in the Menu.</dd>
+<dt>Your Music</dt><dd>Songs on This Phone (Add Files is in there), Your Name on Tapes, Back Up My Tapes (with Open a Backup), Plex and Demo Library.</dd>
 <dt>On Your Phone</dt><dd><b>Analog Mode</b> saves your Plex tapes to this phone so they play with no signal. It uses space, so it’s your choice. Also Dub All My Tapes, Song Quality and Space Used.</dd>
-<dt>Help &amp; About</dt><dd>The Quick Start, this guide, How to Use, About Us and your version.</dd>
+<dt>Help &amp; About</dt><dd>The Quick Start, this guide, How to Use, About Us, Buy BC a Record, Music Credits and your version.</dd>
 </dl>
 <h3>Back Up My Tapes</h3>
-<p>One file with every tape, label, drawer, note and Want List item. Save it to Files now and then, and always before you remove Flipside from your Home Screen: removing it erases what’s stored on the phone. On a new phone, <b>Open a Backup</b> brings it all back. It only adds what’s missing.</p>
+<p>One file with every tape, label, drawer, note and Want List item. Save it to Files now and then, and always before you remove Flipside from your Home Screen: removing it erases what’s stored on the phone. On a new phone, <span class="path">Back Up My Tapes › Open a Backup</span> brings it all back. It only adds what’s missing.</p>
 <p class="small">The backup doesn’t hold the songs. Add the same songs on the new phone and the tapes find them.</p>
 </section>
 
 <section class="ch" id="computer"><p class="no">Chapter 12</p><h2>On a Computer</h2>
-<p>Open Flipside in a browser on your computer. A wide window shows the deck and the library side by side. Turn it on or off in <span class="path">Settings › Look › Desktop Mode</span>.</p>
-<p>The bench spreads out with the library, crate and tape side by side: drag songs with the mouse. In the rack, scroll or use the arrow keys, and press Enter to load the middle tape. The space bar plays and pauses.</p>
+<p>Open Flipside in a browser on your computer and it looks like an open cassette case, the same as on an iPad: the tape and its keys on one side, its J-card (the song list) on the other. <span class="key">TAPES</span> slides the rack out; <span class="key">WIDESCREEN</span> fills the window. Rather have the phone layout? <span class="path">Settings › Look › Widescreen &amp; Desktop › Layout</span>.</p>
+<p>The bench spreads out with the library, crate and tape side by side: drag songs with the mouse. The space bar plays and pauses.</p>
 </section>
 
 <section class="ch" id="help"><p class="no">Chapter 13</p><h2>Troubleshooting</h2>
 <dl>
 <dt>The first PLAY does nothing</dt><dd>Phones only start sound after a tap. Press PLAY once more, and check the volume and the ring switch.</dd>
 <dt>A song won’t add from Files</dt><dd>If it’s in iCloud Drive, open it once in Files so it downloads, then add it again. Flipside says why when it can’t save one.</dd>
-<dt>Everything’s gone</dt><dd>Were you in a private Safari tab, or did you remove the Home Screen app? Both erase what’s on the phone. Plex tapes come back when you sign in. For the rest: <span class="path">Settings › Your Music › Open a Backup</span>.</dd>
-<dt>A tape is missing</dt><dd>Flipside keeps copies on the phone: <span class="path">Alpha › Logs &amp; Backups › Restore Sketches &amp; Tapes</span>. Pick a copy from before it went missing. Nothing you have now changes.</dd>
+<dt>Everything’s gone</dt><dd>Were you in a private Safari tab, or did you remove the Home Screen app? Both erase what’s on the phone. Plex tapes come back when you sign in. For the rest: <span class="path">Settings › Your Music › Back Up My Tapes › Open a Backup</span>.</dd>
+<dt>A tape is missing</dt><dd>Flipside keeps copies on the phone: <span class="path">Menu › Help &amp; Extras › Alpha › Logs &amp; Backups › Restore Sketches &amp; Tapes</span>. Pick a copy from before it went missing. Nothing you have now changes.</dd>
 <dt>Can’t reach Plex</dt><dd>Make sure your server is on and Remote Access is turned on in Plex, then <span class="path">Settings › Your Music › Plex › Reconnect</span>.</dd>
-<dt>A tape is missing on another device</dt><dd>Both need to be on the same Plex server. Open the bench on each and Sync with Plex.</dd>
+<dt>A tape is missing on another device</dt><dd>Both need to be on the same Plex server. Open the rack on each and press SYNC on the line at the top.</dd>
 <dt>My friend can’t play my tape</dt><dd>For a link, they need nothing but the link; without Apple Music they hear previews. For Plex, share your library with them in Plex first.</dd>
-<dt>Music stops with the screen locked</dt><dd>Close myStereo if it’s open, so the lock screen only has Flipside. If it still stops, copy the Playback Log (<span class="path">Alpha › Logs &amp; Backups</span>) and send it to BC.</dd>
+<dt>Music stops with the screen locked</dt><dd>Close myStereo if it’s open, so the lock screen only has Flipside. If it still stops, copy the Playback Log (<span class="path">Menu › Help &amp; Extras › Alpha › Logs &amp; Backups</span>) and send it to BC.</dd>
 <dt>NO SIGNAL on a tape</dt><dd>It isn’t saved on this phone. With a signal, play it once with Analog Mode on, or use Dub All My Tapes.</dd>
 <dt>The icon looks old</dt><dd>Make a backup file first. Then remove Flipside from your Home Screen, add it again from Safari, and open the backup.</dd>
 <dt>Android: Back closes Flipside</dt><dd>Back steps out of menus first; on the deck with nothing open, it leaves the app.</dd>
