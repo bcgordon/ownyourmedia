@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.8 — WORKS WITH NO SIGNAL */
+  /* APP_VERSION: 2.4.9 — CHANGES WITH NO SIGNAL */
 
   /* ── TOKENS ── */
   :root {
@@ -176,6 +176,9 @@
   .app-title:hover { color: var(--amber); }
   .offline-line { display: none; font-family: var(--font-mono); font-size: 0.4rem; letter-spacing: 0.1em; text-transform: uppercase; color: #e0b25a; margin-top: 0.2rem; }
   .offline-line.show { display: block; }
+  .card-pending { font-family: var(--font-mono); font-size: 0.36rem; letter-spacing: 0.12em; text-transform: uppercase; color: #b7832a; font-weight: 600; margin-top: 0.15rem; }
+  .scan-banner { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin: 0 0 0.8rem; padding: 0.6rem 0.8rem; border: 1px dashed #b7832a; border-radius: 6px; background: #f7efdc; font-family: var(--font-mono); font-size: 0.42rem; letter-spacing: 0.08em; text-transform: uppercase; color: #7a5a1e; }
+  .scan-banner button { font: inherit; background: #141c2e; color: #e8e4de; border: 0; border-radius: 4px; padding: 0.45rem 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; flex-shrink: 0; }
   .offline-line::before { content: ''; display: inline-block; width: 0.32rem; height: 0.32rem; border-radius: 50%; background: #e0b25a; margin-right: 0.35rem; vertical-align: middle; }
   .app-count {
     font-size: 0.38rem;
@@ -1424,9 +1427,12 @@ window.authNewPass = async function(e) {
 };
 
 window.authSignOut = async function() {
+  const unsent = outboxCount();
+  if (unsent && !confirm(`${unsent} change${unsent !== 1 ? 's haven\u2019t' : ' hasn\u2019t'} been sent yet. Sign out anyway? ${unsent !== 1 ? 'They' : 'It'} will be lost.`)) return;
   try { if (session) await authCall('logout', {}, session.access_token); } catch (e) {}
   saveSession(null);
   clearCopy();
+  try { localStorage.removeItem(OUTBOX_KEY); localStorage.removeItem(SCANS_KEY); } catch (e) {}
   try { sessionStorage.removeItem('rao-auth'); } catch (e) {}
   location.replace(location.pathname);
 };
@@ -1478,10 +1484,15 @@ document.addEventListener('DOMContentLoaded', async function() {
 // ── SUPABASE ─────────────────────────────────────────────
 async function sb(path, opts={}, retried) {
   const writing = opts.method && opts.method !== 'GET';
-  if (writing && navigator.onLine === false) throw noSignal(true);
+  const loud = writing && !opts.quiet;
+  if (writing && opts.queue && (navigator.onLine === false || outboxCount())) return queueOp(path, opts);
+  if (writing && navigator.onLine === false) throw noSignal(loud);
   let token, res;
   try { token = await accessToken(); }
-  catch (e) { if (isNetErr(e)) throw noSignal(writing); showGate('Please sign in again.'); throw e; }
+  catch (e) {
+    if (isNetErr(e)) { if (writing && opts.queue) return queueOp(path, opts); throw noSignal(loud); }
+    showGate('Please sign in again.'); throw e;
+  }
   try {
     res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
       ...opts,
@@ -1493,13 +1504,19 @@ async function sb(path, opts={}, retried) {
         ...opts.headers
       }
     });
-  } catch (e) { if (isNetErr(e)) throw noSignal(writing); throw e; }
+  } catch (e) {
+    if (isNetErr(e)) { if (writing && opts.queue) return queueOp(path, opts); throw noSignal(loud); }
+    throw e;
+  }
   if (res.status === 401 && !retried) {
     try { await refreshSession(); }
-    catch (e) { if (isNetErr(e)) throw noSignal(writing); saveSession(null); showGate('Please sign in again.'); throw e; }
+    catch (e) {
+      if (isNetErr(e)) { if (writing && opts.queue) return queueOp(path, opts); throw noSignal(loud); }
+      saveSession(null); showGate('Please sign in again.'); throw e;
+    }
     return sb(path, opts, true);
   }
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) { const err = new Error(await res.text()); err.http = res.status; throw err; }
   const text = await res.text();
   lastSynced = Date.now();
   setOffline(false);
@@ -1511,7 +1528,8 @@ async function sb(path, opts={}, retried) {
 // A copy of the shelf, Wish List and rules stays on this phone, so myShelf opens anywhere.
 // Changes still need signal. A lost connection never signs you out.
 const COPY_KEY = 'myshelf-copy';
-const NO_SIGNAL_MSG = 'No signal. Try again when you’re back online.';
+const NO_SIGNAL_MSG = 'No signal. Try again when you\u2019re back online.';
+const QUEUED_MSG = 'Saved. It sends when you\u2019re back online.';
 let lastSynced = 0, noSignalToastAt = 0;
 const loaded = { items: false, rules: false, wish: false };
 function isNetErr(e) { return !!e && (e.name === 'TypeError' || e.name === 'AbortError' || e.offline); }
@@ -1560,13 +1578,141 @@ function savedLabel(t) {
 function setOffline(on) {
   const el = document.getElementById('offlineLine');
   if (!el) return;
-  if (on) el.textContent = savedLabel(lastSynced);
+  const n = outboxCount();
+  if (on) el.textContent = n ? `No signal \u00b7 ${n} waiting to send` : savedLabel(lastSynced);
   el.classList.toggle('show', !!on);
+}
+
+// ── CHANGES MADE WITH NO SIGNAL ──────────────────────────
+// Adds, edits, deletes, plays and Wish List changes wait in an outbox on this phone and go,
+// in order, as soon as there's signal. If the same item changed on two devices, the last one sent wins.
+const OUTBOX_KEY = 'myshelf-outbox';
+function readOutbox() {
+  const owner = copyOwner();
+  try { const b = JSON.parse(localStorage.getItem(OUTBOX_KEY) || 'null'); if (b && b.owner === owner && Array.isArray(b.ops)) return b; } catch (e) {}
+  return { owner, ops: [] };
+}
+function writeOutbox(b) { try { if (b.ops.length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(b)); else localStorage.removeItem(OUTBOX_KEY); } catch (e) {} }
+function outboxCount() { return copyOwner() ? readOutbox().ops.length : 0; }
+function pendingIds() {
+  const ids = new Set();
+  readOutbox().ops.forEach(o => { if (o.tempId) ids.add(o.tempId); const m = o.path.match(/id=eq\.(.+)$/); if (m) ids.add(m[1]); });
+  return ids;
+}
+function queueOp(path, opts) {
+  const box = readOutbox();
+  let result = null;
+  const m = path.match(/id=eq\.(tmp-\w+)$/);
+  const post = m && box.ops.find(o => o.tempId === m[1] && !o.sending);
+  if (post && opts.method === 'PATCH') {          // still not sent: fold the change into the add
+    post.body = JSON.stringify({ ...JSON.parse(post.body), ...JSON.parse(opts.body || '{}') });
+  } else if (post && opts.method === 'DELETE') {  // added and removed with no signal: nothing to send
+    box.ops = box.ops.filter(o => o.tempId !== m[1] && !o.path.endsWith('id=eq.' + m[1]));
+  } else {
+    const op = { path, method: opts.method, body: opts.body || null, prefer: opts.prefer || null };
+    if (opts.method === 'POST') {
+      op.tempId = 'tmp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      result = [{ ...JSON.parse(opts.body || '{}'), id: op.tempId, created_at: new Date().toISOString() }];
+    }
+    box.ops.push(op);
+  }
+  writeOutbox(box);
+  showToast(QUEUED_MSG); noSignalToastAt = Date.now();
+  setOffline(true);   // the phone may still claim it's online with no real signal
+  setTimeout(saveCopy, 50);
+  if (navigator.onLine !== false) setTimeout(() => flushOutbox(false), 0);
+  return result;
+}
+let flushing = null;
+function flushOutbox(announce) {
+  if (flushing) return flushing;
+  flushing = (async () => {
+    let sent = 0, dropped = 0;
+    for (;;) {
+      const box = readOutbox(), op = box.ops[0];
+      if (!op) break;
+      op.sending = true; writeOutbox(box);
+      let res;
+      try { res = await sb(op.path, { method: op.method, body: op.body || undefined, prefer: op.prefer || undefined, quiet: true }); }
+      catch (e) {
+        const b = readOutbox(); if (b.ops[0]) delete b.ops[0].sending;
+        if (e && e.http && e.http !== 401) { b.ops.shift(); writeOutbox(b); dropped++; continue; }   // the server said no: skip it
+        writeOutbox(b); break;                                                                          // no signal, or signed out: keep for later
+      }
+      const b = readOutbox(); b.ops.shift();
+      if (op.tempId && res && res[0] && res[0].id != null) {
+        const real = res[0].id;
+        b.ops.forEach(o => { o.path = o.path.replace('id=eq.' + op.tempId, 'id=eq.' + real); });
+        [items, wishItems].forEach(list => list.forEach(it => { if (it.id === op.tempId) Object.assign(it, res[0]); }));
+      }
+      writeOutbox(b); sent++;
+    }
+    setOffline(navigator.onLine === false || (outboxCount() > 0 && sent === 0 && dropped === 0));
+    if (sent || dropped) { renderGrid(); if (document.getElementById('wishPanel').classList.contains('open')) renderWishGrid(); saveCopy(); }
+    if (announce && sent) showToast(`Back online. Sent ${sent} change${sent !== 1 ? 's' : ''} \u2713`);
+    if (dropped) setTimeout(() => showToast(`${dropped} change${dropped !== 1 ? 's' : ''} couldn\u2019t be sent.`), announce && sent ? 3000 : 0);
+    return outboxCount();
+  })().finally(() => { flushing = null; });
+  return flushing;
+}
+
+// Barcodes scanned with no signal: kept here, looked up once there's signal.
+const SCANS_KEY = 'myshelf-scans';
+let scanLookup = false, scanAdvance = false;
+function readScans() {
+  const owner = copyOwner();
+  try { const b = JSON.parse(localStorage.getItem(SCANS_KEY) || 'null'); if (b && b.owner === owner && Array.isArray(b.codes)) return b; } catch (e) {}
+  return { owner, codes: [] };
+}
+function writeScans(b) { try { if (b.codes.length) localStorage.setItem(SCANS_KEY, JSON.stringify(b)); else localStorage.removeItem(SCANS_KEY); } catch (e) {} }
+function keepScan(upc) {
+  const b = readScans();
+  if (!b.codes.includes(upc)) b.codes.push(upc);
+  writeScans(b);
+  setOffline(true);
+  document.getElementById('scannerStatus2').textContent = 'No signal \u00b7 barcode kept';
+  document.getElementById('scannerResult2').textContent = `${upc}. We\u2019ll look it up when you\u2019re back online.` + (scanLookup ? '' : ' Scan the next one.');
+  if (!scanLookup) setTimeout(() => {
+    if (document.getElementById('modalOverlay').classList.contains('open') && document.getElementById('modalPaneScan').style.display !== 'none') { scannerActive = true; initModalScanner(); }
+  }, 1500);
+}
+function scanBannerHTML() {
+  const n = readScans().codes.length;
+  if (!n || navigator.onLine === false) return '';
+  return `<div class="scan-banner"><span>${n} barcode${n !== 1 ? 's' : ''} scanned<br>with no signal</span><button onclick="lookUpScans()">Look ${n !== 1 ? 'Them' : 'It'} Up</button></div>`;
+}
+function lookUpScans() {
+  const code = readScans().codes[0];
+  if (!code) return renderGrid();
+  scanLookup = true; scanAdvance = false;
+  openModal();
+  setModalTab('scan');
+  document.getElementById('scannerStatus2').textContent = `Barcode ${code}`;
+  lookupUPCInModal(code);
+}
+function scanLookupDone() {   // from closeModal
+  if (!scanLookup) return;
+  scanLookup = false;
+  if (scanAdvance) {
+    const b = readScans(); b.codes.shift(); writeScans(b);
+    if (b.codes.length) setTimeout(lookUpScans, 400);
+  }
+  scanAdvance = false;
+  renderGrid();
 }
 window.addEventListener('offline', () => { if (appUnlocked) setOffline(true); });
 window.addEventListener('online', () => { if (appUnlocked) { loadItems(); loadRules(); loadWishItems(); } });
+window.addEventListener('offline', () => { if (appUnlocked) renderGrid(); });
+// Try waiting changes again now and then, and whenever myShelf comes back to the front.
+function retryOutbox() {
+  if (!appUnlocked || flushing || !outboxCount() || navigator.onLine === false) return;
+  flushOutbox(true).then(left => { if (!left) { loadItems(); loadWishItems(); } });
+}
+setInterval(retryOutbox, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') retryOutbox(); });
 
 async function loadItems() {
+  if (outboxCount()) { await flushOutbox(true); if (outboxCount()) { renderGrid(); return; } }
   try {
     items = await sb(`${TABLE}?order=title.asc&select=*`);
     loaded.items = true;
@@ -1602,12 +1748,13 @@ function renderGrid() {
       : `${filtered.length} ${activeFilter} item${filtered.length !== 1 ? 's' : ''}`;
 
   const wrap = document.getElementById('gridWrap');
+  const banner = scanBannerHTML(), pending = pendingIds();
   if (!filtered.length) {
-    wrap.innerHTML = `<div class="empty-state"><p>The shelf is bare.</p><p>${items.length ? 'Try a different search or filter.' : 'Add your first item to begin.'}</p></div>`;
+    wrap.innerHTML = banner + `<div class="empty-state"><p>The shelf is bare.</p><p>${items.length ? 'Try a different search or filter.' : 'Add your first item to begin.'}</p></div>`;
     return;
   }
 
-  wrap.innerHTML = `<div class="grid">${filtered.map(it => `
+  wrap.innerHTML = banner + `<div class="grid">${filtered.map(it => `
     <div class="card fmt-${formatClass(it.format)}" onclick="editItem('${it.id}')">
       <div class="card-actions">
         <button class="icon-btn del" title="Delete" onclick="deleteItem(event,'${it.id}')">
@@ -1618,6 +1765,7 @@ function renderGrid() {
         <span class="format-dot ${formatClass(it.format)}"></span>
         <span style="color:var(--text-dim)">${it.format || ''}${it.year ? ` · ${it.year}` : ''}${it.genre ? ` · ${esc(it.genre)}` : ''}</span>
       </div>
+      ${pending.has(String(it.id)) ? '<div class="card-pending">Waiting to send</div>' : ''}
       <div class="card-title">${esc(it.title)}</div>
       ${it.artist_director ? `<div class="card-artist">${esc(it.artist_director)}</div>` : ''}
       ${rules[it.format] ? `
@@ -1659,6 +1807,7 @@ function setModalTab(tab) {
 }
 
 function startScannerInModal() {
+  if (scanLookup) { scannerActive = false; return; }
   scannerActive = true;
   document.getElementById('scannerStatus2').textContent = 'Starting camera…';
   if (!window.ZXing) {
@@ -1704,8 +1853,9 @@ function stopScannerInModal() {
 
 async function lookupUPCInModal(upc) {
   // reuse the same lookup but switch to single tab when found
+  if (navigator.onLine === false) return keepScan(upc);
   document.getElementById('scannerResult2').textContent = 'Searching…';
-  let found = null;
+  let found = null, netFails = 0;
   try {
     const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${upc}&format=json&jscmd=data`);
     const data = await res.json();
@@ -1716,7 +1866,7 @@ async function lookupUPCInModal(upc) {
       const year = book.publish_date ? book.publish_date.match(/\d{4}/) : null;
       found = { title: book.title||'', artist: authors, format: 'Books', genre: book.subjects?.[0]?.name||'', year: year?parseInt(year[0]):null };
     }
-  } catch(e) {}
+  } catch(e) { if (isNetErr(e)) netFails++; }
   if (!found) {
     try {
       const res = await fetch(`https://musicbrainz.org/ws/2/release?query=barcode:${upc}&fmt=json&limit=1`, { headers: { 'User-Agent': 'myShelf/1.0' } });
@@ -1727,7 +1877,7 @@ async function lookupUPCInModal(upc) {
         const year = r.date ? r.date.substring(0,4) : null;
         found = { title: r.title||'', artist, format: 'CD', genre: '', year: year?parseInt(year):null };
       }
-    } catch(e) {}
+    } catch(e) { if (isNetErr(e)) netFails++; }
   }
   if (!found) {
     try {
@@ -1742,11 +1892,13 @@ async function lookupUPCInModal(upc) {
         else if (cat.includes('book')) format='Books';
         found = { title: item.title||'', artist: item.brand||'', format, genre: '', year: null };
       }
-    } catch(e) {}
+    } catch(e) { if (isNetErr(e)) netFails++; }
   }
 
+  if (!found && netFails === 3) return keepScan(upc);
   if (!found) {
     document.getElementById('scannerResult2').textContent = 'Not found — enter manually.';
+    if (scanLookup) document.getElementById('fNotes').value = `Barcode ${upc}`;
     setTimeout(() => setModalTab('single'), 1500);
     return;
   }
@@ -1756,6 +1908,7 @@ async function lookupUPCInModal(upc) {
   if (duplicate) {
     document.getElementById('scannerResult2').textContent = '';
     document.getElementById('scannerStatus2').textContent = `Already on your shelf: ${duplicate.title}`;
+    if (scanLookup) scanAdvance = true;
     setTimeout(() => closeModal(), 2500);
     return;
   }
@@ -1859,6 +2012,7 @@ function closeModal() {
   document.getElementById('modalOverlay').classList.remove('open');
   editingId = null;
   window._foundWishId = null;
+  scanLookupDone();
 }
 
 function handleOverlayClick(e) {
@@ -1889,17 +2043,18 @@ async function saveItem() {
   try {
     if (editingId) {
       const updated = await sb(`${TABLE}?id=eq.${editingId}`, {
-        method: 'PATCH', body: JSON.stringify(payload)
+        method: 'PATCH', body: JSON.stringify(payload), queue: true
       });
       const idx = items.findIndex(i => i.id === editingId);
       if (idx > -1) items[idx] = { ...items[idx], ...payload };
       showToast('Item updated');
     } else {
-      const created = await sb(TABLE, { method: 'POST', body: JSON.stringify(payload) });
+      const created = await sb(TABLE, { method: 'POST', body: JSON.stringify(payload), queue: true });
       if (created && created[0]) items.push(created[0]);
       items.sort((a,b) => a.title.localeCompare(b.title));
       showToast('Item added');
     }
+    if (scanLookup) scanAdvance = true;
     closeModal();
     renderGrid();
   } catch(e) {
@@ -1913,7 +2068,7 @@ async function deleteItem(e, id) {
   e.stopPropagation();
   if (!confirm('Remove this item from the shelf?')) return;
   try {
-    await sb(`${TABLE}?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' });
+    await sb(`${TABLE}?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal', queue: true });
     items = items.filter(i => i.id !== id);
     renderGrid();
     showToast('Item removed');
@@ -1926,7 +2081,7 @@ async function deleteItem(e, id) {
 // ── TOAST ─────────────────────────────────────────────────
 let toastTimer;
 function showToast(msg) {
-  if (msg !== NO_SIGNAL_MSG && Date.now() - noSignalToastAt < 1500) return;
+  if (msg !== NO_SIGNAL_MSG && msg !== QUEUED_MSG && Date.now() - noSignalToastAt < 1500) return;
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
@@ -2359,7 +2514,8 @@ async function logPlay(e, id) {
   try {
     await sb(`shelf_items?id=eq.${id}`, {
       method: 'PATCH',
-      body: JSON.stringify({ play_count: newCount, last_played: today })
+      body: JSON.stringify({ play_count: newCount, last_played: today }),
+      queue: true
     });
     item.play_count = newCount;
     item.last_played = today;
@@ -2449,6 +2605,7 @@ function handleRulesOverlayClick(e) {
 let wishItems = [];
 
 async function loadWishItems() {
+  if (outboxCount()) { await flushOutbox(true); if (outboxCount()) return; }
   try {
     wishItems = await sb(`wish_items?order=format.asc,title.asc&select=*`) || [];
     loaded.wish = true;
@@ -2480,7 +2637,7 @@ async function addWishItem() {
     notes: document.getElementById('wNotes').value.trim() || null,
   };
   try {
-    const created = await sb('wish_items', { method: 'POST', body: JSON.stringify(payload) });
+    const created = await sb('wish_items', { method: 'POST', body: JSON.stringify(payload), queue: true });
     if (created && created[0]) wishItems.push(created[0]);
     wishItems.sort((a,b) => (a.format||'').localeCompare(b.format||'') || a.title.localeCompare(b.title));
     document.getElementById('wTitle').value = '';
@@ -2495,7 +2652,7 @@ async function addWishItem() {
 async function deleteWishItem(id) {
   if (!confirm('Remove from wish list?')) return;
   try {
-    await sb(`wish_items?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal' });
+    await sb(`wish_items?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal', queue: true });
     wishItems = wishItems.filter(i => i.id !== id);
     renderWishGrid();
     showToast('Removed from wish list');
@@ -2525,7 +2682,7 @@ window.saveItem = async function() {
     const wishId = window._foundWishId;
     window._foundWishId = null;
     try {
-      await sb(`wish_items?id=eq.${wishId}`, { method: 'DELETE', prefer: 'return=minimal' });
+      await sb(`wish_items?id=eq.${wishId}`, { method: 'DELETE', prefer: 'return=minimal', queue: true });
       wishItems = wishItems.filter(i => i.id !== wishId);
       showToast('Moved from wish list to your library ✓');
     } catch(e) { console.error('Error removing from wish list:', e); }
@@ -2547,6 +2704,7 @@ function renderWishGrid() {
     return;
   }
 
+  const pending = pendingIds();
   grid.innerHTML = `<div class="wish-grid">${wishItems.map(it => `
     <div class="wish-card" style="border-left-color:${formatColors[it.format] || 'var(--neon-dim)'}">
       <div class="wish-card-actions">
@@ -2559,6 +2717,7 @@ function renderWishGrid() {
         <span class="format-dot ${formatClass(it.format)}"></span>
         ${it.format || 'Any format'}
       </div>
+      ${pending.has(String(it.id)) ? '<div class="card-pending">Waiting to send</div>' : ''}
       <div class="wish-card-title">${esc(it.title)}</div>
       ${it.artist_director ? `<div class="wish-card-artist">${esc(it.artist_director)}</div>` : ''}
       ${it.notes ? `<div class="wish-card-notes">${esc(it.notes)}</div>` : ''}
