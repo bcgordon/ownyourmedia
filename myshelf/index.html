@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.15 — UPDATE BAR, BIGGER SPINES, THE PULL-OFF, SHELF ORDER */
+  /* APP_VERSION: 2.4.16 — COVERFLOW ON THE SHELF, ADD A GENRE AND EDIT FROM THE SHELF */
 
   /* ── TOKENS ── */
   :root {
@@ -842,6 +842,10 @@
   .toggle-switch input:checked + .toggle-slider { background: var(--blue); }
   .toggle-switch input:checked + .toggle-slider::before { transform: translateX(16px); }
   /* 2.4.15: Update ready (as in myStereo), and Settings › Shelf Order */
+  /* 2.4.16 Edit from the shelf: the form and its sheets sit over the case you pulled out */
+  #modalOverlay { z-index: 2100; }
+  .cv-sheet { z-index: 2200 !important; }
+  .toast { z-index: 2300 !important; }
   .upd-bar { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 3000; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 14px; background: #141c2e; color: #e8e4de; font: 15px var(--font-body); box-shadow: 0 10px 30px rgba(0,0,0,.45); transform: translateY(140%); transition: transform .3s ease; }
   .upd-bar.on { transform: none; }
   .upd-bar span { flex: 1; }
@@ -1220,7 +1224,7 @@
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Shelf Order</div><div class="settings-subtitle">Top to bottom in the Shelf view (on this phone)</div></div>
     <div class="so-list" id="soList"></div>
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Updates</div></div>
-    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.15</span></div>
+    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.16</span></div>
     <div class="share-shelf">
       <div class="share-title">Share My Shelf</div>
       <div class="share-note">A link that shows your shelf to anyone you send it to. They can look but not change anything, and they don't see your notes or plays.</div>
@@ -1401,7 +1405,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="shelf.js?v=2.4.15"></script>
+<script src="shelf.js?v=2.4.16"></script>
 <script>
 const SUPABASE_URL = 'https://pknnhharadotkdvvkdoh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2Fw-nRJT74bovs1JSTBx_Q_zR-DgCPm';
@@ -3125,7 +3129,7 @@ document.addEventListener('keydown', e => {
 // ── UPDATES (2.4.15, as in myStereo) ─────────────────────
 // A Home Screen app often wakes an old copy instead of starting fresh: when the site has a newer myShelf
 // (version.txt), say so and reload in place on a tap. Settings › Updates › Check for Update asks right away.
-const APP_VERSION = '2.4.15';
+const APP_VERSION = '2.4.16';
 const UPD = { at: 0, ver: null, shut: null };
 const verNum = s => (String(s || '').match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
 const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (x.length < 3 || y.length < 3) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
@@ -3368,7 +3372,14 @@ function renderShelf() {
   if (viewMode !== 'shelf' || !window.ShelfView) return;
   const el = document.getElementById('shelfWrap');
   if (!el || el.style.display === 'none') return;
-  ShelfView.show(el, items, { owner: true, formats: getEnabledFormats, order: shelfOrder, onCase: saveCaseStyle });
+  ShelfView.show(el, items, { owner: true, formats: getEnabledFormats, order: shelfOrder, onCase: saveCaseStyle, onGenre: saveGenre, onEdit: it => editItem(it.id) });
+}
+async function saveGenre(it, genre) {
+  const row = items.find(i => i.id === it.id); if (row) row.genre = genre;
+  try {
+    await sb(`${TABLE}?id=eq.${it.id}`, { method: 'PATCH', body: JSON.stringify({ genre }), queue: true });
+    showToast('Genre: ' + genre + ' ✓');
+  } catch (e) { if (!(e && e.offline)) showToast('Couldn’t save the genre. Try again.'); }
 }
 async function saveCaseStyle(it, style) {
   try {

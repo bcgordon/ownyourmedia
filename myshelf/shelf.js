@@ -1,6 +1,6 @@
-/* myShelf 2.4.15 (bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.16 (coverflow: swipe along the shelf once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
-   ShelfView.show(el, items, { owner, onCase(item, style) }) draws into el; ShelfView.refresh(items) redraws in place.
+   ShelfView.show(el, items, { owner, onCase(item, style), onGenre(item, genre), onEdit(item) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
 (function () {
   const FORMATS = ['Vinyl', 'CD', 'Blu-ray', 'DVD', 'VHS', 'Books'];
@@ -77,7 +77,7 @@
   /* pulled out */
   .sv-pull{position:fixed;inset:0;z-index:2000;background:rgba(10,8,6,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto}
   .sv-front{position:relative;box-shadow:0 24px 40px rgba(0,0,0,.6);flex:none}
-  .sv-front img,.sv-typed{width:100%;height:100%;object-fit:cover;display:block}
+  .sv-front img,.sv-cf img,.sv-typed{width:100%;height:100%;object-fit:cover;display:block}
   .sv-typed{display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;box-sizing:border-box;background:linear-gradient(160deg,#1f2d44,#0e1524);color:#efe8db;font:italic 700 22px/1.15 "Playfair Display",Georgia,serif}
   .sv-f-clam{width:226px;height:410px;background:linear-gradient(100deg,#fbfaf6,#e9e6dd);border-radius:14px;padding:12px;box-shadow:0 24px 40px rgba(0,0,0,.6),inset 0 0 0 1px #fff}
   .sv-f-clam img,.sv-f-clam .sv-typed{border-radius:4px}
@@ -94,7 +94,7 @@
   .sv-f-lp .disc{position:absolute;top:8px;bottom:8px;right:-46px;width:264px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 3px);z-index:-1}
   .sv-f-bk{width:220px;height:330px;border-radius:2px 6px 6px 2px;overflow:hidden}
   .sv-f-bk::after{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent)}
-  .sv-info{margin-top:20px;width:min(320px,100%);text-align:center}
+  .sv-info{position:relative;z-index:20;margin-top:20px;width:min(320px,100%);text-align:center}
   .sv-info h3{font:italic 700 24px/1.12 "Playfair Display",Georgia,serif;margin:0;color:#efe8db}
   .sv-info p{color:#bdb3a2;margin:6px 0 0;font-size:14px}
   .sv-opts{display:flex;margin:14px auto 0;background:#2d2620;border-radius:9px;padding:3px;width:max-content}
@@ -102,6 +102,26 @@
   .sv-opts .on{background:#efe8db;color:#2b2119;font-weight:600}
   .sv-small{font-size:12px;color:#8f8676;margin-top:8px}
   .sv-done{margin-top:18px;color:#e0b25a;font:600 15px "DM Sans",sans-serif;background:none;border:0;cursor:pointer;padding:8px}
+  .sv-stage{position:relative;width:100%;flex:none;perspective:800px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .sv-cf{position:absolute!important;left:50%;top:50%;transition:transform .38s cubic-bezier(.25,.8,.25,1),filter .38s,opacity .38s;cursor:pointer}
+  .sv-cf.sv-front{cursor:default}
+  .sv-cf img{-webkit-user-drag:none}
+  .sv-genrow{margin-top:10px}
+  .sv-gen{display:inline-block;padding:5px 12px;border-radius:999px;background:#2d2620;color:#e8dcc6;font:500 13px "DM Sans",sans-serif;border:1px solid #4a3f33;cursor:pointer}
+  .sv-gen.add{background:none;border:1px dashed #8f8676;color:#e0b25a}
+  .sv-gen.ro{cursor:default}
+  .sv-pick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+  .sv-pick button{padding:6px 11px;border-radius:999px;background:#2d2620;color:#e8dcc6;border:1px solid #4a3f33;font:500 13px "DM Sans",sans-serif;cursor:pointer}
+  .sv-pick button.on{background:#e0b25a;color:#1a140e;border-color:#e0b25a}
+  .sv-new{display:flex;gap:6px;width:100%;justify-content:center;margin-top:4px}
+  .sv-new input{width:150px;padding:7px 11px;border-radius:999px;border:1px solid #4a3f33;background:#1c1713;color:#efe8db;font:14px "DM Sans",sans-serif}
+  .sv-new button{background:#e0b25a!important;color:#1a140e!important;border-color:#e0b25a!important;font-weight:600!important}
+  .sv-count{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;color:#8f8676;font:500 12px "DM Sans",sans-serif;letter-spacing:.04em}
+  .sv-count button{background:none;border:0;color:#e0b25a;font:400 26px/1 Georgia,serif;padding:0 8px;cursor:pointer}
+  .sv-count button:disabled{opacity:.25}
+  .sv-acts{display:flex;justify-content:center;gap:10px;margin-top:10px}
+  .sv-acts .sv-done{margin-top:0}
+  .sv-edit{color:#efe8db;font:600 15px "DM Sans",sans-serif;background:#2d2620;border:1px solid #4a3f33;border-radius:9px;cursor:pointer;padding:8px 18px}
   /* the vinyl crate */
   .sv-crate-wall{background:radial-gradient(ellipse at 50% 30%,#3a2d22,#1d1611 70%);min-height:500px;position:relative;overflow:hidden}
   .sv-bin[data-swipe]{touch-action:none}
@@ -353,41 +373,153 @@
       : `<div class="sv-empty" style="margin-top:110px">Nothing here${view.q ? ' by that name' : ''}.</div>`}</div>`;
   }
 
-  // ── pull one out ──
-  function pull(it, from) {
-    close(true);
+  // ── pull one out, then flow along the shelf (coverflow) ──
+  // The case comes off the shelf as before; its neighbours on that shelf wait either side, turned away.
+  // Swipe (or tap a side one, or the arrow keys) to move along; Back on the shelf puts the one in front back in its own place.
+  const CLS = { 'Blu-ray': 'bd', DVD: 'dvd', CD: 'cd', Vinyl: 'lp', Books: 'bk' };
+  const clsOf = it => it.format === 'VHS' ? (isClam(it) ? 'clam' : 'vhs') : CLS[it.format] || 'bk';
+  let flow = null;   // { row: [items in shelf order], at }
+  function shelfRow(it) {
+    if (it.format === 'Vinyl') return sorted(filtered('Vinyl'));
+    if (view.at === 'home') return all.filter(x => x.format === it.format).sort(byTitle);   // the whole shelf, not just the spines that fit
+    const seen = new Set(), row = [];
+    root.querySelectorAll('[data-i]').forEach(e => { const x = all[+e.dataset.i]; if (x && x.format === it.format && !seen.has(x)) { seen.add(x); row.push(x); } });
+    return row.includes(it) ? row : [it];
+  }
+  const slotOf = it => root && root.querySelector(`[data-i="${all.indexOf(it)}"]`);
+  function coverHTML(it, d) {
+    const cls = clsOf(it);
+    const art = it.cover_url ? `<img alt="" draggable="false" src="${esc(it.cover_url)}">` : `<div class="sv-typed">${esc(it.title)}</div>`;
+    return `<div class="sv-cf${d ? '' : ' sv-front'} sv-f-${cls}" data-d="${d}">${cls === 'clam' ? '<div class="hinge"></div>' : ''}${cls === 'lp' && !d ? '<div class="disc"></div>' : ''}${art}</div>`;
+  }
+  function place(node, d) {
+    const w = Math.min(window.innerWidth || 390, 560), side = Math.sign(d), n = Math.abs(d);
+    const x = n ? side * (w * 0.4 + (n - 1) * w * 0.09) : 0;
+    node.style.transform = `translate(-50%,-50%) translateX(${x}px) translateZ(${n ? -220 - n * 20 : 0}px) rotateY(${-side * 56}deg)`;
+    node.style.zIndex = String(10 - n);
+    node.style.filter = n ? `brightness(${0.5 - n * 0.08})` : '';
+    node.style.opacity = n > 3 ? '0' : '';
+  }
+  function genresFor(f) {
+    const c = {};
+    all.forEach(x => { if (x.format === f && x.genre) c[x.genre] = (c[x.genre] || 0) + 1; });
+    return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b)).slice(0, 10);
+  }
+  function infoHTML(it) {
     const clam = isClam(it), f = it.format;
-    const cls = f === 'VHS' ? (clam ? 'clam' : 'vhs') : { 'Blu-ray': 'bd', DVD: 'dvd', CD: 'cd', Vinyl: 'lp', Books: 'bk' }[f] || 'bk';
-    const art = it.cover_url ? `<img alt="" src="${esc(it.cover_url)}">` : `<div class="sv-typed">${esc(it.title)}</div>`;
+    const gen = opt.owner
+      ? `<button class="sv-gen${it.genre ? '' : ' add'}" data-act="genre">${it.genre ? esc(it.genre) : '+ Add a genre'}</button>`
+      : (it.genre ? `<span class="sv-gen ro">${esc(it.genre)}</span>` : '');
+    const pick = opt.owner && flow.picking ? `<div class="sv-pick">${genresFor(f).map(g => `<button data-g="${esc(g)}"${g === it.genre ? ' class="on"' : ''}>${esc(g)}</button>`).join('')}
+        <form class="sv-new" data-act="newg"><input placeholder="New genre" maxlength="40" autocomplete="off"><button>Add</button></form></div>` : '';
+    return `<h3>${esc(it.title)}</h3><p>${[esc(it.artist_director || ''), esc(f), it.year || ''].filter(Boolean).join(' · ')}</p>
+      <div class="sv-genrow">${gen}</div>${pick}
+      ${opt.owner && f === 'VHS' && !flow.picking ? `<div class="sv-opts"><button data-case="sleeve"${clam ? '' : ' class="on"'}>Sleeve</button><button data-case="clam"${clam ? ' class="on"' : ''}>Clamshell</button></div><div class="sv-small">Case style (only you see this)</div>` : ''}
+      ${flow.row.length > 1 ? `<div class="sv-count"><button data-step="-1"${flow.at ? '' : ' disabled'} aria-label="Previous">‹</button><span>${flow.at + 1} of ${flow.row.length}</span><button data-step="1"${flow.at < flow.row.length - 1 ? '' : ' disabled'} aria-label="Next">›</button></div>` : ''}
+      <div class="sv-acts">${opt.owner && opt.onEdit ? '<button class="sv-edit" data-act="edit">Edit</button>' : ''}<button class="sv-done" data-act="close">Back on the shelf</button></div>`;
+  }
+  function paintStage(animate) {
+    const st = pulled.querySelector('.sv-stage'), it = flow.row[flow.at];
+    const have = {};
+    st.querySelectorAll('.sv-cf').forEach(n => { have[n.dataset.k] = n; });
+    for (let k = flow.at - 4; k <= flow.at + 4; k++) {
+      if (k < 0 || k >= flow.row.length) continue;
+      let n = have[k];
+      const d = k - flow.at;
+      if (!n || n.dataset.cls !== clsOf(flow.row[k])) {
+        if (n) n.remove();
+        const t = document.createElement('div'); t.innerHTML = coverHTML(flow.row[k], d); n = t.firstChild;
+        n.dataset.k = k; n.dataset.cls = clsOf(flow.row[k]);
+        const img = n.querySelector('img'), x = flow.row[k];
+        if (img) img.onerror = () => { const e = document.createElement('div'); e.className = 'sv-typed'; e.textContent = x.title; img.replaceWith(e); };
+        n.style.transition = 'none'; place(n, d + Math.sign(d || 1)); st.appendChild(n); n.getBoundingClientRect();
+        n.style.transition = '';
+      }
+      delete have[k];
+      n.classList.toggle('sv-front', !d);
+      n.style.transition = animate ? '' : 'none';
+      place(n, d);
+    }
+    Object.values(have).forEach(n => n.remove());
+    const front = st.querySelector('.sv-front');
+    st.style.height = (front ? front.offsetHeight : 300) + 'px';
+    pulled.querySelector('.sv-info').innerHTML = infoHTML(it);
+  }
+  function step(d) {
+    if (!flow) return;
+    const to = Math.max(0, Math.min(flow.row.length - 1, flow.at + d));
+    if (to === flow.at) return;
+    if (pulledFrom) pulledFrom.style.visibility = '';
+    flow.at = to; flow.picking = false;
+    const s = slotOf(flow.row[to]); pulledFrom = s && s.isConnected ? s : null;
+    if (pulledFrom) pulledFrom.style.visibility = 'hidden';
+    paintStage(!calm());
+  }
+  function pull(it, from, at) {
+    const keep = at === true;   // repaint in place (case style changed, item edited)
+    if (!keep) { close(true); flow = { row: shelfRow(it), at: 0 }; flow.at = Math.max(0, flow.row.indexOf(it)); }
+    if (keep) { pulled.querySelector('.sv-stage').innerHTML = ''; return paintStage(false); }
     const el = document.createElement('div');
     el.className = 'sv-pull';
-    el.innerHTML = `<div class="sv-front sv-f-${cls}">${cls === 'clam' ? '<div class="hinge"></div>' : ''}${cls === 'lp' ? '<div class="disc"></div>' : ''}${art}</div>
-      <div class="sv-info"><h3>${esc(it.title)}</h3><p>${[esc(it.artist_director || ''), esc(f), it.year || ''].filter(Boolean).join(' · ')}</p>
-        ${opt.owner && f === 'VHS' ? `<div class="sv-opts"><button data-case="sleeve"${clam ? '' : ' class="on"'}>Sleeve</button><button data-case="clam"${clam ? ' class="on"' : ''}>Clamshell</button></div><div class="sv-small">Case style (only you see this)</div>` : ''}
-        <button class="sv-done" data-act="close">Back on the shelf</button></div>`;
+    el.innerHTML = `<div class="sv-stage" data-flow="1"></div><div class="sv-info"></div>`;
+    document.body.appendChild(el);
+    pulled = el;
+    paintStage(false);
     el.addEventListener('click', e => {
-      const c = e.target.closest('[data-case]');
+      const c = e.target.closest('[data-case]'), cur = flow.row[flow.at];
       if (c) {
         const style = c.dataset.case;
-        if ((style === 'clam') === isClam(it)) return;
-        it.case_style = style;
-        if (opt.onCase) opt.onCase(it, style);
-        pull(it); draw();   // the case changes in place: no animation
-        return;
+        if ((style === 'clam') === isClam(cur)) return;
+        cur.case_style = style;
+        if (opt.onCase) opt.onCase(cur, style);
+        draw(); rehide(); pull(cur, null, true); return;
       }
+      const side = e.target.closest('.sv-cf:not(.sv-front)');
+      if (side) return step(+side.dataset.k - flow.at);
+      const s = e.target.closest('[data-step]'); if (s) return step(+s.dataset.step);
+      if (e.target.closest('[data-act=genre]')) { flow.picking = !flow.picking; paintStage(false); const i = el.querySelector('.sv-new input'); if (i && !genresFor(cur.format).length) i.focus(); return; }
+      const g = e.target.closest('[data-g]'); if (g) return setGenre(cur, g.dataset.g);
+      if (e.target.closest('[data-act=edit]')) { if (opt.onEdit) opt.onEdit(cur); return; }
       if (e.target === el || e.target.closest('[data-act=close]')) close();
     });
-    document.body.appendChild(el);
-    const img = el.querySelector('.sv-front img');
-    if (img) img.onerror = () => { const d = document.createElement('div'); d.className = 'sv-typed'; d.textContent = it.title; img.replaceWith(d); };
-    pulled = el; pulledFrom = from && from.isConnected ? from : null;
+    el.addEventListener('submit', e => { e.preventDefault(); const v = (e.target.querySelector('input').value || '').trim(); if (v) setGenre(flow.row[flow.at], v); });
+    let sx = null, sy = 0;
+    el.addEventListener('pointerdown', e => { if (e.target.closest('.sv-stage')) { sx = e.clientX; sy = e.clientY; } });
+    el.addEventListener('pointerup', e => {
+      if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) { step(dx < 0 ? 1 : -1); el.dataset.swiped = '1'; }
+    });
+    el.addEventListener('click', e => { if (el.dataset.swiped) { delete el.dataset.swiped; e.stopImmediatePropagation(); } }, true);
+    pulledFrom = from && from.isConnected ? from : null;
     lift(el, pulledFrom, false);
     const done = el.querySelector('.sv-done'); if (done) done.focus({ preventScroll: true });
   }
+  function setGenre(it, g) {
+    it.genre = g; flow.picking = false;
+    if (opt.onGenre) opt.onGenre(it, g);
+    draw(); rehide();
+    paintStage(false);
+  }
   let pulled = null, pulledFrom = null;
+  // After an edit the list is new objects: find ours again by id and repaint where we are.
+  function repull() {
+    if (!pulled || !flow) return;
+    const same = (a, b) => a === b || (!!a.id && a.id === b.id);   // a shared shelf's items have no id
+    const cur = flow.row[flow.at];
+    if (!all.some(y => same(y, cur))) return close(true);   // it was deleted
+    flow.row = flow.row.map(x => all.find(y => same(y, x))).filter(Boolean);
+    flow.at = Math.max(0, flow.row.findIndex(x => same(x, cur)));
+    rehide();
+    pull(flow.row[flow.at], null, true);
+  }
+  // The shelf was drawn again underneath: keep the gap where the pulled-out case lives.
+  function rehide() { if (!flow) return; const s = slotOf(flow.row[flow.at]); pulledFrom = s || null; if (s) s.style.visibility = 'hidden'; }
   function close(now) {
-    const el = pulled, from = pulledFrom; pulled = pulledFrom = null;
+    const el = pulled; let from = pulledFrom; pulled = pulledFrom = null;
     if (!el) return;
+    if (flow && !now && view.at === 'Vinyl' && flow.row[flow.at].format === 'Vinyl' && view.pos !== flow.at) { view.pos = flow.at; draw(); from = null; }
+    if (flow) { const s = slotOf(flow.row[flow.at]); if (s) { if (from && from !== s) from.style.visibility = ''; from = s; } }
+    flow = null;
     const end = () => { el.remove(); if (from) from.style.visibility = ''; };
     if (now || !from || !from.isConnected) return end();
     lift(el, from, true, end);
@@ -402,6 +534,7 @@
     const a = from.getBoundingClientRect(), b = front.getBoundingClientRect();
     if (!a.width || !b.width) return finish();
     const fly = front.cloneNode(true);
+    fly.classList.remove('sv-cf'); fly.style.transform = ''; fly.style.filter = ''; fly.style.transition = 'none';
     Object.assign(fly.style, { position: 'fixed', left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', margin: '0', zIndex: '2001', pointerEvents: 'none' });
     document.body.appendChild(fly);
     front.style.visibility = 'hidden'; from.style.visibility = 'hidden';
@@ -462,7 +595,7 @@
       view.pos = Math.max(0, Math.min(n - 1, (view.pos || 0) + (dy > 0 ? 1 : -1)));
       draw();
     });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    document.addEventListener('keydown', e => { if (!pulled || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
     let rw = 0;
     window.addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(() => { if (root && root.isConnected) draw(); }, 150); });
   }
@@ -473,10 +606,10 @@
       opt = options || {};
       all = (items || []).slice();
       if (root !== el) { root = el; wire(); view = { at: 'home' }; }
-      draw();
+      draw(); repull();
       all.forEach(it => { if (it.cover_url && !colors[it.cover_url]) learnColor(it.cover_url); });
     },
-    refresh(items) { if (!root || !root.isConnected) return; all = (items || []).slice(); draw(); },
+    refresh(items) { if (!root || !root.isConnected) return; all = (items || []).slice(); draw(); repull(); },
     at() { return view.at; },
     home() { if (root) go('home'); },
     close
