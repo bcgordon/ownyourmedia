@@ -1,4 +1,4 @@
-/* myShelf 2.4.10 — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.11 (art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
@@ -22,9 +22,15 @@
   .sv-more{position:absolute;right:12px;bottom:22px;font:500 11px "DM Sans",sans-serif;color:#d9c9ad;background:rgba(20,15,10,.78);padding:3px 9px;border-radius:10px;border:0;cursor:pointer}
   .sv-gap{height:16px}
   .sv-empty{padding:40px 24px;text-align:center;color:#b9ad99;font-size:14px}
-  .sv-sp{position:relative;flex:none;color:var(--fg);background:var(--bg);display:flex;justify-content:center;overflow:hidden;border-radius:1px;cursor:pointer;border:0;padding:0;
+  .sv-sp{position:relative;flex:none;color:var(--fg);background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 30%,transparent 55%,rgba(0,0,0,.26)),var(--bg);display:flex;justify-content:center;overflow:hidden;border-radius:1px;cursor:pointer;border:0;padding:0;
     box-shadow:inset 2px 0 2px rgba(255,255,255,.18),inset -3px 0 3px rgba(0,0,0,.35)}
   .sv-sp b{writing-mode:vertical-rl;font:600 10px/1 "DM Sans",sans-serif;padding:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;letter-spacing:.02em}
+  .sv-pic{position:absolute;left:0;right:0;top:0;height:34%;background:var(--img) center 30%/cover no-repeat;border-bottom:2px solid var(--ac,rgba(255,255,255,.3));z-index:1;pointer-events:none}
+  .sv-sp.has-pic b{margin-top:auto;max-height:62%;position:relative;z-index:2}
+  .sv-bd .sv-pic{top:13px;height:30%}
+  .sv-dvd.has-pic b{margin-bottom:8px}
+  .sv-cd .sv-pic{height:30%}
+  .sv-lp .sv-pic{height:22%;border-bottom-width:1px}
   .sv-sp.lean{transform:rotate(-5deg);transform-origin:0 100%;margin-left:6px}
   .sv-bd{padding-top:15px}
   .sv-bd::before{content:"";position:absolute;top:0;left:0;right:0;height:13px;background:linear-gradient(#2a74dd,#1a55b0);border-bottom:1px solid #0d3a80}
@@ -34,7 +40,7 @@
   .sv-vhs{box-shadow:inset 0 3px 0 rgba(255,255,255,.12),inset -4px 0 4px rgba(0,0,0,.4)}
   .sv-vhs b{font-size:11px}
   .sv-clam{background:#f3f1ea;border-radius:5px;padding:5px;box-shadow:inset -4px 0 5px rgba(0,0,0,.18),inset 3px 0 3px #fff}
-  .sv-clam>span{display:flex;justify-content:center;width:100%;height:100%;background:var(--bg);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);overflow:hidden}
+  .sv-clam>span{position:relative;display:flex;justify-content:center;width:100%;height:100%;background:var(--bg);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);overflow:hidden}
   .sv-cd{border-top:3px solid rgba(220,230,235,.75);border-bottom:3px solid rgba(220,230,235,.75)}
   .sv-cd b{font-size:8px;padding:3px 0}
   .sv-lp{box-shadow:inset -1px 0 1px rgba(0,0,0,.4)}
@@ -49,6 +55,7 @@
   .sv-t h2{font:italic 700 22px/1 "Playfair Display",Georgia,serif;margin:0}
   .sv-srch{width:32px;height:32px;border-radius:50%;background:#232d44;border:0;display:grid;place-items:center;cursor:pointer;color:#b8b0a4}
   .sv-q{width:100%;margin-top:10px;padding:8px 12px;border-radius:9px;border:1px solid #33405c;background:#1e2840;color:#efe8db;font:15px "DM Sans",sans-serif}
+  .sv .sv-head.sv-still{position:relative}
   .sv-chips{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .sv-chips::-webkit-scrollbar{display:none}
   .sv-chip{flex:none;padding:6px 11px;border-radius:15px;font:500 12px "DM Sans",sans-serif;background:#232d44;color:#c9c1b5;border:0;cursor:pointer;white-space:nowrap}
@@ -91,14 +98,14 @@
   .sv-small{font-size:12px;color:#8f8676;margin-top:8px}
   .sv-done{margin-top:18px;color:#e0b25a;font:600 15px "DM Sans",sans-serif;background:none;border:0;cursor:pointer;padding:8px}
   /* the vinyl crate */
-  .sv-crate-wall{background:radial-gradient(ellipse at 50% 30%,#3a2d22,#1d1611 70%);min-height:640px;position:relative;overflow:hidden;touch-action:pan-y}
-  .sv-bin{position:relative;height:420px;perspective:900px;margin-top:20px}
+  .sv-crate-wall{background:radial-gradient(ellipse at 50% 30%,#3a2d22,#1d1611 70%);min-height:540px;position:relative;overflow:hidden;touch-action:pan-y}
+  .sv-bin{position:relative;height:350px;perspective:900px;margin-top:20px}
   .sv-rec{position:absolute;left:50%;top:60px;width:270px;height:270px;margin-left:-135px;background:#222 center/cover no-repeat;border-radius:2px;box-shadow:0 -1px 0 rgba(255,255,255,.15),0 -8px 14px rgba(0,0,0,.45);transform-origin:50% 100%}
   .sv-rec.front{box-shadow:0 18px 30px rgba(0,0,0,.6);cursor:pointer;transition:transform .25s}
   .sv-rec.front::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 40%)}
   .sv-rec .sv-typed{font-size:20px}
-  .sv-crate{position:absolute;left:14px;right:14px;top:380px;height:140px;border-radius:3px;background:repeating-linear-gradient(180deg,transparent 0 44px,rgba(0,0,0,.35) 44px 48px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 13px),linear-gradient(#b98a55,#8a5d33);box-shadow:0 14px 24px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,230,190,.35)}
-  .sv-crate .tag{position:absolute;left:50%;top:56px;transform:translateX(-50%) rotate(-1.2deg);background:#efe3c8;color:#3a2c1a;padding:5px 12px;font:600 13px "DM Sans",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.4);white-space:nowrap}
+  .sv-crate{position:absolute;left:14px;right:14px;top:300px;height:120px;border-radius:3px;background:repeating-linear-gradient(180deg,transparent 0 44px,rgba(0,0,0,.35) 44px 48px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 13px),linear-gradient(#b98a55,#8a5d33);box-shadow:0 14px 24px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,230,190,.35)}
+  .sv-crate .tag{position:absolute;left:50%;top:50px;transform:translateX(-50%) rotate(-1.2deg);background:#efe3c8;color:#3a2c1a;padding:5px 12px;font:600 13px "DM Sans",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.4);white-space:nowrap}
   .sv-crate .handle{position:absolute;left:50%;top:14px;width:90px;height:22px;margin-left:-45px;border-radius:11px;background:#2a1d12;box-shadow:inset 0 3px 4px rgba(0,0,0,.6)}
   .sv-now{text-align:center;padding:0 20px 30px;margin-top:118px}
   .sv-now h3{font:italic 700 22px/1.15 "Playfair Display",Georgia,serif;margin:0}
@@ -118,7 +125,7 @@
   const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
   const inkFor = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#14110d' : '#f4efe6'; };
   function spineColor(it) {
-    if (it.cover_url && colors[it.cover_url]) return colors[it.cover_url];
+    if (it.cover_url && colors[it.cover_url]) { if (!colors[it.cover_url][2]) learnColor(it.cover_url); return colors[it.cover_url]; }   // 2.4.10 kept no accent: read it again
     const bg = PALETTE[hash(it.title + it.format) % PALETTE.length];
     if (it.cover_url) learnColor(it.cover_url);
     return [bg, inkFor(bg)];
@@ -155,7 +162,14 @@
         }
         const best = Object.values(bins).sort((a, b) => b.w - a.w)[0];
         const hex = '#' + [best.r, best.g, best.b].map(v => Math.round(v / best.w).toString(16).padStart(2, '0')).join('');
-        colors[url] = [hex, inkFor(hex)];
+        // the accent: the brightest, most colourful pixel (the line under the art window)
+        let ac = hex, top = -1;
+        for (let i = 0; i < d.length; i += 4) {
+          const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+          const sc = (mx ? (mx - mn) / mx : 0) * mx;
+          if (mx > 60 && sc > top) { top = sc; ac = '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); }
+        }
+        colors[url] = [hex, inkFor(hex), ac];
         clearTimeout(saveT);
         saveT = setTimeout(() => { try { localStorage.setItem('myshelf-spines', JSON.stringify(colors)); } catch (e) {} if (root && view.at !== 'crate') paintColors(); }, 400);
       } catch (e) { /* the host doesn't allow reading the picture: keep the made-up colour */ }
@@ -165,7 +179,7 @@
   function paintColors() {
     root.querySelectorAll('[data-cover]').forEach(el => {
       const c = colors[el.dataset.cover]; if (!c) return;
-      el.style.setProperty('--bg', c[0]); el.style.setProperty('--fg', c[1]);
+      el.style.setProperty('--bg', c[0]); el.style.setProperty('--fg', c[1]); if (c[2]) el.style.setProperty('--ac', c[2]);
     });
   }
 
@@ -185,16 +199,18 @@
 
   function spineSize(it) { return isClam(it) ? SPINE.clam : (SPINE[it.format] || SPINE.Books); }
   function spine(it, i, last, label) {
-    const [bg, fg] = spineColor(it);
+    const [bg, fg, ac] = spineColor(it);
     const [w, h] = spineSize(it);
     const jit = (it.format === 'CD' || it.format === 'Blu-ray') ? 0 : ((hash(it.title) % 5) - 2) * 2;
-    const st = `--bg:${bg};--fg:${fg};width:${w}px;height:${h + jit}px`;
+    const img = it.cover_url ? `;--img:url('${esc(it.cover_url)}')` : '';
+    const st = `--bg:${bg};--fg:${fg}${ac ? ';--ac:' + ac : ''}${img};width:${w}px;height:${h + jit}px`;
+    const pic = img ? '<i class="sv-pic"></i>' : '', hp = img ? ' has-pic' : '';
     const cls = isClam(it) ? 'clam' : { 'Blu-ray': 'bd', DVD: 'dvd', VHS: 'vhs', CD: 'cd', Vinyl: 'lp', Books: 'bk' }[it.format] || 'bk';
     const t = esc(label(it));
     const data = `data-i="${all.indexOf(it)}"${it.cover_url ? ` data-cover="${esc(it.cover_url)}"` : ''}`;
     const aria = `aria-label="${esc(it.title)}"`;
-    if (cls === 'clam') return `<button class="sv-sp sv-clam${last ? ' lean' : ''}" style="${st}" ${data} ${aria}><span><b>${t}</b></span></button>`;
-    return `<button class="sv-sp sv-${cls}${last ? ' lean' : ''}" style="${st}" ${data} ${aria}>${cls === 'lp' ? '' : `<b>${t}</b>`}</button>`;
+    if (cls === 'clam') return `<button class="sv-sp sv-clam${hp}${last ? ' lean' : ''}" style="${st}" ${data} ${aria}><span>${pic}<b>${t}</b></span></button>`;
+    return `<button class="sv-sp sv-${cls}${hp}${last ? ' lean' : ''}" style="${st}" ${data} ${aria}>${pic}${cls === 'lp' ? '' : `<b>${t}</b>`}</button>`;
   }
   const width = () => Math.max(260, (root.clientWidth || 390) - 32);
   const wOf = it => spineSize(it)[0] + GAP;
@@ -248,7 +264,7 @@
     const gs = genresOf(f), hasTV = all.some(it => it.format === f && it.media_type === 'TV');
     const who = VIDEO.has(f) ? 'Director' : f === 'Books' ? 'Author' : 'Artist';
     const crate = f === 'Vinyl';
-    return `<div class="sv-head"><div class="sv-t"><button class="sv-back" data-go="home">‹ Shelf</button><h2>${f}</h2><button class="sv-srch" data-act="search" aria-label="Search">
+    return `<div class="sv-head${crate ? ' sv-still' : ''}"><div class="sv-t"><button class="sv-back" data-go="home">‹ Shelf</button><h2>${f}</h2><button class="sv-srch" data-act="search" aria-label="Search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
       ${view.searching ? `<input class="sv-q" type="search" placeholder="Search ${f}…" value="${esc(view.q || '')}" data-act="q">` : ''}
       ${gs.length ? `<div class="sv-chips"><button class="sv-chip${view.genre ? '' : ' on'}" data-genre="">All<em>${total}</em></button>${gs.map(([g, n]) => `<button class="sv-chip${view.genre === g ? ' on' : ''}" data-genre="${esc(g)}">${esc(g)}<em>${n}</em></button>`).join('')}</div>` : ''}

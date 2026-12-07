@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.10 — THE SHELF VIEW */
+  /* APP_VERSION: 2.4.11 — THE SLIM STRIP AND ART-WINDOW SPINES */
 
   /* ── TOKENS ── */
   :root {
@@ -861,6 +861,18 @@
   #subNav .view-switch button { font-size: 0.42rem; letter-spacing: 0.06em; padding: 0.18rem 0.55rem; border-radius: 6px; border-bottom: 0; color: var(--text-muted); }
   #subNav .view-switch button.on { background: var(--navy); color: #e8e4de; font-weight: 600; }
   #shelfWrap { margin: 0; }
+  /* 2.4.11: in the Shelf view the header folds to one slim strip, so the shelf gets the screen */
+  .strip-switch { display: none; background: rgba(255,255,255,0.07); }
+  .strip-switch button { font-family: var(--font-body); font-size: 0.36rem; letter-spacing: 0.06em; padding: 0.12rem 0.45rem; border-radius: 6px; border: 0; background: none; color: rgba(232,228,222,0.55); cursor: pointer; }
+  .strip-switch button.on { background: var(--navy); color: #e8e4de; font-weight: 600; }
+  body.shelf-mode #app > header { padding: 0.18rem 0.6rem; flex-wrap: nowrap; gap: 0.4rem; }
+  body.shelf-mode #app .header-left { flex-direction: row; align-items: baseline; gap: 0.3rem; min-width: 0; }
+  body.shelf-mode #app .app-title { font-size: 0.62rem; }
+  body.shelf-mode #app .app-count, body.shelf-mode #app .hdr-full, body.shelf-mode #subNav { display: none !important; }
+  body.shelf-mode #app .icon-toggle { width: 26px; height: 26px; }
+  body.shelf-mode #app .btn-add { padding: 0 0.4rem; min-height: 26px; height: 26px; font-size: 0.4rem; }
+  body.shelf-mode #app .strip-switch { display: inline-flex; margin-left: 0; }
+  body.shelf-mode #shelfWrap .sv-head { top: var(--strip, 38px); }
   .card.has-cover { padding-left: calc(0.75rem + 52px); min-height: 76px; }
   .card-cover { position: absolute; left: 0.6rem; top: 0.6rem; width: 44px; height: 44px; object-fit: cover; border-radius: 3px; background: var(--bg-soft); box-shadow: 0 1px 3px var(--shadow); }
   .card-cover.tall { height: 62px; }
@@ -955,10 +967,11 @@
       <div class="offline-line" id="offlineLine" role="status"></div>
     </div>
     <div style="display:flex;gap:0.5rem;align-items:center">
-      <button class="icon-toggle" onclick="openRules()" title="Earn It Rules">
+      <span class="view-switch strip-switch" role="group" aria-label="View"><button onclick="setView('list')">List</button><button class="on" onclick="setView('shelf')">Shelf</button></span>
+      <button class="icon-toggle hdr-full" onclick="openRules()" title="Earn It Rules">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
       </button>
-      <button class="icon-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle light/dark">
+      <button class="icon-toggle hdr-full" id="themeToggle" onclick="toggleTheme()" title="Toggle light/dark">
         <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
       </button>
       <button class="icon-toggle" onclick="openSettings()" title="Settings">
@@ -3016,6 +3029,7 @@ function hideLibraryUI() {
   document.getElementById('gridWrap').style.display = 'none';
   document.querySelector('.controls').style.display = 'none';
   document.getElementById('subNav').style.display = 'none';
+  setStrip(false);
   window.scrollTo(0, 0);
 }
 
@@ -3070,7 +3084,13 @@ function applyView() {
   document.getElementById('gridWrap').style.display = shelf ? 'none' : '';
   document.querySelector('.controls').style.display = shelf ? 'none' : '';
   document.getElementById('shelfWrap').style.display = shelf ? '' : 'none';
+  setStrip(shelf);
   if (shelf) renderShelf(); else if (window.ShelfView) ShelfView.close();
+}
+// The slim strip (2.4.11): the bookcase's own heading sits just under it.
+function setStrip(on) {
+  document.body.classList.toggle('shelf-mode', !!on);
+  if (on) { const hd = document.querySelector('#app > header'); if (hd && hd.offsetHeight) document.documentElement.style.setProperty('--strip', hd.offsetHeight + 'px'); }
 }
 function renderShelf() {
   if (viewMode !== 'shelf' || !window.ShelfView) return;
