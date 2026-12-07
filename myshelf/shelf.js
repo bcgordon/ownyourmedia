@@ -1,4 +1,4 @@
-/* myShelf 2.4.18 (each spine's text part in its genre's colour, the genre chips with a matching dot; 2.4.17 the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.19 (the crate sorts by genre, with a record-store divider and tab in front of each genre, and the stack fanned so you see what's coming; 2.4.18 each spine's text part in its genre's colour, the genre chips with a matching dot; 2.4.17 the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style), onGenre(item, genre), onEdit(item) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
@@ -46,6 +46,7 @@
   .sv-cd b{font-size:11.5px;padding:4px 0}
   .sv-lp{box-shadow:inset -1px 0 1px rgba(0,0,0,.4)}
   .sv-bk{border-radius:2px 1px 1px 2px;box-shadow:inset 3px 0 2px rgba(255,255,255,.16),inset -2px 0 2px rgba(0,0,0,.3),inset 0 10px 0 -8px rgba(255,255,255,.2)}
+  .sv-bin.dv{margin-top:84px}
   .sv-div{flex:none;width:20px;height:calc(var(--h) - 8px);margin:0 3px 0 4px;background:linear-gradient(90deg,#efe3c8,#e2d3b2);border-radius:3px 3px 0 0;box-shadow:2px 0 3px rgba(0,0,0,.45);display:flex;justify-content:center;overflow:hidden}
   .sv-div b{writing-mode:vertical-rl;transform:rotate(180deg);font:700 9.5px/1 "DM Sans",sans-serif;color:#3a2c1a;padding:7px 0;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
   .sv-div i{font-style:normal;color:#8a7350;margin-top:4px}
@@ -129,6 +130,10 @@
   .sv-rec.front{box-shadow:0 18px 30px rgba(0,0,0,.6);cursor:pointer;transition:transform .25s}
   .sv-rec.front::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 40%)}
   .sv-rec .sv-typed{font-size:20px}
+  .sv-div{position:absolute;left:50%;top:60px;width:276px;height:270px;margin-left:-138px;transform-origin:50% 100%;background:linear-gradient(rgba(255,255,255,.12),transparent 30px),var(--g);border-radius:2px;box-shadow:0 -1px 0 rgba(255,255,255,.25),0 -6px 12px rgba(0,0,0,.45)}
+  .sv-tabs{position:absolute;inset:0;z-index:115;pointer-events:none}
+  .sv-tab{position:absolute;pointer-events:auto;height:25px;padding:0 13px;border:0;border-radius:7px 7px 0 0;background:var(--g);color:var(--ink);font:700 12px/25px "DM Sans",sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+  .sv-tab.m{transform:translateX(-50%)}
   .sv-crate{position:absolute;left:14px;right:14px;top:300px;height:132px;border-radius:3px;background:repeating-linear-gradient(180deg,transparent 0 44px,rgba(0,0,0,.35) 44px 48px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 13px),linear-gradient(#b98a55,#8a5d33);box-shadow:0 14px 24px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,230,190,.35)}
   .sv-crate .tag{position:absolute;left:50%;top:50px;transform:translateX(-50%) rotate(-1.2deg);background:#efe3c8;color:#3a2c1a;padding:5px 12px;font:600 13px "DM Sans",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.4);white-space:nowrap}
   .sv-crate .handle{position:absolute;left:50%;top:14px;width:90px;height:22px;margin-left:-45px;border-radius:11px;background:#2a1d12;box-shadow:inset 0 3px 4px rgba(0,0,0,.6)}
@@ -305,6 +310,7 @@
     const by = (a, b) => s === 'by' ? sortKey(a.artist_director || '~').localeCompare(sortKey(b.artist_director || '~')) || byTitle(a, b)
       : s === 'year' ? (a.year || 9999) - (b.year || 9999) || byTitle(a, b)
       : s === 'plays' ? (b.play_count || 0) - (a.play_count || 0) || byTitle(a, b)
+      : s === 'genre' ? (!(a.genre || '').trim() - !(b.genre || '').trim()) || sortKey(a.genre || '').localeCompare(sortKey(b.genre || '')) || sortKey(a.artist_director || '~').localeCompare(sortKey(b.artist_director || '~')) || byTitle(a, b)
       : byTitle(a, b);
     return list.slice().sort(by);
   }
@@ -322,6 +328,7 @@
           <option value="title"${(view.sort || 'title') === 'title' ? ' selected' : ''}>Sort: Title</option>
           <option value="by"${view.sort === 'by' ? ' selected' : ''}>Sort: ${who}</option>
           <option value="year"${view.sort === 'year' ? ' selected' : ''}>Sort: Year</option>
+          ${crate ? `<option value="genre"${view.sort === 'genre' ? ' selected' : ''}>Sort: Genre</option>` : ''}
           ${opt.owner ? `<option value="plays"${view.sort === 'plays' ? ' selected' : ''}>Sort: Most played</option>` : ''}
         </select>`;
     return `<div class="sv-head${crate ? ' sv-still' : ''}"><div class="sv-t"><button class="sv-back" data-go="home">‹ Shelf</button><h2>${f}</h2>${crate ? sortSel : ''}<button class="sv-srch" data-act="search" aria-label="Search">
@@ -380,11 +387,23 @@
     const behind = list.slice(at + 1, at + 8);
     const face = it => it.cover_url ? `background-image:url('${esc(it.cover_url)}')` : '';
     const typed = it => it.cover_url ? '' : `<div class="sv-typed">${esc(it.title)}</div>`;
-    const recs = behind.map((it, k) => { const d = behind.length - k; return `<div class="sv-rec" style="${face(it)};transform:translateY(${-d * 17}px) rotateX(${8 + d * 1.2}deg) scale(${1 - d * 0.012});filter:brightness(${0.55 + k * 0.05})">${typed(it)}</div>`; }).reverse().join('');
+    // Record-store dividers: sorted by genre, a coloured card with a tab stands in front of the first record of each genre.
+    const dividers = view.sort === 'genre' && !view.genre;
+    const gkey = it => (it.genre || '').trim();
+    let grp = 0;
+    const groupNo = {}; list.forEach((it, i) => { if (!i || gkey(it) !== gkey(list[i - 1])) grp++; groupNo[i] = grp; });
+    const recs = behind.map((it, k) => {
+      const d = k + 1, i = at + 1 + k;   // each record further back peeks a little higher, like a real bin
+      const rec = `<div class="sv-rec" style="${face(it)};transform:translateY(${-d * 17}px) rotateX(${8 + d * 1.2}deg) scale(${1 - d * 0.012});filter:brightness(${0.9 - k * 0.07});z-index:${100 - d * 2}">${typed(it)}</div>`;
+      if (!dividers || gkey(it) === gkey(list[i - 1])) return rec;
+      const g = gkey(it), col = genreColor(g) || '#5a5148', dd = d - 0.45, side = ['l', 'm', 'r'][groupNo[i] % 3];
+      const div = `<div class="sv-div" style="--g:${col};--ink:${inkFor(col)};transform:translateY(${-dd * 17}px) rotateX(${8 + dd * 1.2}deg) scale(${1 - dd * 0.012});filter:brightness(${0.95 - k * 0.07});z-index:${101 - d * 2}" data-tab="${esc(g || 'No genre')}" data-side="${side}" data-jump="${i}"></div>`;
+      return [rec, div];
+    }).reverse().flat().join('');
     const total = all.filter(it => it.format === 'Vinyl').length;
-    return headHTML('Vinyl') + `<div class="sv-crate-wall"><div class="sv-bin" data-swipe="1">${recs}
-      ${f ? `<div class="sv-rec front" data-i="${all.indexOf(f)}" style="${face(f)};transform:rotateX(4deg)">${typed(f)}</div>` : ''}
-      <div class="sv-crate"><div class="handle"></div><div class="tag">Vinyl · ${view.genre ? esc(view.genre) + ' · ' + list.length : total}</div>
+    return headHTML('Vinyl') + `<div class="sv-crate-wall"><div class="sv-bin${dividers ? ' dv' : ''}" data-swipe="1">${recs}
+      ${f ? `<div class="sv-rec front" data-i="${all.indexOf(f)}" style="${face(f)};transform:rotateX(4deg);z-index:120">${typed(f)}</div>` : ''}
+      <div class="sv-crate"><div class="handle"></div><div class="tag">Vinyl · ${view.genre ? esc(view.genre) + ' · ' + list.length : dividers && f ? `${genreColor(gkey(f)) ? `<i class="sv-dot" style="background:${genreColor(gkey(f))}"></i>` : ''}${esc(gkey(f) || 'No genre')}` : total}</div>
         ${f ? `<button class="sv-cb l" data-flip="-1"${at ? '' : ' disabled'}>‹ Back</button><span class="sv-cn">${at + 1} of ${list.length}</span><button class="sv-cb r" data-flip="1"${at < list.length - 1 ? '' : ' disabled'}>Flip ›</button>` : ''}</div></div>
       ${f ? `<div class="sv-now"><h3>${esc(f.title)}</h3><p>${esc(f.artist_director || '')}${f.year ? ' · ' + f.year : ''}</p></div>`
       : `<div class="sv-empty" style="margin-top:110px">Nothing here${view.q ? ' by that name' : ''}.</div>`}</div>`;
@@ -633,15 +652,33 @@
     anim.onfinish = () => { fly.remove(); if (!back) front.style.visibility = ''; finish(); };
   }
 
+  // The dividers' tabs sit on a flat layer over the records (a tilted tab would slip behind the records further back).
+  function placeTabs() {
+    const bin = root.querySelector('.sv-bin.dv'); if (!bin) return;
+    const b = bin.getBoundingClientRect();
+    const layer = document.createElement('div'); layer.className = 'sv-tabs';
+    bin.querySelectorAll('.sv-div').forEach(dv => {
+      const r = dv.getBoundingClientRect(), t = document.createElement('button');
+      t.className = 'sv-tab ' + dv.dataset.side; t.dataset.jump = dv.dataset.jump; t.textContent = dv.dataset.tab;
+      t.style.cssText = dv.getAttribute('style').match(/--g:[^;]+;--ink:[^;]+/)[0] + `;top:${(r.top - b.top - 23).toFixed(1)}px;filter:${dv.style.filter}`;
+      t.style.left = dv.dataset.side === 'l' ? (r.left - b.left + 12) + 'px' : dv.dataset.side === 'm' ? (r.left - b.left + r.width / 2) + 'px' : '';
+      if (dv.dataset.side === 'r') t.style.right = (b.right - r.right + 12) + 'px';
+      layer.appendChild(t);
+    });
+    bin.appendChild(layer);
+  }
   function draw() {
     if (!root) return;
     const keepQ = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act === 'q';
     root.innerHTML = `<div class="sv">${view.at === 'home' ? home() : view.at === 'Vinyl' ? crate() : bookcase(view.at)}</div>`;
+    placeTabs();
     if (keepQ) { const q = root.querySelector('.sv-q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
   }
   function go(at) {
     view = { at, sort: view.sort };
     if (at === 'home') view.sort = undefined;
+    if (at === 'Vinyl' && !view.sort) view.sort = 'genre';   // the crate opens in record-store order, with dividers
+    if (at !== 'Vinyl' && view.sort === 'genre') view.sort = undefined;
     draw();
     window.scrollTo(0, Math.max(0, root.getBoundingClientRect().top + window.scrollY - 60));
   }
@@ -656,6 +693,7 @@
       if (t.dataset.genre !== undefined) { view.genre = t.dataset.genre; view.pos = 0; return draw(); }
       if (t.dataset.kind !== undefined) { view.kind = t.dataset.kind; view.pos = 0; return draw(); }
       if (t.dataset.arr !== undefined) { view.arrange = t.dataset.arr; return draw(); }
+      if (t.dataset.jump !== undefined) { view.pos = +t.dataset.jump; return draw(); }
       if (t.dataset.flip) { view.pos = (view.pos || 0) + (+t.dataset.flip); return draw(); }
       if (t.dataset.i !== undefined) { const it = all[+t.dataset.i]; if (!it) return; if (view.at === 'home' && it.format === 'Vinyl') return go('Vinyl'); return pull(it, t); }
     });
