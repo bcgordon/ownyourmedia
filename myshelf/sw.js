@@ -2,7 +2,7 @@
    The page always tries for the newest copy first; it falls back to the saved one only when the network
    doesn't answer. Your shelf and changes waiting to send are saved by the page (localStorage), not here. Supabase is never cached.
    Cover pictures (2.4.10) are kept in their own cache, so the shelf shows them with no signal; it outlives app updates. */
-const CACHE = 'myshelf-2.4.11';
+const CACHE = 'myshelf-2.4.12';
 const COVERS = 'shelfcovers-1';   // not 'myshelf-…', so a new version doesn't throw the covers away
 const COVER_HOSTS = ['image.tmdb.org', 'coverartarchive.org', 'archive.org', 'is1-ssl.mzstatic.com', 'static.tvmaze.com', 'covers.openlibrary.org'];
 const SHELL = ['./', 'shelf.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
