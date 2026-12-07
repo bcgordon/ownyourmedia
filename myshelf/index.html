@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.13 — SMALLER SPINE TITLES, BACK AND FLIP ON THE CRATE, SWIPE UP AND DOWN */
+  /* APP_VERSION: 2.4.14 — COVERS IN EDIT: FIND A COVER, USE MY PHOTO */
 
   /* ── TOKENS ── */
   :root {
@@ -861,6 +861,31 @@
   #subNav .view-switch button { font-size: 0.42rem; letter-spacing: 0.06em; padding: 0.18rem 0.55rem; border-radius: 6px; border-bottom: 0; color: var(--text-muted); }
   #subNav .view-switch button.on { background: var(--navy); color: #e8e4de; font-weight: 600; }
   #shelfWrap { margin: 0; }
+  /* 2.4.14: Edit › Cover (find one, use your own photo, or remove it) */
+  .cv-row { display: flex; gap: 0.55rem; align-items: center; }
+  .cv-pic { width: 92px; height: 92px; flex: none; border-radius: 4px; background: var(--bg-soft) center/cover no-repeat; box-shadow: 0 2px 6px rgba(0,0,0,.3); position: relative; overflow: hidden; display: grid; place-items: center; }
+  .cv-pic.tall { height: 132px; }
+  .cv-pic .cv-none { font-family: var(--font-body); font-size: 0.36rem; color: var(--text-muted); text-align: center; padding: 6px; }
+  .cv-pic .cv-src { position: absolute; left: 3px; bottom: 3px; font: 600 9px var(--font-body); background: rgba(0,0,0,.62); color: #fff; padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
+  .cv-btns { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 0; }
+  .cv-btns button { font-family: var(--font-body); font-size: 0.44rem; font-weight: 500; padding: 0.4rem 0.5rem; border-radius: var(--radius); border: 1px solid var(--border-mid); background: var(--bg); color: var(--text); cursor: pointer; text-align: left; }
+  .cv-btns button.main { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .cv-btns button.quiet { border: 0; background: none; color: var(--text-muted); padding: 0.15rem 0.5rem; font-size: 0.4rem; }
+  .cv-note { font: 12px/1.35 var(--font-body); color: var(--text-muted); padding: 0 0.5rem; }
+  .cv-sheet { position: fixed; inset: 0; z-index: 400; background: rgba(10,12,20,.55); display: flex; align-items: flex-end; }
+  .cv-card { background: var(--bg); width: 100%; max-height: 86vh; overflow-y: auto; border-radius: 16px 16px 0 0; padding: 16px 16px 28px; box-shadow: 0 -8px 30px rgba(0,0,0,.4); font-family: var(--font-body); color: var(--text); }
+  .cv-card h3 { margin: 0 0 4px; font: italic 700 20px var(--font-display); }
+  .cv-card .cv-q { display: flex; gap: 6px; margin: 10px 0 12px; }
+  .cv-card .cv-q input { flex: 1; min-width: 0; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border-mid); font: 16px var(--font-body); background: var(--bg-soft); color: var(--text); }
+  .cv-card .cv-q button { border: 0; border-radius: 9px; background: var(--navy); color: #fff; font: 600 14px var(--font-body); padding: 0 14px; cursor: pointer; }
+  .cv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .cv-grid button { font: 11.5px/1.25 var(--font-body); color: var(--text-muted); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+  .cv-grid i { display: block; aspect-ratio: 1; background: var(--bg-soft) center/cover no-repeat; border-radius: 4px; margin-bottom: 5px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .cv-grid.tall i { aspect-ratio: 2/3; }
+  .cv-grid b { display: block; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+  .cv-msg { padding: 18px 0; text-align: center; color: var(--text-muted); font-size: 14px; }
+  .cv-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; color: var(--text-muted); }
+  .cv-foot button { border: 0; background: none; color: var(--blue); font: 600 14px var(--font-body); cursor: pointer; }
   /* 2.4.11: in the Shelf view the header folds to one slim strip, so the shelf gets the screen */
   .strip-switch { display: none; background: rgba(255,255,255,0.07); }
   .strip-switch button { font-family: var(--font-body); font-size: 0.36rem; letter-spacing: 0.06em; padding: 0.12rem 0.45rem; border-radius: 6px; border: 0; background: none; color: rgba(232,228,222,0.55); cursor: pointer; }
@@ -1249,6 +1274,12 @@
     <div id="modalPaneSingle" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden">
       <div class="modal-inner">
         <div class="modal-title" id="modalTitle">Add Item</div>
+        <div class="form-row" id="cvRow">
+          <label>Cover</label>
+          <div class="cv-row"><div class="cv-pic" id="cvPic"></div>
+            <div class="cv-btns"><button type="button" class="main" onclick="coverFind()">🔍 Find a Cover</button><button type="button" onclick="coverPhoto()">📷 Use My Photo</button><button type="button" class="quiet" id="cvRemove" onclick="coverRemove()">Remove the cover</button><div class="cv-note" id="cvNote"></div></div></div>
+          <input type="file" id="cvFile" accept="image/*" hidden onchange="coverPhotoPicked(this)">
+        </div>
         <div class="form-row">
           <label>Title *</label>
           <input id="fTitle" type="text" placeholder="Album, film, or series title">
@@ -2054,10 +2085,11 @@ function openModal(item=null) {
   document.getElementById('fArtist').value = item?.artist_director || '';
   document.getElementById('fYear').value   = item?.year || '';
   document.getElementById('fNotes').value  = item?.notes || '';
+  coverStart(item);
   document.getElementById('btnSave').disabled = false;
   setMediaType(item?.media_type || 'Movie');
   updateTypeRowVisibility();
-  document.getElementById('fFormat').onchange = updateTypeRowVisibility;
+  document.getElementById('fFormat').onchange = () => { updateTypeRowVisibility(); coverShow(); coverSuggestSoon(); };
   // hide bulk/scan tabs when editing
   document.getElementById('tabBulk').style.display = item ? 'none' : '';
   document.getElementById('tabScan').style.display = item ? 'none' : '';
@@ -2096,6 +2128,8 @@ async function saveItem() {
     notes: document.getElementById('fNotes').value.trim() || null,
     media_type: VIDEO_FORMATS.includes(format) ? currentMediaType : null,
   };
+  if (cover.touched || (!editingId && cover.url)) payload.cover_url = cover.url || null;
+  if (cover.busy) { showToast('Still saving your photo…'); return; }
 
   document.getElementById('btnSave').disabled = true;
   try {
@@ -3066,6 +3100,166 @@ document.addEventListener('keydown', e => {
     else closeModal();
   }
 });
+
+// ── COVERS IN EDIT (2.4.14) ──────────────────────────────
+// Edit › Cover: the cover now, Find a Cover (searches Apple, MusicBrainz, Wikipedia, TVmaze, Open Library, Google Books from the phone),
+// Use My Photo (shrunk to 600px and kept in Supabase Storage, bucket shelf-covers: oym-hq/source/supabase/covers.sql),
+// or Remove. Adding an item suggests a cover once it has a title and format.
+const COVER_BUCKET = 'shelf-covers';
+let cover = { url: null, touched: false, suggested: false, busy: false };
+let coverTimer = 0, coverAsk = 0;
+function coverSrc(u) {
+  if (!u) return '';
+  const h = (() => { try { return new URL(u).hostname; } catch (e) { return ''; } })();
+  if (u.includes('/storage/v1/object/public/' + COVER_BUCKET + '/')) return 'Your photo';
+  return h.endsWith('mzstatic.com') ? 'Apple' : h.endsWith('coverartarchive.org') || h.endsWith('archive.org') ? 'MusicBrainz'
+    : h === 'image.tmdb.org' ? 'TMDB' : h.endsWith('tvmaze.com') ? 'TVmaze' : h.endsWith('openlibrary.org') ? 'Open Library'
+    : h.endsWith('wikimedia.org') ? 'Wikipedia' : h === 'books.google.com' ? 'Google Books' : 'Linked';
+}
+function coverStart(item) {
+  cover = { url: item?.cover_url || null, touched: false, suggested: false, busy: false };
+  clearTimeout(coverTimer); coverAsk++;
+  ['fTitle', 'fArtist'].forEach(id => { document.getElementById(id).oninput = coverSuggestSoon; });
+  coverShow();
+}
+function coverShow(note) {
+  const pic = document.getElementById('cvPic'); if (!pic) return;
+  const fmt = document.getElementById('fFormat').value;
+  pic.classList.toggle('tall', ['Blu-ray', 'DVD', 'VHS', 'Books'].includes(fmt));
+  pic.style.backgroundImage = cover.url ? `url('${cover.url.replace(/'/g, '%27')}')` : '';
+  pic.innerHTML = cover.busy ? '<span class="cv-none">Saving your photo…</span>'
+    : cover.url ? `<span class="cv-src">${cover.suggested ? 'Suggested' : esc(coverSrc(cover.url))}</span>` : '<span class="cv-none">No cover yet</span>';
+  document.getElementById('cvRemove').style.display = cover.url ? '' : 'none';
+  document.getElementById('cvNote').textContent = note || (cover.suggested ? 'Not the one? Find a Cover, or Remove it.' : '');
+}
+function coverSet(url, how) {
+  cover.url = url; cover.touched = true; cover.suggested = how === 'suggested';
+  if (how === 'suggested') cover.touched = false;
+  coverShow(how === 'photo' ? 'Saved small (600px). Anyone with your share link can see it.' : '');
+}
+function coverRemove() { cover.url = null; cover.touched = true; cover.suggested = false; coverShow(); }
+
+// A new item: once it has a title and format, look for a cover (only if you haven't chosen one)
+function coverSuggestSoon() {
+  if (editingId || cover.touched || (cover.url && !cover.suggested)) return;
+  clearTimeout(coverTimer);
+  coverTimer = setTimeout(async () => {
+    const t = document.getElementById('fTitle').value.trim(), f = document.getElementById('fFormat').value;
+    if (!t || !f || navigator.onLine === false) return;
+    const ask = ++coverAsk;
+    const found = await coverSearch(t + ' ' + document.getElementById('fArtist').value.trim(), f).catch(() => []);
+    if (ask !== coverAsk || cover.touched || editingId) return;
+    if (found[0]) coverSet(found[0].url, 'suggested');
+  }, 800);
+}
+
+// Search the free cover sources a phone can ask directly. Each kind has two, asked together, so one busy
+// service doesn't leave you with nothing: records Apple + MusicBrainz, films Apple + Wikipedia, TV TVmaze,
+// books Open Library + Google Books. The best matches for the words you typed come first.
+async function coverJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error('cover search ' + r.status); return r.json(); }
+const coverWords = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+async function coverSearch(q, fmt) {
+  q = q.trim(); if (!q) return [];
+  const enc = encodeURIComponent(q);
+  const isTV = VIDEO_FORMATS.includes(fmt) && currentMediaType === 'TV', movie = VIDEO_FORMATS.includes(fmt) && !isTV;
+  const apple = kind => coverJSON(`https://itunes.apple.com/search?term=${enc}&media=${kind}&entity=${kind === 'movie' ? 'movie' : 'album'}&limit=10&country=US`)
+    .then(d => (d.results || []).filter(x => x.artworkUrl100 && !/ - Single$/.test(x.collectionName || '')).map(x => ({
+      url: x.artworkUrl100.replace(/\/\d+x\d+bb\./, kind === 'movie' ? '/400x600bb.' : '/600x600bb.'), name: x.collectionName || x.trackName,
+      by: x.artistName || '', year: (x.releaseDate || '').slice(0, 4), src: 'Apple' })));
+  const wiki = () => coverJSON(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q + (movie ? ' film' : ' album'))}&gsrlimit=8&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*`)
+    .then(d => Object.values((d.query || {}).pages || {}).sort((a, b) => a.index - b.index).filter(x => x.thumbnail && /\.(jpe?g|png)$/i.test(x.thumbnail.source))
+      .map(x => ({ url: x.thumbnail.source, name: x.title.replace(/ \((\d{4} )?(film|album|soundtrack)\)$/, ''), by: '', year: ((x.title.match(/\((\d{4})/) || [])[1]) || '', src: 'Wikipedia' })));
+  const mb = () => coverJSON(`https://musicbrainz.org/ws/2/release-group?query=${enc}&fmt=json&limit=6`)
+    .then(m => (m['release-groups'] || []).map(g => ({ url: `https://coverartarchive.org/release-group/${g.id}/front-500`, name: g.title,
+      by: (g['artist-credit'] || []).map(c => c.name).join(', '), year: (g['first-release-date'] || '').slice(0, 4), src: 'MusicBrainz', check: true })));
+  const ol = () => coverJSON(`https://openlibrary.org/search.json?q=${enc}&limit=10&fields=title,author_name,first_publish_year,cover_i`)
+    .then(d => (d.docs || []).filter(x => x.cover_i).map(x => ({ url: `https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg`, name: x.title, by: (x.author_name || [])[0] || '', year: x.first_publish_year || '', src: 'Open Library' })));
+  const gb = () => coverJSON(`https://www.googleapis.com/books/v1/volumes?q=${enc}&maxResults=10`)
+    .then(d => (d.items || []).map(x => x.volumeInfo || {}).filter(v => v.imageLinks && v.imageLinks.thumbnail).map(v => ({
+      url: v.imageLinks.thumbnail.replace(/^http:/, 'https:').replace('&edge=curl', ''), name: v.title, by: (v.authors || [])[0] || '', year: (v.publishedDate || '').slice(0, 4), src: 'Google Books' })));
+  const tv = () => coverJSON(`https://api.tvmaze.com/search/shows?q=${enc}`)
+    .then(d => d.map(x => x.show || {}).filter(s => s.image && (s.image.original || s.image.medium)).map(s => ({ url: s.image.original || s.image.medium, name: s.name, by: (s.network || s.webChannel || {}).name || '', year: (s.premiered || '').slice(0, 4), src: 'TVmaze' })));
+  const asks = fmt === 'Books' ? [ol(), gb()] : isTV ? [tv()] : movie ? [apple('movie'), wiki()] : [apple('music'), mb()];
+  const got = await Promise.allSettled(asks);
+  if (got.every(g => g.status === 'rejected')) throw got[0].reason;
+  // the best match for the words you typed first; a tie keeps the sources' own order
+  const want = coverWords(q), seen = new Set();
+  const score = x => { const have = new Set(coverWords(x.name + ' ' + x.by)); return want.filter(w => have.has(w)).length / (want.length || 1); };
+  const all = [];
+  const lists = got.map(g => g.status === 'fulfilled' ? g.value : []);
+  for (let k = 0; k < 12; k++) lists.forEach(l => { if (l[k]) all.push(l[k]); });   // take turns, so both sources show
+  return all.filter(x => !seen.has(x.url) && seen.add(x.url)).map((x, n) => ({ x, n, s: score(x) }))
+    .sort((a, b) => b.s - a.s || a.n - b.n).map(o => o.x).slice(0, 12);
+}
+
+// The Find a Cover sheet
+function coverFind() {
+  const fmt = document.getElementById('fFormat').value;
+  if (!fmt) { showToast('Pick a format first'); return; }
+  const q = [document.getElementById('fTitle').value.trim(), document.getElementById('fArtist').value.trim()].filter(Boolean).join(' ');
+  document.body.insertAdjacentHTML('beforeend', `<div class="cv-sheet" id="cvSheet" onclick="if(event.target===this)coverClose()"><div class="cv-card">
+    <h3>Find a Cover</h3><div style="font-size:13px;color:var(--text-muted)">Tap the one that matches your copy.</div>
+    <form class="cv-q" onsubmit="event.preventDefault();coverRun()"><input id="cvQ" type="search" value="${esc(q)}" placeholder="Title and artist"><button>Search</button></form>
+    <div id="cvResults"></div>
+    <div class="cv-foot"><span>From Apple, MusicBrainz, Wikipedia, TVmaze, Open Library and Google Books</span><button type="button" onclick="coverClose()">Cancel</button></div></div></div>`);
+  coverRun();
+}
+function coverClose() { document.getElementById('cvSheet')?.remove(); }
+async function coverRun() {
+  const box = document.getElementById('cvResults'); if (!box) return;
+  const fmt = document.getElementById('fFormat').value, q = document.getElementById('cvQ').value;
+  if (navigator.onLine === false) { box.innerHTML = '<div class="cv-msg">Finding a cover needs signal.</div>'; return; }
+  box.innerHTML = '<div class="cv-msg">Looking…</div>';
+  const ask = ++coverAsk;
+  let found = [];
+  try { found = await coverSearch(q, fmt); } catch (e) { found = null; }
+  if (ask !== coverAsk || !document.getElementById('cvResults')) return;
+  if (!found) { box.innerHTML = '<div class="cv-msg">Couldn’t search just now. Try again.</div>'; return; }
+  if (!found.length) { box.innerHTML = '<div class="cv-msg">Nothing found. Try fewer words, or Use My Photo.</div>'; return; }
+  window._cvFound = found;
+  const tall = VIDEO_FORMATS.includes(fmt) || fmt === 'Books';
+  box.innerHTML = `<div class="cv-grid${tall ? ' tall' : ''}">${found.map((x, i) => `<button type="button" onclick="coverPick(${i})"><i style="background-image:url('${esc(x.url)}')"></i><b>${esc(x.name || '')}</b>${esc([x.by, x.year].filter(Boolean).join(' · '))}<br>${esc(x.src)}</button>`).join('')}</div>`;
+  // MusicBrainz finds without a picture drop out
+  found.forEach((x, i) => { if (!x.check) return; const im = new Image(); im.onerror = () => { const b = box.querySelectorAll('.cv-grid button')[i]; if (b) b.remove(); }; im.src = x.url; });
+}
+function coverPick(i) { const x = (window._cvFound || [])[i]; if (!x) return; coverSet(x.url, 'found'); coverClose(); }
+
+// Use My Photo: the camera or the photo library; shrunk on the phone, then kept in Storage
+function coverPhoto() {
+  if (navigator.onLine === false) { showToast('Saving a photo needs signal'); return; }
+  document.getElementById('cvFile').click();
+}
+async function coverPhotoPicked(input) {
+  const file = input.files && input.files[0]; input.value = '';
+  if (!file) return;
+  cover.busy = true; coverShow();
+  try {
+    const blob = await coverShrink(file, 600);
+    const name = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('') + '.jpg';
+    const token = await accessToken();
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${COVER_BUCKET}/${name}`, { method: 'POST', body: blob,
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=31536000' } });
+    if (!r.ok) throw new Error('upload ' + r.status);
+    cover.busy = false;
+    coverSet(`${SUPABASE_URL}/storage/v1/object/public/${COVER_BUCKET}/${name}`, 'photo');
+  } catch (e) {
+    console.error(e); cover.busy = false; coverShow();
+    showToast(isNetErr(e) ? 'Saving a photo needs signal' : 'Couldn’t save the photo. Try again.');
+  }
+}
+function coverShrink(file, max) {
+  return new Promise((ok, bad) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(b) : bad(new Error('photo')), 'image/jpeg', 0.85);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); bad(new Error('That file isn’t a picture')); };
+    im.src = url;
+  });
+}
 
 // ── SHELF VIEW (2.4.10) ──────────────────────────────────
 // List is the cards; Shelf stands everything in its case (shelf.js). The choice is kept on this phone.
