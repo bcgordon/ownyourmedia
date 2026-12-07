@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.19 — RECORD-STORE DIVIDERS IN THE CRATE */
+  /* APP_VERSION: 2.4.20 — TRIM THE PHOTO */
 
   /* ── TOKENS ── */
   :root {
@@ -905,6 +905,25 @@
   .cv-msg { padding: 18px 0; text-align: center; color: var(--text-muted); font-size: 14px; }
   .cv-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; color: var(--text-muted); }
   .cv-foot button { border: 0; background: none; color: var(--blue); font: 600 14px var(--font-body); cursor: pointer; }
+  /* 2.4.20 Trim the photo: find the case, drag a corner, flatten it to the format's shape */
+  .tr-sheet { position: fixed; inset: 0; z-index: 2250; background: #16130f; color: #f4efe6; display: flex; flex-direction: column; font-family: var(--font-body); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .tr-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 4px; }
+  .tr-top h3 { margin: 0; font: italic 700 21px var(--font-display); }
+  .tr-top button { border: 0; background: none; color: #c9c1b5; font: 500 15px var(--font-body); padding: 8px; cursor: pointer; }
+  .tr-hint { color: #c9c1b5; font-size: 14px; line-height: 1.35; text-align: center; margin: 2px 24px 10px; }
+  .tr-stage { position: relative; flex: 1; min-height: 0; margin: 0 22px; display: flex; align-items: center; justify-content: center; }
+  .tr-wrap { position: relative; touch-action: none; }
+  .tr-wrap img { display: block; user-select: none; -webkit-user-select: none; pointer-events: none; }
+  .tr-wrap svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+  .tr-h { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid #e8b93a; background: rgba(232,185,58,.25); box-shadow: 0 0 0 2px rgba(0,0,0,.4); touch-action: none; cursor: grab; }
+  .tr-h::after { content: ''; position: absolute; inset: -12px; }
+  .tr-shape { display: flex; gap: 6px; justify-content: center; margin: 12px 0 2px; }
+  .tr-shape button { border: 0; border-radius: 16px; padding: 7px 13px; background: #2a241d; color: #c9c1b5; font: 500 13px var(--font-body); cursor: pointer; }
+  .tr-shape button.on { background: #f4efe6; color: #14110d; }
+  .tr-foot { display: flex; gap: 10px; padding: 12px 16px 18px; }
+  .tr-foot button { flex: 1; border: 0; border-radius: 12px; padding: 14px; font: 600 16px var(--font-body); cursor: pointer; }
+  .tr-foot .q { background: #2a241d; color: #f4efe6; }
+  .tr-foot .go { background: #e8b93a; color: #14110d; }
   /* 2.4.11: in the Shelf view the header folds to one slim strip, so the shelf gets the screen */
   .strip-switch { display: none; background: rgba(255,255,255,0.07); }
   .strip-switch button { font-family: var(--font-body); font-size: 0.36rem; letter-spacing: 0.06em; padding: 0.12rem 0.45rem; border-radius: 6px; border: 0; background: none; color: rgba(232,228,222,0.55); cursor: pointer; }
@@ -1224,7 +1243,7 @@
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Shelf Order</div><div class="settings-subtitle">Top to bottom in the Shelf view (on this phone)</div></div>
     <div class="so-list" id="soList"></div>
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Updates</div></div>
-    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.19</span></div>
+    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.20</span></div>
     <div class="share-shelf">
       <div class="share-title">Share My Shelf</div>
       <div class="share-note">A link that shows your shelf to anyone you send it to. They can look but not change anything, and they don't see your notes or plays.</div>
@@ -1405,7 +1424,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="shelf.js?v=2.4.19"></script>
+<script src="shelf.js?v=2.4.20"></script>
 <script>
 const SUPABASE_URL = 'https://pknnhharadotkdvvkdoh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2Fw-nRJT74bovs1JSTBx_Q_zR-DgCPm';
@@ -3129,7 +3148,7 @@ document.addEventListener('keydown', e => {
 // ── UPDATES (2.4.15, as in myStereo) ─────────────────────
 // A Home Screen app often wakes an old copy instead of starting fresh: when the site has a newer myShelf
 // (version.txt), say so and reload in place on a tap. Settings › Updates › Check for Update asks right away.
-const APP_VERSION = '2.4.19';
+const APP_VERSION = '2.4.20';
 const UPD = { at: 0, ver: null, shut: null };
 const verNum = s => (String(s || '').match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
 const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (x.length < 3 || y.length < 3) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
@@ -3185,7 +3204,7 @@ function moveShelf(i, d) {
 
 // ── COVERS IN EDIT (2.4.14) ──────────────────────────────
 // Edit › Cover: the cover now, Find a Cover (searches Apple, MusicBrainz, Wikipedia, TVmaze, Open Library, Google Books from the phone),
-// Use My Photo (shrunk to 600px and kept in Supabase Storage, bucket shelf-covers: oym-hq/source/supabase/covers.sql),
+// Use My Photo (trimmed to the case, 2.4.20, then 600px and kept in Supabase Storage, bucket shelf-covers: oym-hq/source/supabase/covers.sql),
 // or Remove. Adding an item suggests a cover once it has a title and format.
 const COVER_BUCKET = 'shelf-covers';
 let cover = { url: null, touched: false, suggested: false, busy: false };
@@ -3314,9 +3333,14 @@ function coverPhoto() {
 async function coverPhotoPicked(input) {
   const file = input.files && input.files[0]; input.value = '';
   if (!file) return;
+  let img;
+  try { img = await trimLoad(file); } catch (e) { showToast('That file isn’t a picture'); return; }
+  trimOpen(img);
+}
+// Save a picture to Storage and make it the cover
+async function coverUpload(blob) {
   cover.busy = true; coverShow();
   try {
-    const blob = await coverShrink(file, 600);
     const name = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('') + '.jpg';
     const token = await accessToken();
     const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${COVER_BUCKET}/${name}`, { method: 'POST', body: blob,
@@ -3328,6 +3352,145 @@ async function coverPhotoPicked(input) {
     console.error(e); cover.busy = false; coverShow();
     showToast(isNetErr(e) ? 'Saving a photo needs signal' : 'Couldn’t save the photo. Try again.');
   }
+}
+
+// ── TRIM THE PHOTO (2.4.20) ─────────────────────────────
+// A photo of a case on a table: find the case (the colour round the photo's edge is the table; the biggest
+// blob that isn't table is the case; a straight line fitted to the middle of each side, so rounded corners
+// don't pull it), put a handle on each corner to drag, then flatten it to the format's shape. All on the phone.
+const TRIM_SHAPE = { VHS: 0.55, DVD: 0.7, 'Blu-ray': 0.79, CD: 1, Vinyl: 1 };   // width ÷ height of the front
+let trim = null;   // { img, q: [[x,y]×4] in the picture's pixels, shape: 'format'|'photo', found }
+function trimLoad(file) {   // the picture, no bigger than 1600px, as an image the canvas can read
+  return new Promise((ok, bad) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.file = file; ok(c);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); bad(new Error('photo')); };
+    im.src = url;
+  });
+}
+function trimFind(src) {
+  const W = 160, k = W / Math.max(src.width, src.height), w = Math.max(8, Math.round(src.width * k)), h = Math.max(8, Math.round(src.height * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, px = i => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]];
+  const ring = [];
+  for (let i = 0; i < w; i++) ring.push(px(i), px((h - 1) * w + i), px(w + i), px((h - 2) * w + i));
+  for (let j = 0; j < h; j++) ring.push(px(j * w), px(j * w + w - 1), px(j * w + 1), px(j * w + w - 2));
+  const med = ch => ring.map(p => p[ch]).sort((a, b) => a - b)[ring.length >> 1], bg = [med(0), med(1), med(2)];
+  const far = p => Math.hypot(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]);
+  const rd = ring.map(far).sort((a, b) => a - b), tol = Math.max(28, rd[Math.floor(rd.length * 0.85)] * 1.4);
+  const fg = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) fg[i] = far(px(i)) > tol ? 1 : 0;
+  const lab = new Int32Array(w * h); let best = 0, bestN = 0, n = 0;
+  for (let s0 = 0; s0 < w * h; s0++) {
+    if (!fg[s0] || lab[s0]) continue; n++; let cnt = 0; const st = [s0]; lab[s0] = n;
+    while (st.length) { const i = st.pop(); cnt++; const X = i % w, Y = (i / w) | 0;
+      if (X > 0 && fg[i - 1] && !lab[i - 1]) { lab[i - 1] = n; st.push(i - 1); }
+      if (X < w - 1 && fg[i + 1] && !lab[i + 1]) { lab[i + 1] = n; st.push(i + 1); }
+      if (Y > 0 && fg[i - w] && !lab[i - w]) { lab[i - w] = n; st.push(i - w); }
+      if (Y < h - 1 && fg[i + w] && !lab[i + w]) { lab[i + w] = n; st.push(i + w); } }
+    if (cnt > bestN) { bestN = cnt; best = n; }
+  }
+  if (bestN < w * h * 0.08 || bestN > w * h * 0.97) return null;   // nothing case-sized, or the case already fills the photo
+  const L = [], R = [], T = [], B = []; let y0 = h, y1 = -1, x0 = w, x1 = -1;
+  for (let Y = 0; Y < h; Y++) { let a = -1, b = -1; for (let X = 0; X < w; X++) if (lab[Y * w + X] === best) { if (a < 0) a = X; b = X; } if (a >= 0) { L.push([a, Y]); R.push([b + 1, Y]); y0 = Math.min(y0, Y); y1 = Y; } }
+  for (let X = 0; X < w; X++) { let a = -1, b = -1; for (let Y = 0; Y < h; Y++) if (lab[Y * w + X] === best) { if (a < 0) a = Y; b = Y; } if (a >= 0) { T.push([X, a]); B.push([X, b + 1]); x0 = Math.min(x0, X); x1 = X; } }
+  const mid = (pts, lo, hi, key) => pts.filter(p => p[key] > lo + (hi - lo) * 0.2 && p[key] < lo + (hi - lo) * 0.8);
+  const fit = (pts, vi, ui) => {   // u = m·v + c, fitted twice: the second time without the worst quarter
+    let P = pts; if (P.length < 3) return null;
+    for (let r = 0; r < 2; r++) {
+      const N = P.length, sv = P.reduce((t, p) => t + p[vi], 0), su = P.reduce((t, p) => t + p[ui], 0), svv = P.reduce((t, p) => t + p[vi] * p[vi], 0), svu = P.reduce((t, p) => t + p[vi] * p[ui], 0);
+      const m = (N * svu - sv * su) / (N * svv - sv * sv || 1), c0 = (su - m * sv) / N;
+      if (r) return [m, c0];
+      const e = P.map(p => Math.abs(p[ui] - (m * p[vi] + c0))).sort((a, b) => a - b), cut = e[Math.floor(e.length * 0.75)];
+      P = P.filter(p => Math.abs(p[ui] - (m * p[vi] + c0)) <= cut + 0.5);
+    }
+  };
+  const lf = fit(mid(L, y0, y1, 1), 1, 0), rf = fit(mid(R, y0, y1, 1), 1, 0), tf = fit(mid(T, x0, x1, 0), 0, 1), bf = fit(mid(B, x0, x1, 0), 0, 1);
+  if (!lf || !rf || !tf || !bf) return null;
+  const meet = (v, hz) => { const Y = (hz[0] * v[1] + hz[1]) / (1 - hz[0] * v[0]); return [v[0] * Y + v[1], Y]; };
+  const clamp = ([X, Y]) => [Math.max(0, Math.min(w, X)), Math.max(0, Math.min(h, Y))];
+  const q = [meet(lf, tf), meet(rf, tf), meet(rf, bf), meet(lf, bf)].map(clamp);
+  // pull each corner in a touch, so a rounded corner's bit of table doesn't show
+  const cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4;
+  return q.map(p => [(p[0] + (cx - p[0]) * 0.025) / k, (p[1] + (cy - p[1]) * 0.025) / k]);
+}
+function trimWarp(src, q, W, Hh) {   // the four-cornered patch, flattened into W×H
+  const SW = src.width, SH = src.height, sd = src.getContext('2d').getImageData(0, 0, SW, SH).data;
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1 || 1e-9, g = (sx * dy2 - dx2 * sy) / den, hh = (dx1 * sy - sx * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3, d = y1 - y0 + g * y1, e = y3 - y0 + hh * y3;
+  const o = document.createElement('canvas'); o.width = W; o.height = Hh;
+  const ox = o.getContext('2d'), out = ox.createImageData(W, Hh), od = out.data;
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+    const u = (x + .5) / W, v = (y + .5) / Hh, z = g * u + hh * v + 1;
+    const X = Math.max(0, Math.min(SW - 1.001, (a * u + b * v + x0) / z - .5)), Y = Math.max(0, Math.min(SH - 1.001, (d * u + e * v + y0) / z - .5));
+    const xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, i0 = (yi * SW + xi) * 4, i1 = i0 + SW * 4, o4 = (y * W + x) * 4;
+    for (let ch = 0; ch < 3; ch++) od[o4 + ch] = (sd[i0 + ch] * (1 - fx) + sd[i0 + 4 + ch] * fx) * (1 - fy) + (sd[i1 + ch] * (1 - fx) + sd[i1 + 4 + ch] * fx) * fy;
+    od[o4 + 3] = 255;
+  }
+  ox.putImageData(out, 0, 0); return o;
+}
+function trimOpen(img) {
+  const q = trimFind(img), fmt = document.getElementById('fFormat').value;
+  trim = { img, found: !!q, shape: TRIM_SHAPE[fmt] ? 'format' : 'photo', fmt,
+    q: q || [[0, 0], [img.width, 0], [img.width, img.height], [0, img.height]] };
+  const el = document.createElement('div'); el.className = 'tr-sheet'; el.id = 'trSheet';
+  el.innerHTML = `<div class="tr-top"><button type="button" onclick="trimClose()">Cancel</button><h3>Trim the photo</h3><button type="button" onclick="trimClose();coverPhoto()">Retake</button></div>
+    <div class="tr-hint">${trim.found ? 'Found the case. Drag a corner if it’s off.' : 'Drag the corners to the corners of the case.'}</div>
+    <div class="tr-stage"><div class="tr-wrap"></div></div>
+    ${TRIM_SHAPE[fmt] ? `<div class="tr-shape"><button type="button" data-shape="format">${esc(fmt)} shape</button><button type="button" data-shape="photo">As photographed</button></div>` : ''}
+    <div class="tr-foot"><button type="button" class="q" onclick="trimUse(false)">Use Untrimmed</button><button type="button" class="go" onclick="trimUse(true)">Use It</button></div>`;
+  document.body.appendChild(el);
+  el.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => { trim.shape = b.dataset.shape; trimPaint(); });
+  const stage = el.querySelector('.tr-stage'), wrap = el.querySelector('.tr-wrap');
+  const s = Math.min(stage.clientWidth / img.width, stage.clientHeight / img.height);
+  trim.s = s; const W = Math.round(img.width * s), H = Math.round(img.height * s);
+  wrap.style.width = W + 'px'; wrap.style.height = H + 'px';
+  wrap.innerHTML = `<img src="${img.toDataURL('image/jpeg', 0.8)}" width="${W}" height="${H}" alt="">
+    <svg width="${W}" height="${H}"><defs><mask id="trMask"><rect width="100%" height="100%" fill="#fff"/><polygon fill="#000"/></mask></defs>
+    <rect width="100%" height="100%" fill="rgba(0,0,0,.55)" mask="url(#trMask)"/><polygon class="edge" fill="none" stroke="#e8b93a" stroke-width="2.5"/></svg>
+    ${[0, 1, 2, 3].map(i => `<i class="tr-h" data-c="${i}"></i>`).join('')}`;
+  // drag a corner
+  wrap.querySelectorAll('.tr-h').forEach(hd => hd.addEventListener('pointerdown', e => {
+    e.preventDefault(); hd.setPointerCapture(e.pointerId);
+    const i = +hd.dataset.c, r = wrap.getBoundingClientRect();
+    const move = ev => { trim.q[i] = [Math.max(0, Math.min(img.width, (ev.clientX - r.left) / s)), Math.max(0, Math.min(img.height, (ev.clientY - r.top) / s))]; trimPaint(); };
+    const up = () => { hd.removeEventListener('pointermove', move); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); };
+    hd.addEventListener('pointermove', move); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+  }));
+  trimPaint();
+}
+function trimPaint() {
+  const el = document.getElementById('trSheet'); if (!el || !trim) return;
+  const pts = trim.q.map(p => (p[0] * trim.s).toFixed(1) + ',' + (p[1] * trim.s).toFixed(1)).join(' ');
+  el.querySelectorAll('polygon').forEach(pg => pg.setAttribute('points', pts));
+  el.querySelectorAll('.tr-h').forEach((hd, i) => { hd.style.left = trim.q[i][0] * trim.s + 'px'; hd.style.top = trim.q[i][1] * trim.s + 'px'; });
+  el.querySelectorAll('[data-shape]').forEach(b => b.classList.toggle('on', b.dataset.shape === trim.shape));
+}
+function trimClose() { const el = document.getElementById('trSheet'); if (el) el.remove(); }
+// The flattened picture, 600px on its long side: the format's shape, or the shape the corners make
+function trimResult() {
+  const q = trim.q, len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const ratio = trim.shape === 'format' && TRIM_SHAPE[trim.fmt] ? TRIM_SHAPE[trim.fmt]
+    : Math.max(0.2, Math.min(5, (len(q[0], q[1]) + len(q[3], q[2])) / ((len(q[0], q[3]) + len(q[1], q[2])) || 1)));
+  const W = ratio >= 1 ? 600 : Math.round(600 * ratio), H = ratio >= 1 ? Math.round(600 / ratio) : 600;
+  return trimWarp(trim.img, q, W, H);
+}
+async function trimUse(cut) {
+  if (!trim) return;
+  const t = trim; let blob;
+  try {
+    blob = cut ? await new Promise((ok, bad) => trimResult().toBlob(b => b ? ok(b) : bad(new Error('photo')), 'image/jpeg', 0.85))
+      : await coverShrink(t.img.file, 600);
+  } catch (e) { showToast('Couldn’t trim the photo. Try again.'); return; }
+  trimClose(); trim = null;
+  coverUpload(blob);
 }
 function coverShrink(file, max) {
   return new Promise((ok, bad) => {
