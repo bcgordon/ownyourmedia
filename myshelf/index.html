@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.20 — TRIM THE PHOTO */
+  /* APP_VERSION: 2.4.21 — JUST THE ART */
 
   /* ── TOKENS ── */
   :root {
@@ -920,6 +920,7 @@
   .tr-shape { display: flex; gap: 6px; justify-content: center; margin: 12px 0 2px; }
   .tr-shape button { border: 0; border-radius: 16px; padding: 7px 13px; background: #2a241d; color: #c9c1b5; font: 500 13px var(--font-body); cursor: pointer; }
   .tr-shape button.on { background: #f4efe6; color: #14110d; }
+  .tr-shape + .tr-shape { margin-top: 6px; }
   .tr-foot { display: flex; gap: 10px; padding: 12px 16px 18px; }
   .tr-foot button { flex: 1; border: 0; border-radius: 12px; padding: 14px; font: 600 16px var(--font-body); cursor: pointer; }
   .tr-foot .q { background: #2a241d; color: #f4efe6; }
@@ -1243,7 +1244,7 @@
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Shelf Order</div><div class="settings-subtitle">Top to bottom in the Shelf view (on this phone)</div></div>
     <div class="so-list" id="soList"></div>
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Updates</div></div>
-    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.20</span></div>
+    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.21</span></div>
     <div class="share-shelf">
       <div class="share-title">Share My Shelf</div>
       <div class="share-note">A link that shows your shelf to anyone you send it to. They can look but not change anything, and they don't see your notes or plays.</div>
@@ -1424,7 +1425,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="shelf.js?v=2.4.20"></script>
+<script src="shelf.js?v=2.4.21"></script>
 <script>
 const SUPABASE_URL = 'https://pknnhharadotkdvvkdoh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2Fw-nRJT74bovs1JSTBx_Q_zR-DgCPm';
@@ -3148,7 +3149,7 @@ document.addEventListener('keydown', e => {
 // ── UPDATES (2.4.15, as in myStereo) ─────────────────────
 // A Home Screen app often wakes an old copy instead of starting fresh: when the site has a newer myShelf
 // (version.txt), say so and reload in place on a tap. Settings › Updates › Check for Update asks right away.
-const APP_VERSION = '2.4.20';
+const APP_VERSION = '2.4.21';
 const UPD = { at: 0, ver: null, shut: null };
 const verNum = s => (String(s || '').match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
 const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (x.length < 3 || y.length < 3) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
@@ -3436,18 +3437,55 @@ function trimWarp(src, q, W, Hh) {   // the four-cornered patch, flattened into 
   }
   ox.putImageData(out, 0, 0); return o;
 }
+// Just the art (2.4.21): inside the found case, a clamshell's clear plastic is one even colour along a side.
+// Move in from each side until most of the line is something else: that's where the printed art starts.
+// A side whose edge isn't one even light grey is art running to the edge (or a printed border), and is left alone. Null: no plastic anywhere.
+function trimArt(src, q) {
+  const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const r = (len(q[0], q[1]) + len(q[3], q[2])) / ((len(q[0], q[3]) + len(q[1], q[2])) || 1);
+  const W = r >= 1 ? 240 : Math.max(8, Math.round(240 * r)), Hh = r >= 1 ? Math.max(8, Math.round(240 / r)) : 240;
+  const d = trimWarp(src, q, W, Hh).getContext('2d').getImageData(0, 0, W, Hh).data;
+  const at = (x, y) => { const i = (y * W + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const side = (n, across, pt) => {   // pt(k, t): k lines in from the edge, t along it
+    const t0 = Math.floor(across * .2), t1 = across * .8;
+    const avg = k => { const sum = [0, 0, 0]; let m = 0; for (let t = t0; t < t1; t++) { const c = pt(k, t); sum[0] += c[0]; sum[1] += c[1]; sum[2] += c[2]; m++; } return sum.map(v => v / m); };
+    const edge = [0, 1, 2].map(avg).reduce((a, b) => a.map((v, i) => v + b[i] / 3), [0, 0, 0]);
+    let spread = 0, m0 = 0; for (let t = t0; t < t1; t++) { spread += dist(pt(1, t), edge) + dist(pt(2, t), edge); m0 += 2; }
+    if (spread / m0 > 24) return 0;
+    if (Math.max(...edge) - Math.min(...edge) > 40 || (edge[0] + edge[1] + edge[2]) / 3 < 110) return 0;   // clear plastic shows light grey, not a colour
+    for (let k = 0; k < n * 0.25; k++) {
+      let hit = 0, m = 0; for (let t = t0; t < t1; t++) { m++; if (dist(pt(k, t), edge) > 48) hit++; }
+      if (hit / m > 0.6) return k / n;
+    }
+    return 0;
+  };
+  const top = side(Hh, W, (k, t) => at(t, k)), bottom = side(Hh, W, (k, t) => at(t, Hh - 1 - k));
+  const left = side(W, Hh, (k, t) => at(k, t)), right = side(W, Hh, (k, t) => at(W - 1 - k, t));
+  if (Math.max(top, bottom, left, right) < 0.015) return null;
+  const e = 0.008;   // a hair further in, past the paper's own edge
+  const u0 = left + e, u1 = 1 - right - e, v0 = top + e, v1 = 1 - bottom - e;
+  // back into the photo: the case's corners map the unit square onto it
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1 || 1e-9, g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+  const map = (u, v) => { const z = g * u + h * v + 1; return [((x1 - x0 + g * x1) * u + (x3 - x0 + h * x3) * v + x0) / z, ((y1 - y0 + g * y1) * u + (y3 - y0 + h * y3) * v + y0) / z]; };
+  return [map(u0, v0), map(u1, v0), map(u1, v1), map(u0, v1)];
+}
 function trimOpen(img) {
-  const q = trimFind(img), fmt = document.getElementById('fFormat').value;
-  trim = { img, found: !!q, shape: TRIM_SHAPE[fmt] ? 'format' : 'photo', fmt,
-    q: q || [[0, 0], [img.width, 0], [img.width, img.height], [0, img.height]] };
+  const q = trimFind(img), fmt = document.getElementById('fFormat').value, art = q && trimArt(img, q);
+  trim = { img, found: !!q, shape: TRIM_SHAPE[fmt] ? 'format' : 'photo', fmt, caseQ: q, artQ: art, part: art ? 'art' : 'case',
+    q: (art || q || [[0, 0], [img.width, 0], [img.width, img.height], [0, img.height]]).map(c => c.slice()) };
   const el = document.createElement('div'); el.className = 'tr-sheet'; el.id = 'trSheet';
   el.innerHTML = `<div class="tr-top"><button type="button" onclick="trimClose()">Cancel</button><h3>Trim the photo</h3><button type="button" onclick="trimClose();coverPhoto()">Retake</button></div>
-    <div class="tr-hint">${trim.found ? 'Found the case. Drag a corner if it’s off.' : 'Drag the corners to the corners of the case.'}</div>
+    <div class="tr-hint">${art ? 'Found the art. Drag a corner if it’s off.' : trim.found ? 'Found the case. Drag a corner if it’s off.' : 'Drag the corners to the corners of the case.'}</div>
     <div class="tr-stage"><div class="tr-wrap"></div></div>
+    ${art ? '<div class="tr-shape"><button type="button" data-part="art">Just the art</button><button type="button" data-part="case">Whole case</button></div>' : ''}
     ${TRIM_SHAPE[fmt] ? `<div class="tr-shape"><button type="button" data-shape="format">${esc(fmt)} shape</button><button type="button" data-shape="photo">As photographed</button></div>` : ''}
     <div class="tr-foot"><button type="button" class="q" onclick="trimUse(false)">Use Untrimmed</button><button type="button" class="go" onclick="trimUse(true)">Use It</button></div>`;
   document.body.appendChild(el);
   el.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => { trim.shape = b.dataset.shape; trimPaint(); });
+  el.querySelectorAll('[data-part]').forEach(b => b.onclick = () => { trim.part = b.dataset.part; trim.q = (b.dataset.part === 'art' ? trim.artQ : trim.caseQ).map(c => c.slice()); trimPaint(); });
   const stage = el.querySelector('.tr-stage'), wrap = el.querySelector('.tr-wrap');
   const s = Math.min(stage.clientWidth / img.width, stage.clientHeight / img.height);
   trim.s = s; const W = Math.round(img.width * s), H = Math.round(img.height * s);
@@ -3472,6 +3510,7 @@ function trimPaint() {
   el.querySelectorAll('polygon').forEach(pg => pg.setAttribute('points', pts));
   el.querySelectorAll('.tr-h').forEach((hd, i) => { hd.style.left = trim.q[i][0] * trim.s + 'px'; hd.style.top = trim.q[i][1] * trim.s + 'px'; });
   el.querySelectorAll('[data-shape]').forEach(b => b.classList.toggle('on', b.dataset.shape === trim.shape));
+  el.querySelectorAll('[data-part]').forEach(b => b.classList.toggle('on', b.dataset.part === trim.part));
 }
 function trimClose() { const el = document.getElementById('trSheet'); if (el) el.remove(); }
 // The flattened picture, 600px on its long side: the format's shape, or the shape the corners make
