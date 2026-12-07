@@ -1,4 +1,4 @@
-/* myShelf 2.4.17 (the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.18 (each spine's text part in its genre's colour, the genre chips with a matching dot; 2.4.17 the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style), onGenre(item, genre), onEdit(item) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
@@ -65,6 +65,7 @@
   .sv-chips::-webkit-scrollbar{display:none}
   .sv-chip{flex:none;padding:6px 11px;border-radius:15px;font:500 12px "DM Sans",sans-serif;background:#232d44;color:#c9c1b5;border:0;cursor:pointer;white-space:nowrap}
   .sv-chip em{font-style:normal;color:#8a8578;margin-left:4px}
+  .sv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
   .sv-chip.on{background:#e0b25a;color:#1a1408;font-weight:700}.sv-chip.on em{color:#5a4410}
   .sv-tools{display:flex;gap:8px;margin-top:9px;align-items:center;flex-wrap:wrap}
   .sv-mini{display:flex;background:#232d44;border-radius:8px;padding:2px}
@@ -149,6 +150,21 @@
   const isClam = it => it.format === 'VHS' && it.case_style === 'clam';
   const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
   const inkFor = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#14110d' : '#f4efe6'; };
+  // Genre colours (2.4.18): the text part of a spine takes its genre's colour, the same genre the same colour on every shelf.
+  // Spellings that differ share a colour (Score / Film Score, Rom Com / Romantic Comedy, Sci-Fi / SciFi, Misc / Misc.).
+  // A genre not listed here still gets one steady colour of its own; a spine with no genre keeps its cover's colour.
+  const GENRE_COLORS = { family: '#2e7d4f', action: '#b3302a', '80s': '#c2185b', comedy: '#e8b93a', drama: '#5b3a8c', television: '#2f63b0', holiday: '#0e5a3a',
+    fantasy: '#1f8a85', romcom: '#e58aa0', musical: '#d0731f', broadway: '#d0731f', thriller: '#33363d', scifi: '#18a0c8', classic: '#8a6b3a', anime: '#ef5d3a',
+    foreignfilm: '#6f8a28', misc: '#7c8089', score: '#24446e', soundtrack: '#4a62b0', '90salternative': '#6e8f2c', modernalternative: '#3aa58a', pop: '#f07aa8',
+    folk: '#a0703a', singersongwriter: '#c4925a', rock: '#9b2d26', classicrock: '#7e2a22', jazz: '#28407a', lounge: '#7d4a8c', ya: '#3f8fb0', rb: '#6a2f5a',
+    soul: '#8a3b20', blues: '#2b4f8a', metal: '#202020', emo: '#3b2a4a', disco: '#c9a227', reggae: '#2f8f3a', newage: '#6fa8a0', easylistening: '#b49a6a', postclassical: '#5a6e8a' };
+  const GENRE_ALIAS = { filmscore: 'score', romanticcomedy: 'romcom', sciencefiction: 'scifi', tv: 'television', randb: 'rb', singerandsongwriter: 'singersongwriter' };
+  function genreColor(g) {
+    if (!g || !String(g).trim()) return null;
+    let k = String(g).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+    k = GENRE_ALIAS[k] || k;
+    return GENRE_COLORS[k] || PALETTE[hash(k) % PALETTE.length];
+  }
   function spineColor(it) {
     if (it.cover_url && colors[it.cover_url]) { if (!colors[it.cover_url][2]) learnColor(it.cover_url); return colors[it.cover_url]; }   // 2.4.10 kept no accent: read it again
     const bg = PALETTE[hash(it.title + it.format) % PALETTE.length];
@@ -204,6 +220,7 @@
   function paintColors() {
     root.querySelectorAll('[data-cover]').forEach(el => {
       const c = colors[el.dataset.cover]; if (!c) return;
+      if (el.classList.contains('gcol')) { if (c[2]) el.style.setProperty('--ac', c[2]); return; }   // its genre colours it; keep the window's line
       el.style.setProperty('--bg', c[0]); el.style.setProperty('--fg', c[1]); if (c[2]) el.style.setProperty('--ac', c[2]);
     });
   }
@@ -224,12 +241,14 @@
 
   function spineSize(it) { return isClam(it) ? SPINE.clam : (SPINE[it.format] || SPINE.Books); }
   function spine(it, i, last, label) {
-    const [bg, fg, ac] = spineColor(it);
+    let [bg, fg, ac] = spineColor(it);
+    const gcol = genreColor(it.genre);
+    if (gcol) { bg = gcol; fg = inkFor(gcol); }
     const [w, h] = spineSize(it);
     const jit = (it.format === 'CD' || it.format === 'Blu-ray') ? 0 : ((hash(it.title) % 5) - 2) * 2;
     const img = it.cover_url ? `;--img:url('${esc(it.cover_url)}')` : '';
     const st = `--bg:${bg};--fg:${fg}${ac ? ';--ac:' + ac : ''}${img};width:${w}px;height:${h + jit}px`;
-    const pic = img ? '<i class="sv-pic"></i>' : '', hp = img ? ' has-pic' : '';
+    const pic = img ? '<i class="sv-pic"></i>' : '', hp = (img ? ' has-pic' : '') + (gcol ? ' gcol' : '');
     const cls = isClam(it) ? 'clam' : { 'Blu-ray': 'bd', DVD: 'dvd', VHS: 'vhs', CD: 'cd', Vinyl: 'lp', Books: 'bk' }[it.format] || 'bk';
     const stp = st + (img ? artPlace(cls, h + jit) : '');
     const t = esc(label(it));
@@ -308,7 +327,7 @@
     return `<div class="sv-head${crate ? ' sv-still' : ''}"><div class="sv-t"><button class="sv-back" data-go="home">‹ Shelf</button><h2>${f}</h2>${crate ? sortSel : ''}<button class="sv-srch" data-act="search" aria-label="Search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
       ${view.searching ? `<input class="sv-q" type="search" placeholder="Search ${f}…" value="${esc(view.q || '')}" data-act="q">` : ''}
-      ${gs.length ? `<div class="sv-chips"><button class="sv-chip${view.genre ? '' : ' on'}" data-genre="">All<em>${total}</em></button>${gs.map(([g, n]) => `<button class="sv-chip${view.genre === g ? ' on' : ''}" data-genre="${esc(g)}">${esc(g)}<em>${n}</em></button>`).join('')}</div>` : ''}
+      ${gs.length ? `<div class="sv-chips"><button class="sv-chip${view.genre ? '' : ' on'}" data-genre="">All<em>${total}</em></button>${gs.map(([g, n]) => `<button class="sv-chip${view.genre === g ? ' on' : ''}" data-genre="${esc(g)}">${genreColor(g) ? `<i class="sv-dot" style="background:${genreColor(g)}"></i>` : ''}${esc(g)}<em>${n}</em></button>`).join('')}</div>` : ''}
       ${crate && !hasTV ? '' : `<div class="sv-tools">
         ${hasTV ? `<div class="sv-mini"><button data-kind=""${view.kind ? '' : ' class="on"'}>All</button><button data-kind="Movie"${view.kind === 'Movie' ? ' class="on"' : ''}>Movies</button><button data-kind="TV"${view.kind === 'TV' ? ' class="on"' : ''}>TV</button></div>` : ''}
         ${crate ? '' : `<div class="sv-mini"><button data-arr=""${view.arrange ? '' : ' class="on"'}>A–Z</button><button data-arr="genre"${view.arrange ? ' class="on"' : ''}>By genre</button></div>`}
