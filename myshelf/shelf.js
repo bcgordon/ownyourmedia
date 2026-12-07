@@ -1,4 +1,4 @@
-/* myShelf 2.4.12 (the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.13 (smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
@@ -29,6 +29,9 @@
   .sv-pic{position:absolute;left:0;right:0;top:var(--pt0,0px);height:var(--ph);background:var(--img) center 30%/cover no-repeat;border-bottom:2px solid var(--ac,rgba(255,255,255,.3));box-sizing:border-box;z-index:1;pointer-events:none}
   .sv-sp.has-pic b{align-self:flex-start;margin-top:var(--pt);max-height:var(--bh);box-sizing:border-box;position:relative;z-index:2}
   .sv-lp .sv-pic{border-bottom-width:1px}
+  .sv-sp.has-pic b{font-size:8.5px;letter-spacing:0}
+  .sv-vhs.has-pic b,.sv-clam.has-pic b{font-size:9.5px}
+  .sv-cd.has-pic b{font-size:7px;padding:3px 0}
   .sv-sp.lean{transform:rotate(-5deg);transform-origin:0 100%;margin-left:6px}
   .sv-bd{padding-top:15px}
   .sv-bd::before{content:"";position:absolute;top:0;left:0;right:0;height:13px;background:linear-gradient(#2a74dd,#1a55b0);border-bottom:1px solid #0d3a80}
@@ -53,7 +56,11 @@
   .sv-t h2{font:italic 700 22px/1 "Playfair Display",Georgia,serif;margin:0}
   .sv-srch{width:32px;height:32px;border-radius:50%;background:#232d44;border:0;display:grid;place-items:center;cursor:pointer;color:#b8b0a4}
   .sv-q{width:100%;margin-top:10px;padding:8px 12px;border-radius:9px;border:1px solid #33405c;background:#1e2840;color:#efe8db;font:15px "DM Sans",sans-serif}
-  .sv .sv-head.sv-still{position:relative}
+  .sv .sv-head.sv-still{position:relative;padding:6px 14px 8px}
+  .sv-still .sv-t h2{font-size:18px;margin-right:auto;margin-left:6px}
+  .sv-still .sv-t .sv-sort{margin-left:0}
+  .sv-still .sv-srch{width:28px;height:28px}
+  .sv-still .sv-chips{margin-top:6px}
   .sv-chips{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .sv-chips::-webkit-scrollbar{display:none}
   .sv-chip{flex:none;padding:6px 11px;border-radius:15px;font:500 12px "DM Sans",sans-serif;background:#232d44;color:#c9c1b5;border:0;cursor:pointer;white-space:nowrap}
@@ -96,21 +103,23 @@
   .sv-small{font-size:12px;color:#8f8676;margin-top:8px}
   .sv-done{margin-top:18px;color:#e0b25a;font:600 15px "DM Sans",sans-serif;background:none;border:0;cursor:pointer;padding:8px}
   /* the vinyl crate */
-  .sv-crate-wall{background:radial-gradient(ellipse at 50% 30%,#3a2d22,#1d1611 70%);min-height:540px;position:relative;overflow:hidden;touch-action:pan-y}
-  .sv-bin{position:relative;height:350px;perspective:900px;margin-top:20px}
+  .sv-crate-wall{background:radial-gradient(ellipse at 50% 30%,#3a2d22,#1d1611 70%);min-height:500px;position:relative;overflow:hidden}
+  .sv-bin[data-swipe]{touch-action:none}
+  .sv-bin{position:relative;height:350px;perspective:900px;margin-top:6px}
   .sv-rec{position:absolute;left:50%;top:60px;width:270px;height:270px;margin-left:-135px;background:#222 center/cover no-repeat;border-radius:2px;box-shadow:0 -1px 0 rgba(255,255,255,.15),0 -8px 14px rgba(0,0,0,.45);transform-origin:50% 100%}
   .sv-rec.front{box-shadow:0 18px 30px rgba(0,0,0,.6);cursor:pointer;transition:transform .25s}
   .sv-rec.front::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 40%)}
   .sv-rec .sv-typed{font-size:20px}
-  .sv-crate{position:absolute;left:14px;right:14px;top:300px;height:120px;border-radius:3px;background:repeating-linear-gradient(180deg,transparent 0 44px,rgba(0,0,0,.35) 44px 48px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 13px),linear-gradient(#b98a55,#8a5d33);box-shadow:0 14px 24px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,230,190,.35)}
+  .sv-crate{position:absolute;left:14px;right:14px;top:300px;height:132px;border-radius:3px;background:repeating-linear-gradient(180deg,transparent 0 44px,rgba(0,0,0,.35) 44px 48px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 13px),linear-gradient(#b98a55,#8a5d33);box-shadow:0 14px 24px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,230,190,.35)}
   .sv-crate .tag{position:absolute;left:50%;top:50px;transform:translateX(-50%) rotate(-1.2deg);background:#efe3c8;color:#3a2c1a;padding:5px 12px;font:600 13px "DM Sans",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.4);white-space:nowrap}
   .sv-crate .handle{position:absolute;left:50%;top:14px;width:90px;height:22px;margin-left:-45px;border-radius:11px;background:#2a1d12;box-shadow:inset 0 3px 4px rgba(0,0,0,.6)}
-  .sv-now{text-align:center;padding:0 20px 30px;margin-top:118px}
+  .sv-cb{position:absolute;bottom:12px;background:#efe3c8;color:#3a2c1a;border:0;border-radius:2px;padding:8px 14px;font:700 15px "DM Sans",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.45);cursor:pointer}
+  .sv-cb.l{left:14px;transform:rotate(-.8deg)}.sv-cb.r{right:14px;transform:rotate(.8deg)}
+  .sv-cb:disabled{opacity:.45;cursor:default}
+  .sv-cn{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);color:#3a2c1a;font:600 12px "DM Sans",sans-serif;opacity:.75;white-space:nowrap}
+  .sv-now{text-align:center;padding:0 20px 24px;margin-top:96px}
   .sv-now h3{font:italic 700 22px/1.15 "Playfair Display",Georgia,serif;margin:0}
   .sv-now p{color:#bdb3a2;font-size:14px;margin:4px 0 0}
-  .sv-flip{display:flex;justify-content:center;gap:28px;margin-top:12px}
-  .sv-flip button{color:#e0b25a;font:600 15px "DM Sans",sans-serif;background:none;border:0;cursor:pointer;padding:8px}
-  .sv-flip button:disabled{opacity:.35}
   `;
 
   let root = null, all = [], opt = {}, view = { at: 'home' }, colors = {};
@@ -272,20 +281,21 @@
     const gs = genresOf(f), hasTV = all.some(it => it.format === f && it.media_type === 'TV');
     const who = VIDEO.has(f) ? 'Director' : f === 'Books' ? 'Author' : 'Artist';
     const crate = f === 'Vinyl';
-    return `<div class="sv-head${crate ? ' sv-still' : ''}"><div class="sv-t"><button class="sv-back" data-go="home">‹ Shelf</button><h2>${f}</h2><button class="sv-srch" data-act="search" aria-label="Search">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
-      ${view.searching ? `<input class="sv-q" type="search" placeholder="Search ${f}…" value="${esc(view.q || '')}" data-act="q">` : ''}
-      ${gs.length ? `<div class="sv-chips"><button class="sv-chip${view.genre ? '' : ' on'}" data-genre="">All<em>${total}</em></button>${gs.map(([g, n]) => `<button class="sv-chip${view.genre === g ? ' on' : ''}" data-genre="${esc(g)}">${esc(g)}<em>${n}</em></button>`).join('')}</div>` : ''}
-      <div class="sv-tools">
-        ${hasTV ? `<div class="sv-mini"><button data-kind=""${view.kind ? '' : ' class="on"'}>All</button><button data-kind="Movie"${view.kind === 'Movie' ? ' class="on"' : ''}>Movies</button><button data-kind="TV"${view.kind === 'TV' ? ' class="on"' : ''}>TV</button></div>` : ''}
-        ${crate ? '' : `<div class="sv-mini"><button data-arr=""${view.arrange ? '' : ' class="on"'}>A–Z</button><button data-arr="genre"${view.arrange ? ' class="on"' : ''}>By genre</button></div>`}
-        <select class="sv-sort" data-act="sort" aria-label="Sort">
+    const sortSel = `<select class="sv-sort" data-act="sort" aria-label="Sort">
           <option value="title"${(view.sort || 'title') === 'title' ? ' selected' : ''}>Sort: Title</option>
           <option value="by"${view.sort === 'by' ? ' selected' : ''}>Sort: ${who}</option>
           <option value="year"${view.sort === 'year' ? ' selected' : ''}>Sort: Year</option>
           ${opt.owner ? `<option value="plays"${view.sort === 'plays' ? ' selected' : ''}>Sort: Most played</option>` : ''}
-        </select>
-      </div>
+        </select>`;
+    return `<div class="sv-head${crate ? ' sv-still' : ''}"><div class="sv-t"><button class="sv-back" data-go="home">‹ Shelf</button><h2>${f}</h2>${crate ? sortSel : ''}<button class="sv-srch" data-act="search" aria-label="Search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
+      ${view.searching ? `<input class="sv-q" type="search" placeholder="Search ${f}…" value="${esc(view.q || '')}" data-act="q">` : ''}
+      ${gs.length ? `<div class="sv-chips"><button class="sv-chip${view.genre ? '' : ' on'}" data-genre="">All<em>${total}</em></button>${gs.map(([g, n]) => `<button class="sv-chip${view.genre === g ? ' on' : ''}" data-genre="${esc(g)}">${esc(g)}<em>${n}</em></button>`).join('')}</div>` : ''}
+      ${crate && !hasTV ? '' : `<div class="sv-tools">
+        ${hasTV ? `<div class="sv-mini"><button data-kind=""${view.kind ? '' : ' class="on"'}>All</button><button data-kind="Movie"${view.kind === 'Movie' ? ' class="on"' : ''}>Movies</button><button data-kind="TV"${view.kind === 'TV' ? ' class="on"' : ''}>TV</button></div>` : ''}
+        ${crate ? '' : `<div class="sv-mini"><button data-arr=""${view.arrange ? '' : ' class="on"'}>A–Z</button><button data-arr="genre"${view.arrange ? ' class="on"' : ''}>By genre</button></div>`}
+        ${crate ? '' : sortSel}
+      </div>`}
       ${opt.owner ? '' : '<div class="sv-found" style="color:#e0b25a">A shared shelf · look only</div>'}
       ${(view.genre || view.kind || view.q) ? `<div class="sv-found">${filtered(f).length} of ${total}</div>` : ''}</div>`;
   }
@@ -335,11 +345,11 @@
     const typed = it => it.cover_url ? '' : `<div class="sv-typed">${esc(it.title)}</div>`;
     const recs = behind.map((it, k) => { const d = behind.length - k; return `<div class="sv-rec" style="${face(it)};transform:translateY(${-d * 17}px) rotateX(${8 + d * 1.2}deg) scale(${1 - d * 0.012});filter:brightness(${0.55 + k * 0.05})">${typed(it)}</div>`; }).reverse().join('');
     const total = all.filter(it => it.format === 'Vinyl').length;
-    return headHTML('Vinyl') + `<div class="sv-crate-wall" data-swipe="1"><div class="sv-bin">${recs}
+    return headHTML('Vinyl') + `<div class="sv-crate-wall"><div class="sv-bin" data-swipe="1">${recs}
       ${f ? `<div class="sv-rec front" data-i="${all.indexOf(f)}" style="${face(f)};transform:rotateX(4deg)">${typed(f)}</div>` : ''}
-      <div class="sv-crate"><div class="handle"></div><div class="tag">Vinyl · ${view.genre ? esc(view.genre) + ' · ' + list.length : total}</div></div></div>
-      ${f ? `<div class="sv-now"><h3>${esc(f.title)}</h3><p>${esc(f.artist_director || '')}${f.year ? ' · ' + f.year : ''}</p>
-        <div class="sv-flip"><button data-flip="-1"${at ? '' : ' disabled'}>‹ Back</button><span style="align-self:center;color:#8f8676;font-size:12px">${at + 1} of ${list.length}</span><button data-flip="1"${at < list.length - 1 ? '' : ' disabled'}>Flip ›</button></div></div>`
+      <div class="sv-crate"><div class="handle"></div><div class="tag">Vinyl · ${view.genre ? esc(view.genre) + ' · ' + list.length : total}</div>
+        ${f ? `<button class="sv-cb l" data-flip="-1"${at ? '' : ' disabled'}>‹ Back</button><span class="sv-cn">${at + 1} of ${list.length}</span><button class="sv-cb r" data-flip="1"${at < list.length - 1 ? '' : ' disabled'}>Flip ›</button>` : ''}</div></div>
+      ${f ? `<div class="sv-now"><h3>${esc(f.title)}</h3><p>${esc(f.artist_director || '')}${f.year ? ' · ' + f.year : ''}</p></div>`
       : `<div class="sv-empty" style="margin-top:110px">Nothing here${view.q ? ' by that name' : ''}.</div>`}</div>`;
   }
 
@@ -405,13 +415,15 @@
     root.addEventListener('input', e => { if (e.target.dataset.act === 'q') { view.q = e.target.value; view.pos = 0; draw(); } });
     root.addEventListener('change', e => { if (e.target.dataset.act === 'sort') { view.sort = e.target.value; view.pos = 0; draw(); } });
     let x0 = null;
-    root.addEventListener('touchstart', e => { if (e.target.closest('[data-swipe]')) x0 = e.touches[0].clientX; }, { passive: true });
+    // Flip through the crate like the real thing (2.4.13): swipe down on the records tips the front one toward you (the next),
+    // swipe up stands it back (the one before). The records don't scroll the page; the rest of the crate does.
+    root.addEventListener('touchstart', e => { if (e.target.closest('[data-swipe]')) x0 = e.touches[0].clientY; }, { passive: true });
     root.addEventListener('touchend', e => {
       if (x0 == null) return;
-      const dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) < 40) return;
+      const dy = e.changedTouches[0].clientY - x0; x0 = null;
+      if (Math.abs(dy) < 30) return;
       const n = filtered('Vinyl').length;
-      view.pos = Math.max(0, Math.min(n - 1, (view.pos || 0) + (dx < 0 ? 1 : -1)));
+      view.pos = Math.max(0, Math.min(n - 1, (view.pos || 0) + (dy > 0 ? 1 : -1)));
       draw();
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
