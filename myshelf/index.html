@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.12 — THE TITLE UNDER THE ART WINDOW */
+  /* APP_VERSION: 2.4.13 — SMALLER SPINE TITLES, BACK AND FLIP ON THE CRATE, SWIPE UP AND DOWN */
 
   /* ── TOKENS ── */
   :root {
@@ -872,7 +872,7 @@
   body.shelf-mode #app .icon-toggle { width: 26px; height: 26px; }
   body.shelf-mode #app .btn-add { padding: 0 0.4rem; min-height: 26px; height: 26px; font-size: 0.4rem; }
   body.shelf-mode #app .strip-switch { display: inline-flex; margin-left: 0; }
-  body.shelf-mode #shelfWrap .sv-head { top: var(--strip, 38px); }
+  body.shelf-mode #shelfWrap .sv-head:not(.sv-still) { top: var(--strip, 38px); }
   .card.has-cover { padding-left: calc(0.75rem + 52px); min-height: 76px; }
   .card-cover { position: absolute; left: 0.6rem; top: 0.6rem; width: 44px; height: 44px; object-fit: cover; border-radius: 3px; background: var(--bg-soft); box-shadow: 0 1px 3px var(--shadow); }
   .card-cover.tall { height: 62px; }
