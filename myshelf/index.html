@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.14 — COVERS IN EDIT: FIND A COVER, USE MY PHOTO */
+  /* APP_VERSION: 2.4.15 — UPDATE BAR, BIGGER SPINES, THE PULL-OFF, SHELF ORDER */
 
   /* ── TOKENS ── */
   :root {
@@ -819,6 +819,7 @@
     padding: 1.5rem; display: flex; flex-direction: column; gap: 1.2rem;
     transform: translateY(10px); transition: transform 0.2s ease;
     box-shadow: 0 20px 60px var(--shadow-md);
+    max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; -webkit-overflow-scrolling: touch;   /* 2.4.15: a long Settings scrolls */
   }
   .settings-overlay.open .settings-panel { transform: translateY(0); }
   .settings-title { font-family: var(--font-display); font-size: 0.9rem; color: var(--text); margin-bottom: 0.2rem; }
@@ -840,6 +841,20 @@
   .toggle-slider::before { content: ''; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform 0.2s ease; }
   .toggle-switch input:checked + .toggle-slider { background: var(--blue); }
   .toggle-switch input:checked + .toggle-slider::before { transform: translateX(16px); }
+  /* 2.4.15: Update ready (as in myStereo), and Settings › Shelf Order */
+  .upd-bar { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 3000; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 14px; background: #141c2e; color: #e8e4de; font: 15px var(--font-body); box-shadow: 0 10px 30px rgba(0,0,0,.45); transform: translateY(140%); transition: transform .3s ease; }
+  .upd-bar.on { transform: none; }
+  .upd-bar span { flex: 1; }
+  .upd-bar button { border: 0; border-radius: 9px; background: var(--blue); color: #fff; font: 600 15px var(--font-body); padding: 9px 14px; cursor: pointer; }
+  .upd-bar button.x { background: none; color: #a9a296; font-size: 22px; padding: 4px 8px; }
+  .so-list { display: flex; flex-direction: column; gap: 0.3rem; }
+  .so-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.5rem 0.35rem 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); font-family: var(--font-body); font-size: 0.5rem; font-weight: 500; color: var(--text); }
+  .so-row .n { width: 1.1em; color: var(--text-muted); font-size: 0.42rem; }
+  .so-row .nm { flex: 1; }
+  .so-row button { width: 34px; height: 30px; border-radius: 7px; border: 1px solid var(--border-mid); background: var(--bg-soft); color: var(--text); font-size: 15px; cursor: pointer; }
+  .so-row button:disabled { opacity: .3; cursor: default; }
+  .upd-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; font-family: var(--font-body); font-size: 0.45rem; color: var(--text-muted); }
+  .upd-row button { font-family: var(--font-body); font-size: 0.45rem; font-weight: 600; padding: 0.4rem 0.7rem; border-radius: var(--radius); border: 1px solid var(--border-mid); background: var(--bg); color: var(--text); cursor: pointer; }
   .settings-footer { display: flex; justify-content: flex-end; padding-top: 0.5rem; border-top: 1px solid var(--border); }
 
   /* ── SCANNER ── */
@@ -1202,6 +1217,10 @@
         </div>
       </label>
     </div>
+    <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Shelf Order</div><div class="settings-subtitle">Top to bottom in the Shelf view (on this phone)</div></div>
+    <div class="so-list" id="soList"></div>
+    <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Updates</div></div>
+    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.15</span></div>
     <div class="share-shelf">
       <div class="share-title">Share My Shelf</div>
       <div class="share-note">A link that shows your shelf to anyone you send it to. They can look but not change anything, and they don't see your notes or plays.</div>
@@ -1382,7 +1401,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="shelf.js"></script>
+<script src="shelf.js?v=2.4.15"></script>
 <script>
 const SUPABASE_URL = 'https://pknnhharadotkdvvkdoh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2Fw-nRJT74bovs1JSTBx_Q_zR-DgCPm';
@@ -2535,6 +2554,8 @@ function applyFormatSettings() {
 function openSettings() {
   loadFormatSettings();
   loadShare();
+  renderShelfOrder();
+  document.getElementById('updLine').textContent = 'myShelf ' + APP_VERSION;
   document.getElementById('settingsOverlay').classList.add('open');
 }
 
@@ -3101,6 +3122,63 @@ document.addEventListener('keydown', e => {
   }
 });
 
+// ── UPDATES (2.4.15, as in myStereo) ─────────────────────
+// A Home Screen app often wakes an old copy instead of starting fresh: when the site has a newer myShelf
+// (version.txt), say so and reload in place on a tap. Settings › Updates › Check for Update asks right away.
+const APP_VERSION = '2.4.15';
+const UPD = { at: 0, ver: null, shut: null };
+const verNum = s => (String(s || '').match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
+const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (x.length < 3 || y.length < 3) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+async function updSite() { const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? ((await r.text()).match(/\d+\.\d+\.\d+/) || [])[0] || null : null; }
+async function updCheck(force) {
+  if (navigator.onLine === false || (!force && Date.now() - UPD.at < 5 * 60000)) return;
+  UPD.at = Date.now();
+  try { const v = await updSite(); if (v && verNewer(v, APP_VERSION) && UPD.shut !== v) { UPD.ver = v; updShow(); } } catch (e) {}
+}
+function updShow() {
+  let el = document.getElementById('updBar');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'updBar'; el.className = 'upd-bar'; el.setAttribute('role', 'status'); document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-upd]'); if (!b) return;
+      if (b.dataset.upd === 'go') { b.textContent = 'Reloading…'; location.reload(); }
+      else { UPD.shut = UPD.ver; el.classList.remove('on'); } });
+  }
+  el.innerHTML = `<span><b>Update ready</b> · ${esc(UPD.ver)}</span><button type="button" data-upd="go">Reload</button><button type="button" class="x" data-upd="x" aria-label="Later">×</button>`;
+  requestAnimationFrame(() => el.classList.add('on'));
+}
+async function updNow() {
+  const line = document.getElementById('updLine');
+  line.textContent = 'Checking the site…';
+  try {
+    const v = await updSite();
+    if (v && verNewer(v, APP_VERSION)) { UPD.ver = v; UPD.shut = null; updShow(); line.textContent = `${v} is ready. Press Reload.`; }
+    else line.textContent = v ? `You’re on ${APP_VERSION}, the newest.` : 'Can’t reach the site right now.';
+  } catch (e) { line.textContent = 'Can’t reach the site right now.'; }
+}
+setTimeout(() => updCheck(true), 4000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(); });
+
+// ── SHELF ORDER (2.4.15) ─────────────────────────────────
+// Which plank comes first in the Shelf view, top to bottom; kept on this phone (a shared shelf keeps the usual order).
+const SHELF_ORDER = ['Blu-ray', 'DVD', 'VHS', 'CD', 'Vinyl', 'Books'];
+function shelfOrder() {
+  let o = []; try { o = JSON.parse(localStorage.getItem('myshelf-order') || '[]'); } catch (e) {}
+  o = o.filter(f => SHELF_ORDER.includes(f));
+  return o.concat(SHELF_ORDER.filter(f => !o.includes(f)));
+}
+function renderShelfOrder() {
+  const el = document.getElementById('soList'); if (!el) return;
+  const o = shelfOrder();
+  el.innerHTML = o.map((f, i) => `<div class="so-row"><span class="n">${i + 1}</span><span class="nm">${esc(f)}</span><button type="button" aria-label="Move ${esc(f)} up" onclick="moveShelf(${i},-1)"${i ? '' : ' disabled'}>↑</button><button type="button" aria-label="Move ${esc(f)} down" onclick="moveShelf(${i},1)"${i < o.length - 1 ? '' : ' disabled'}>↓</button></div>`).join('');
+}
+function moveShelf(i, d) {
+  const o = shelfOrder(), j = i + d; if (j < 0 || j >= o.length) return;
+  [o[i], o[j]] = [o[j], o[i]];
+  try { localStorage.setItem('myshelf-order', JSON.stringify(o)); } catch (e) {}
+  renderShelfOrder(); renderShelf();
+  const b = document.querySelectorAll('#soList .so-row')[j]?.querySelectorAll('button')[d < 0 ? 0 : 1]; if (b && !b.disabled) b.focus();
+}
+
 // ── COVERS IN EDIT (2.4.14) ──────────────────────────────
 // Edit › Cover: the cover now, Find a Cover (searches Apple, MusicBrainz, Wikipedia, TVmaze, Open Library, Google Books from the phone),
 // Use My Photo (shrunk to 600px and kept in Supabase Storage, bucket shelf-covers: oym-hq/source/supabase/covers.sql),
@@ -3290,7 +3368,7 @@ function renderShelf() {
   if (viewMode !== 'shelf' || !window.ShelfView) return;
   const el = document.getElementById('shelfWrap');
   if (!el || el.style.display === 'none') return;
-  ShelfView.show(el, items, { owner: true, formats: getEnabledFormats, onCase: saveCaseStyle });
+  ShelfView.show(el, items, { owner: true, formats: getEnabledFormats, order: shelfOrder, onCase: saveCaseStyle });
 }
 async function saveCaseStyle(it, style) {
   try {
