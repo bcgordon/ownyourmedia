@@ -1,4 +1,4 @@
-/* myShelf 2.4.16 (coverflow: swipe along the shelf once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.17 (the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style), onGenre(item, genre), onEdit(item) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
@@ -75,7 +75,7 @@
   .sv-look{display:flex;align-items:center;gap:8px;font-size:13px;color:#e0b25a;padding:0 18px 12px}
   .sv-look i{width:7px;height:7px;border-radius:50%;background:#e0b25a}
   /* pulled out */
-  .sv-pull{position:fixed;inset:0;z-index:2000;background:rgba(10,8,6,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto}
+  .sv-pull{position:fixed;inset:0;z-index:2000;background:rgba(10,8,6,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .sv-front{position:relative;box-shadow:0 24px 40px rgba(0,0,0,.6);flex:none}
   .sv-front img,.sv-cf img,.sv-typed{width:100%;height:100%;object-fit:cover;display:block}
   .sv-typed{display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;box-sizing:border-box;background:linear-gradient(160deg,#1f2d44,#0e1524);color:#efe8db;font:italic 700 22px/1.15 "Playfair Display",Georgia,serif}
@@ -103,7 +103,7 @@
   .sv-small{font-size:12px;color:#8f8676;margin-top:8px}
   .sv-done{margin-top:18px;color:#e0b25a;font:600 15px "DM Sans",sans-serif;background:none;border:0;cursor:pointer;padding:8px}
   .sv-stage{position:relative;width:100%;flex:none;perspective:800px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-  .sv-cf{position:absolute!important;left:50%;top:50%;transition:transform .38s cubic-bezier(.25,.8,.25,1),filter .38s,opacity .38s;cursor:pointer}
+  .sv-cf{position:absolute!important;left:50%;top:50%;will-change:transform;cursor:pointer}
   .sv-cf.sv-front{cursor:default}
   .sv-cf img{-webkit-user-drag:none}
   .sv-genrow{margin-top:10px}
@@ -116,10 +116,8 @@
   .sv-new{display:flex;gap:6px;width:100%;justify-content:center;margin-top:4px}
   .sv-new input{width:150px;padding:7px 11px;border-radius:999px;border:1px solid #4a3f33;background:#1c1713;color:#efe8db;font:14px "DM Sans",sans-serif}
   .sv-new button{background:#e0b25a!important;color:#1a140e!important;border-color:#e0b25a!important;font-weight:600!important}
-  .sv-count{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;color:#8f8676;font:500 12px "DM Sans",sans-serif;letter-spacing:.04em}
-  .sv-count button{background:none;border:0;color:#e0b25a;font:400 26px/1 Georgia,serif;padding:0 8px;cursor:pointer}
-  .sv-count button:disabled{opacity:.25}
-  .sv-acts{display:flex;justify-content:center;gap:10px;margin-top:10px}
+  .sv-count{margin-top:12px;color:#8f8676;font:500 12px "DM Sans",sans-serif;letter-spacing:.04em}
+  .sv-acts{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:26px}
   .sv-acts .sv-done{margin-top:0}
   .sv-edit{color:#efe8db;font:600 15px "DM Sans",sans-serif;background:#2d2620;border:1px solid #4a3f33;border-radius:9px;cursor:pointer;padding:8px 18px}
   /* the vinyl crate */
@@ -392,13 +390,14 @@
     const art = it.cover_url ? `<img alt="" draggable="false" src="${esc(it.cover_url)}">` : `<div class="sv-typed">${esc(it.title)}</div>`;
     return `<div class="sv-cf${d ? '' : ' sv-front'} sv-f-${cls}" data-d="${d}">${cls === 'clam' ? '<div class="hinge"></div>' : ''}${cls === 'lp' && !d ? '<div class="disc"></div>' : ''}${art}</div>`;
   }
-  function place(node, d) {
-    const w = Math.min(window.innerWidth || 390, 560), side = Math.sign(d), n = Math.abs(d);
-    const x = n ? side * (w * 0.4 + (n - 1) * w * 0.09) : 0;
-    node.style.transform = `translate(-50%,-50%) translateX(${x}px) translateZ(${n ? -220 - n * 20 : 0}px) rotateY(${-side * 56}deg)`;
-    node.style.zIndex = String(10 - n);
-    node.style.filter = n ? `brightness(${0.5 - n * 0.08})` : '';
-    node.style.opacity = n > 3 ? '0' : '';
+  // Where a cover sits when it is k places from the middle (k can be a fraction while your finger moves it): as in myStereo's Cover Flow.
+  function place(node, k, S) {
+    const ak = Math.abs(k), sg = Math.sign(k);
+    const x = ak < 1 ? k * S * 0.62 : sg * (S * 0.62 + (ak - 1) * S * 0.26);
+    const ry = ak < 1 ? -k * 66 : -sg * 66, z = ak < 1 ? -ak * S * 0.5 : -S * 0.5;
+    node.style.transform = `translate(-50%,-50%) translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg)`;
+    node.style.zIndex = String(100 - Math.round(ak * 10));
+    node.style.filter = ak < 0.02 ? '' : `brightness(${Math.max(0.25, ak < 1 ? 1 - ak * 0.5 : 0.5 - (ak - 1) * 0.08).toFixed(2)})`;
   }
   function genresFor(f) {
     const c = {};
@@ -415,57 +414,81 @@
     return `<h3>${esc(it.title)}</h3><p>${[esc(it.artist_director || ''), esc(f), it.year || ''].filter(Boolean).join(' · ')}</p>
       <div class="sv-genrow">${gen}</div>${pick}
       ${opt.owner && f === 'VHS' && !flow.picking ? `<div class="sv-opts"><button data-case="sleeve"${clam ? '' : ' class="on"'}>Sleeve</button><button data-case="clam"${clam ? ' class="on"' : ''}>Clamshell</button></div><div class="sv-small">Case style (only you see this)</div>` : ''}
-      ${flow.row.length > 1 ? `<div class="sv-count"><button data-step="-1"${flow.at ? '' : ' disabled'} aria-label="Previous">‹</button><span>${flow.at + 1} of ${flow.row.length}</span><button data-step="1"${flow.at < flow.row.length - 1 ? '' : ' disabled'} aria-label="Next">›</button></div>` : ''}
+      ${flow.row.length > 1 ? `<div class="sv-count"><span>${flow.at + 1} of ${flow.row.length}</span></div>` : ''}
       <div class="sv-acts">${opt.owner && opt.onEdit ? '<button class="sv-edit" data-act="edit">Edit</button>' : ''}<button class="sv-done" data-act="close">Back on the shelf</button></div>`;
   }
-  function paintStage(animate) {
-    const st = pulled.querySelector('.sv-stage'), it = flow.row[flow.at];
+  // flow.pos is where the shelf is (a fraction while it moves); flow.at is the one in the middle, whose details show.
+  function paintStage() {
+    const st = pulled.querySelector('.sv-stage'), n = flow.row.length;
+    const c = Math.max(0, Math.min(n - 1, Math.round(flow.pos)));
     const have = {};
-    st.querySelectorAll('.sv-cf').forEach(n => { have[n.dataset.k] = n; });
-    for (let k = flow.at - 4; k <= flow.at + 4; k++) {
-      if (k < 0 || k >= flow.row.length) continue;
-      let n = have[k];
-      const d = k - flow.at;
-      if (!n || n.dataset.cls !== clsOf(flow.row[k])) {
-        if (n) n.remove();
-        const t = document.createElement('div'); t.innerHTML = coverHTML(flow.row[k], d); n = t.firstChild;
-        n.dataset.k = k; n.dataset.cls = clsOf(flow.row[k]);
-        const img = n.querySelector('img'), x = flow.row[k];
-        if (img) img.onerror = () => { const e = document.createElement('div'); e.className = 'sv-typed'; e.textContent = x.title; img.replaceWith(e); };
-        n.style.transition = 'none'; place(n, d + Math.sign(d || 1)); st.appendChild(n); n.getBoundingClientRect();
-        n.style.transition = '';
+    st.querySelectorAll('.sv-cf').forEach(e => { have[e.dataset.k] = e; });
+    let S = 0;
+    for (let k = c - 6; k <= c + 6; k++) {
+      if (k < 0 || k >= n) continue;
+      let e = have[k];
+      if (!e || e.dataset.cls !== clsOf(flow.row[k])) {
+        if (e) e.remove();
+        const t = document.createElement('div'); t.innerHTML = coverHTML(flow.row[k], k - c); e = t.firstChild;
+        e.dataset.k = k; e.dataset.cls = clsOf(flow.row[k]);
+        const img = e.querySelector('img'), x = flow.row[k];
+        if (img) img.onerror = () => { const d = document.createElement('div'); d.className = 'sv-typed'; d.textContent = x.title; img.replaceWith(d); };
+        st.appendChild(e);
       }
       delete have[k];
-      n.classList.toggle('sv-front', !d);
-      n.style.transition = animate ? '' : 'none';
-      place(n, d);
+      e.classList.toggle('sv-front', k === c);
+      if (k === c) S = e.offsetWidth;
     }
-    Object.values(have).forEach(n => n.remove());
+    Object.values(have).forEach(e => e.remove());
+    S = S || 230;
+    st.querySelectorAll('.sv-cf').forEach(e => place(e, +e.dataset.k - flow.pos, S));
     const front = st.querySelector('.sv-front');
     st.style.height = (front ? front.offsetHeight : 300) + 'px';
-    pulled.querySelector('.sv-info').innerHTML = infoHTML(it);
+    if (c !== flow.at || !flow.painted) {
+      if (c !== flow.at) {
+        flow.at = c; flow.picking = false;
+        if (pulledFrom) pulledFrom.style.visibility = '';
+        const s = slotOf(flow.row[c]); pulledFrom = s && s.isConnected ? s : null;
+        if (pulledFrom) pulledFrom.style.visibility = 'hidden';
+      }
+      flow.painted = true;
+      pulled.querySelector('.sv-info').innerHTML = infoHTML(flow.row[c]);
+    }
   }
-  function step(d) {
+  function repaintInfo() { if (pulled && flow) pulled.querySelector('.sv-info').innerHTML = infoHTML(flow.row[flow.at]); }
+  // Glide toward flow.target, easing in as myStereo's does; no glide with Reduce Motion.
+  function glide() {
+    if (!flow || flow.raf) return;
+    const tick = () => {
+      if (!flow || !pulled) return;
+      if (!flow.drag) {
+        const d = flow.target - flow.pos;
+        flow.pos += d * 0.2;
+        if (Math.abs(d) < 0.002 || calm()) { flow.pos = flow.target; paintStage(); flow.raf = 0; return; }
+      }
+      paintStage(); flow.raf = requestAnimationFrame(tick);
+    };
+    flow.raf = requestAnimationFrame(tick);
+  }
+  function flowTo(i) {
     if (!flow) return;
-    const to = Math.max(0, Math.min(flow.row.length - 1, flow.at + d));
-    if (to === flow.at) return;
-    if (pulledFrom) pulledFrom.style.visibility = '';
-    flow.at = to; flow.picking = false;
-    const s = slotOf(flow.row[to]); pulledFrom = s && s.isConnected ? s : null;
-    if (pulledFrom) pulledFrom.style.visibility = 'hidden';
-    paintStage(!calm());
+    flow.target = Math.max(0, Math.min(flow.row.length - 1, Math.round(i)));
+    if (calm()) { flow.pos = flow.target; return paintStage(); }
+    glide();
   }
+  function step(d) { if (flow) flowTo(flow.target + d); }
   function pull(it, from, at) {
     const keep = at === true;   // repaint in place (case style changed, item edited)
-    if (!keep) { close(true); flow = { row: shelfRow(it), at: 0 }; flow.at = Math.max(0, flow.row.indexOf(it)); }
-    if (keep) { pulled.querySelector('.sv-stage').innerHTML = ''; return paintStage(false); }
+    if (!keep) { close(true); const row = shelfRow(it), i = Math.max(0, row.indexOf(it)); flow = { row, at: i, pos: i, target: i }; }
+    if (keep) { pulled.querySelector('.sv-stage').innerHTML = ''; flow.pos = flow.target = flow.at; flow.painted = false; return paintStage(); }
     const el = document.createElement('div');
     el.className = 'sv-pull';
     el.innerHTML = `<div class="sv-stage" data-flow="1"></div><div class="sv-info"></div>`;
     document.body.appendChild(el);
     pulled = el;
-    paintStage(false);
+    paintStage();
     el.addEventListener('click', e => {
+      if (flow.dragged) { flow.dragged = false; return; }   // the end of a swipe is not a tap
       const c = e.target.closest('[data-case]'), cur = flow.row[flow.at];
       if (c) {
         const style = c.dataset.case;
@@ -475,21 +498,57 @@
         draw(); rehide(); pull(cur, null, true); return;
       }
       const side = e.target.closest('.sv-cf:not(.sv-front)');
-      if (side) return step(+side.dataset.k - flow.at);
-      const s = e.target.closest('[data-step]'); if (s) return step(+s.dataset.step);
-      if (e.target.closest('[data-act=genre]')) { flow.picking = !flow.picking; paintStage(false); const i = el.querySelector('.sv-new input'); if (i && !genresFor(cur.format).length) i.focus(); return; }
+      if (side) return flowTo(+side.dataset.k);
+      if (e.target.closest('.sv-cf')) return;
+      if (e.target.closest('[data-act=genre]')) { flow.picking = !flow.picking; repaintInfo(); const i = el.querySelector('.sv-new input'); if (i && !genresFor(cur.format).length) i.focus(); return; }
       const g = e.target.closest('[data-g]'); if (g) return setGenre(cur, g.dataset.g);
       if (e.target.closest('[data-act=edit]')) { if (opt.onEdit) opt.onEdit(cur); return; }
       if (e.target === el || e.target.closest('[data-act=close]')) close();
     });
     el.addEventListener('submit', e => { e.preventDefault(); const v = (e.target.querySelector('input').value || '').trim(); if (v) setGenre(flow.row[flow.at], v); });
-    let sx = null, sy = 0;
-    el.addEventListener('pointerdown', e => { if (e.target.closest('.sv-stage')) { sx = e.clientX; sy = e.clientY; } });
-    el.addEventListener('pointerup', e => {
-      if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) { step(dx < 0 ? 1 : -1); el.dataset.swiped = '1'; }
+    // Swipe as in myStereo: the covers follow your finger anywhere on the screen (not on a button), and a flick carries on
+    // across several before it settles. Up and down still scrolls, for a small phone.
+    let d = null;
+    el.addEventListener('pointerdown', e => {
+      if (!flow || e.button > 0 || e.target.closest('button,input,form,.sv-pick')) return;
+      d = { id: e.pointerId, x: e.clientX, y: e.clientY, pos: flow.pos, lx: e.clientX, lt: performance.now(), v: 0, on: false };
     });
-    el.addEventListener('click', e => { if (el.dataset.swiped) { delete el.dataset.swiped; e.stopImmediatePropagation(); } }, true);
+    el.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { d = null; return; }   // scrolling, not swiping
+        if (Math.abs(dx) < 8) return;
+        d.on = true; flow.drag = true; flow.dragged = true;
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        glide();
+      }
+      const now = performance.now(), dt = Math.max(1, now - d.lt);
+      d.v = d.v * 0.5 + ((e.clientX - d.lx) / dt) * 0.5; d.lx = e.clientX; d.lt = now;
+      const S = (el.querySelector('.sv-front') || {}).offsetWidth || 230, n = flow.row.length;
+      flow.pos = Math.max(-0.45, Math.min(n - 0.55, d.pos - dx / (S * 0.3)));
+      if (calm()) paintStage();
+    });
+    const end = e => {
+      if (!d || e.pointerId !== d.id) return;
+      const was = d; d = null;
+      if (!was.on) return;
+      if (performance.now() - was.lt > 90) was.v = 0;   // the finger stopped before it lifted: no flick
+      flow.drag = false;
+      const S = (el.querySelector('.sv-front') || {}).offsetWidth || 230;
+      flowTo(flow.pos - (was.v * 260) / (S * 0.3));
+      if (e.type === 'pointercancel') flow.dragged = false;
+      else setTimeout(() => { if (flow) flow.dragged = false; }, 400);   // no click came (finger lifted off a cover)
+    };
+    el.addEventListener('pointerup', end);
+    // A trackpad's sideways scroll moves along too.
+    let wacc = 0;
+    el.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); wacc += e.deltaX;
+      while (wacc > 40) { wacc -= 40; step(1); } while (wacc < -40) { wacc += 40; step(-1); }
+    }, { passive: false });
+    el.addEventListener('pointercancel', end);
     pulledFrom = from && from.isConnected ? from : null;
     lift(el, pulledFrom, false);
     const done = el.querySelector('.sv-done'); if (done) done.focus({ preventScroll: true });
@@ -498,7 +557,7 @@
     it.genre = g; flow.picking = false;
     if (opt.onGenre) opt.onGenre(it, g);
     draw(); rehide();
-    paintStage(false);
+    repaintInfo();
   }
   let pulled = null, pulledFrom = null;
   // After an edit the list is new objects: find ours again by id and repaint where we are.
