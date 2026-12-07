@@ -1,4 +1,4 @@
-/* myShelf 2.4.11 (art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.12 (the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
@@ -25,12 +25,10 @@
   .sv-sp{position:relative;flex:none;color:var(--fg);background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 30%,transparent 55%,rgba(0,0,0,.26)),var(--bg);display:flex;justify-content:center;overflow:hidden;border-radius:1px;cursor:pointer;border:0;padding:0;
     box-shadow:inset 2px 0 2px rgba(255,255,255,.18),inset -3px 0 3px rgba(0,0,0,.35)}
   .sv-sp b{writing-mode:vertical-rl;font:600 10px/1 "DM Sans",sans-serif;padding:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;letter-spacing:.02em}
-  .sv-pic{position:absolute;left:0;right:0;top:0;height:34%;background:var(--img) center 30%/cover no-repeat;border-bottom:2px solid var(--ac,rgba(255,255,255,.3));z-index:1;pointer-events:none}
-  .sv-sp.has-pic b{margin-top:auto;max-height:62%;position:relative;z-index:2}
-  .sv-bd .sv-pic{top:13px;height:30%}
-  .sv-dvd.has-pic b{margin-bottom:8px}
-  .sv-cd .sv-pic{height:30%}
-  .sv-lp .sv-pic{height:22%;border-bottom-width:1px}
+  /* the art window and the title under it, placed in px (Safari ignored the auto margin): --pt the window's bottom, --bh the room left for the title */
+  .sv-pic{position:absolute;left:0;right:0;top:var(--pt0,0px);height:var(--ph);background:var(--img) center 30%/cover no-repeat;border-bottom:2px solid var(--ac,rgba(255,255,255,.3));box-sizing:border-box;z-index:1;pointer-events:none}
+  .sv-sp.has-pic b{align-self:flex-start;margin-top:var(--pt);max-height:var(--bh);box-sizing:border-box;position:relative;z-index:2}
+  .sv-lp .sv-pic{border-bottom-width:1px}
   .sv-sp.lean{transform:rotate(-5deg);transform-origin:0 100%;margin-left:6px}
   .sv-bd{padding-top:15px}
   .sv-bd::before{content:"";position:absolute;top:0;left:0;right:0;height:13px;background:linear-gradient(#2a74dd,#1a55b0);border-bottom:1px solid #0d3a80}
@@ -206,11 +204,21 @@
     const st = `--bg:${bg};--fg:${fg}${ac ? ';--ac:' + ac : ''}${img};width:${w}px;height:${h + jit}px`;
     const pic = img ? '<i class="sv-pic"></i>' : '', hp = img ? ' has-pic' : '';
     const cls = isClam(it) ? 'clam' : { 'Blu-ray': 'bd', DVD: 'dvd', VHS: 'vhs', CD: 'cd', Vinyl: 'lp', Books: 'bk' }[it.format] || 'bk';
+    const stp = st + (img ? artPlace(cls, h + jit) : '');
     const t = esc(label(it));
     const data = `data-i="${all.indexOf(it)}"${it.cover_url ? ` data-cover="${esc(it.cover_url)}"` : ''}`;
     const aria = `aria-label="${esc(it.title)}"`;
-    if (cls === 'clam') return `<button class="sv-sp sv-clam${hp}${last ? ' lean' : ''}" style="${st}" ${data} ${aria}><span>${pic}<b>${t}</b></span></button>`;
-    return `<button class="sv-sp sv-${cls}${hp}${last ? ' lean' : ''}" style="${st}" ${data} ${aria}>${pic}${cls === 'lp' ? '' : `<b>${t}</b>`}</button>`;
+    if (cls === 'clam') return `<button class="sv-sp sv-clam${hp}${last ? ' lean' : ''}" style="${stp}" ${data} ${aria}><span>${pic}<b>${t}</b></span></button>`;
+    return `<button class="sv-sp sv-${cls}${hp}${last ? ' lean' : ''}" style="${stp}" ${data} ${aria}>${pic}${cls === 'lp' ? '' : `<b>${t}</b>`}</button>`;
+  }
+  // Where the art window sits and where the title starts, for each case, from the spine's height H.
+  //   top: the window's top inside the case (under the Blu-ray band); pad: what the case already takes at the top and bottom
+  function artPlace(cls, H) {
+    const c = { bd: [13, 15, 0, .30], dvd: [0, 0, 8 + 10, .34], cd: [0, 0, 6, .30], clam: [0, 0, 10, .34], lp: [0, 0, 0, .22] }[cls] || [0, 0, 0, .34];
+    const [top, padTop, padOut, f] = c;
+    const inner = H - padTop - padOut, ph = Math.round((H - (cls === 'clam' ? 10 : cls === 'dvd' ? 8 : cls === 'cd' ? 6 : top)) * f);
+    const pt = top + ph + 2 - padTop;
+    return `;--pt0:${top}px;--ph:${ph}px;--pt:${pt}px;--bh:${Math.max(20, inner - pt)}px`;
   }
   const width = () => Math.max(260, (root.clientWidth || 390) - 32);
   const wOf = it => spineSize(it)[0] + GAP;
