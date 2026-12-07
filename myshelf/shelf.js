@@ -1,0 +1,412 @@
+/* myShelf 2.4.10 — the Shelf view: your media standing in its cases.
+   Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
+   ShelfView.show(el, items, { owner, onCase(item, style) }) draws into el; ShelfView.refresh(items) redraws in place.
+   Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
+(function () {
+  const FORMATS = ['Vinyl', 'CD', 'Blu-ray', 'DVD', 'VHS', 'Books'];
+  const ORDER = ['Blu-ray', 'DVD', 'VHS', 'CD', 'Vinyl', 'Books'];   // planks, top to bottom
+  const VIDEO = new Set(['Blu-ray', 'DVD', 'VHS']);
+  const SPINE = {   // width and height of a spine on the shelf, in px
+    'Blu-ray': [15, 124], DVD: [17, 138], VHS: [29, 142], clam: [36, 150], CD: [11, 92], Vinyl: [5, 210], Books: [22, 150]
+  };
+  const PLANK = { 'Blu-ray': 132, DVD: 146, VHS: 158, CD: 96, Vinyl: 214, Books: 158 };
+  const GAP = 1, DIV = 27;
+  const PALETTE = ['#2f4a6d', '#7a2e2a', '#2d5a4a', '#5b3f6b', '#8a6a2c', '#3c3c44', '#6b4a32', '#2a5d73', '#7d3d55', '#4d5b2c', '#1f2d44', '#a0522d'];
+
+  const css = `
+  .sv{--wall:#2b2119;--wood1:#b07a43;--wood2:#7d5029;font-family:"DM Sans",-apple-system,system-ui,sans-serif;color:#efe8db;background:linear-gradient(90deg,#1f1812,var(--wall) 6%,var(--wall) 94%,#1f1812);min-height:calc(100vh - 120px);padding:12px 0 40px;position:relative;-webkit-user-select:none;user-select:none}
+  .sv-shelf{position:relative;padding:0 10px}
+  .sv-row{display:flex;align-items:flex-end;gap:${GAP}px;height:var(--h);overflow:hidden;padding:0 6px}
+  .sv-plank{height:16px;margin:0 -10px;position:relative;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px,rgba(255,255,255,.04) 9px 10px,transparent 10px 23px),linear-gradient(#c58d52,var(--wood1) 30%,var(--wood2));box-shadow:0 6px 8px -2px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,190,.35)}
+  .sv-label{position:absolute;left:18px;top:2px;background:#e9dcc0;color:#3a2c1a;font:600 10px/12px "DM Sans",sans-serif;padding:0 6px;border-radius:1px;box-shadow:0 1px 0 rgba(0,0,0,.35);border:0;cursor:pointer}
+  .sv-more{position:absolute;right:12px;bottom:22px;font:500 11px "DM Sans",sans-serif;color:#d9c9ad;background:rgba(20,15,10,.78);padding:3px 9px;border-radius:10px;border:0;cursor:pointer}
+  .sv-gap{height:16px}
+  .sv-empty{padding:40px 24px;text-align:center;color:#b9ad99;font-size:14px}
+  .sv-sp{position:relative;flex:none;color:var(--fg);background:var(--bg);display:flex;justify-content:center;overflow:hidden;border-radius:1px;cursor:pointer;border:0;padding:0;
+    box-shadow:inset 2px 0 2px rgba(255,255,255,.18),inset -3px 0 3px rgba(0,0,0,.35)}
+  .sv-sp b{writing-mode:vertical-rl;font:600 10px/1 "DM Sans",sans-serif;padding:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;letter-spacing:.02em}
+  .sv-sp.lean{transform:rotate(-5deg);transform-origin:0 100%;margin-left:6px}
+  .sv-bd{padding-top:15px}
+  .sv-bd::before{content:"";position:absolute;top:0;left:0;right:0;height:13px;background:linear-gradient(#2a74dd,#1a55b0);border-bottom:1px solid #0d3a80}
+  .sv-bd::after{content:"";position:absolute;top:5px;left:3px;right:3px;height:3px;background:rgba(255,255,255,.85);border-radius:2px}
+  .sv-dvd{border-top:4px solid #111;border-bottom:4px solid #111}
+  .sv-dvd::after{content:"DVD";position:absolute;bottom:4px;font:700 6px/1 sans-serif;color:var(--fg);opacity:.8}
+  .sv-vhs{box-shadow:inset 0 3px 0 rgba(255,255,255,.12),inset -4px 0 4px rgba(0,0,0,.4)}
+  .sv-vhs b{font-size:11px}
+  .sv-clam{background:#f3f1ea;border-radius:5px;padding:5px;box-shadow:inset -4px 0 5px rgba(0,0,0,.18),inset 3px 0 3px #fff}
+  .sv-clam>span{display:flex;justify-content:center;width:100%;height:100%;background:var(--bg);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);overflow:hidden}
+  .sv-cd{border-top:3px solid rgba(220,230,235,.75);border-bottom:3px solid rgba(220,230,235,.75)}
+  .sv-cd b{font-size:8px;padding:3px 0}
+  .sv-lp{box-shadow:inset -1px 0 1px rgba(0,0,0,.4)}
+  .sv-bk{border-radius:2px 1px 1px 2px;box-shadow:inset 3px 0 2px rgba(255,255,255,.16),inset -2px 0 2px rgba(0,0,0,.3),inset 0 10px 0 -8px rgba(255,255,255,.2)}
+  .sv-div{flex:none;width:20px;height:calc(var(--h) - 8px);margin:0 3px 0 4px;background:linear-gradient(90deg,#efe3c8,#e2d3b2);border-radius:3px 3px 0 0;box-shadow:2px 0 3px rgba(0,0,0,.45);display:flex;justify-content:center;overflow:hidden}
+  .sv-div b{writing-mode:vertical-rl;transform:rotate(180deg);font:700 9.5px/1 "DM Sans",sans-serif;color:#3a2c1a;padding:7px 0;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+  .sv-div i{font-style:normal;color:#8a7350;margin-top:4px}
+  /* a format's own bookcase */
+  .sv-head{position:sticky;top:0;z-index:3;background:#141c2e;color:#e8e4de;padding:12px 16px 10px;margin-top:-12px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+  .sv-t{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sv-back{background:none;border:0;color:#e0b25a;font:600 14px "DM Sans",sans-serif;cursor:pointer;padding:6px 0}
+  .sv-t h2{font:italic 700 22px/1 "Playfair Display",Georgia,serif;margin:0}
+  .sv-srch{width:32px;height:32px;border-radius:50%;background:#232d44;border:0;display:grid;place-items:center;cursor:pointer;color:#b8b0a4}
+  .sv-q{width:100%;margin-top:10px;padding:8px 12px;border-radius:9px;border:1px solid #33405c;background:#1e2840;color:#efe8db;font:15px "DM Sans",sans-serif}
+  .sv-chips{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .sv-chips::-webkit-scrollbar{display:none}
+  .sv-chip{flex:none;padding:6px 11px;border-radius:15px;font:500 12px "DM Sans",sans-serif;background:#232d44;color:#c9c1b5;border:0;cursor:pointer;white-space:nowrap}
+  .sv-chip em{font-style:normal;color:#8a8578;margin-left:4px}
+  .sv-chip.on{background:#e0b25a;color:#1a1408;font-weight:700}.sv-chip.on em{color:#5a4410}
+  .sv-tools{display:flex;gap:8px;margin-top:9px;align-items:center;flex-wrap:wrap}
+  .sv-mini{display:flex;background:#232d44;border-radius:8px;padding:2px}
+  .sv-mini button{padding:5px 9px;border-radius:6px;font:500 11.5px "DM Sans",sans-serif;color:#a9a296;background:none;border:0;cursor:pointer}
+  .sv-mini .on{background:#e8e4de;color:#141c2e;font-weight:700}
+  .sv-sort{margin-left:auto;font:500 11.5px "DM Sans",sans-serif;color:#c9c1b5;background:#232d44;border:0;border-radius:8px;padding:5px 8px}
+  .sv-found{font-size:11.5px;color:#9c968c;margin-top:8px}
+  .sv-look{display:flex;align-items:center;gap:8px;font-size:13px;color:#e0b25a;padding:0 18px 12px}
+  .sv-look i{width:7px;height:7px;border-radius:50%;background:#e0b25a}
+  /* pulled out */
+  .sv-pull{position:fixed;inset:0;z-index:2000;background:rgba(10,8,6,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto}
+  .sv-front{position:relative;box-shadow:0 24px 40px rgba(0,0,0,.6);flex:none}
+  .sv-front img,.sv-typed{width:100%;height:100%;object-fit:cover;display:block}
+  .sv-typed{display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;box-sizing:border-box;background:linear-gradient(160deg,#1f2d44,#0e1524);color:#efe8db;font:italic 700 22px/1.15 "Playfair Display",Georgia,serif}
+  .sv-f-clam{width:226px;height:410px;background:linear-gradient(100deg,#fbfaf6,#e9e6dd);border-radius:14px;padding:12px;box-shadow:0 24px 40px rgba(0,0,0,.6),inset 0 0 0 1px #fff}
+  .sv-f-clam img,.sv-f-clam .sv-typed{border-radius:4px}
+  .sv-f-clam::after{content:"";position:absolute;inset:12px;border-radius:4px;background:linear-gradient(115deg,rgba(255,255,255,.38) 0 18%,transparent 34%,transparent 70%,rgba(255,255,255,.12));pointer-events:none}
+  .sv-f-clam .hinge{position:absolute;left:3px;top:40px;bottom:40px;width:4px;border-radius:2px;background:#d9d5ca}
+  .sv-f-vhs{width:214px;height:392px;border-radius:2px;overflow:hidden;box-shadow:0 24px 40px rgba(0,0,0,.6),8px 0 0 -2px #1b1b1b}
+  .sv-f-vhs::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.22) 0 2%,transparent 6%);mix-blend-mode:screen;pointer-events:none}
+  .sv-f-bd{width:232px;height:294px;border-radius:6px;background:#1660c4;padding:24px 7px 7px}
+  .sv-f-bd::before{content:"Blu-ray";position:absolute;top:4px;left:0;right:0;text-align:center;font:700 11px/16px "DM Sans",sans-serif;color:#fff;letter-spacing:.06em}
+  .sv-f-dvd{width:226px;height:320px;border-radius:5px;background:#111;padding:6px 6px 6px 12px}
+  .sv-f-cd{width:270px;height:244px;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(220,230,235,.25));border-radius:3px;padding:6px 6px 6px 22px}
+  .sv-f-cd::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:10px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.7) 0 3px,rgba(200,210,215,.4) 3px 6px);border-radius:2px}
+  .sv-f-lp{width:280px;height:280px}
+  .sv-f-lp .disc{position:absolute;top:8px;bottom:8px;right:-46px;width:264px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 3px);z-index:-1}
+  .sv-f-bk{width:220px;height:330px;border-radius:2px 6px 6px 2px;overflow:hidden}
+  .sv-f-bk::after{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent)}
+  .sv-info{margin-top:20px;width:min(320px,100%);text-align:center}
+  .sv-info h3{font:italic 700 24px/1.12 "Playfair Display",Georgia,serif;margin:0;color:#efe8db}
+  .sv-info p{color:#bdb3a2;margin:6px 0 0;font-size:14px}
+  .sv-opts{display:flex;margin:14px auto 0;background:#2d2620;border-radius:9px;padding:3px;width:max-content}
+  .sv-opts button{padding:7px 14px;font:500 13px "DM Sans",sans-serif;color:#bdb3a2;border-radius:7px;background:none;border:0;cursor:pointer}
+  .sv-opts .on{background:#efe8db;color:#2b2119;font-weight:600}
+  .sv-small{font-size:12px;color:#8f8676;margin-top:8px}
+  .sv-done{margin-top:18px;color:#e0b25a;font:600 15px "DM Sans",sans-serif;background:none;border:0;cursor:pointer;padding:8px}
+  /* the vinyl crate */
+  .sv-crate-wall{background:radial-gradient(ellipse at 50% 30%,#3a2d22,#1d1611 70%);min-height:640px;position:relative;overflow:hidden;touch-action:pan-y}
+  .sv-bin{position:relative;height:420px;perspective:900px;margin-top:20px}
+  .sv-rec{position:absolute;left:50%;top:60px;width:270px;height:270px;margin-left:-135px;background:#222 center/cover no-repeat;border-radius:2px;box-shadow:0 -1px 0 rgba(255,255,255,.15),0 -8px 14px rgba(0,0,0,.45);transform-origin:50% 100%}
+  .sv-rec.front{box-shadow:0 18px 30px rgba(0,0,0,.6);cursor:pointer;transition:transform .25s}
+  .sv-rec.front::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 40%)}
+  .sv-rec .sv-typed{font-size:20px}
+  .sv-crate{position:absolute;left:14px;right:14px;top:380px;height:140px;border-radius:3px;background:repeating-linear-gradient(180deg,transparent 0 44px,rgba(0,0,0,.35) 44px 48px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 13px),linear-gradient(#b98a55,#8a5d33);box-shadow:0 14px 24px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,230,190,.35)}
+  .sv-crate .tag{position:absolute;left:50%;top:56px;transform:translateX(-50%) rotate(-1.2deg);background:#efe3c8;color:#3a2c1a;padding:5px 12px;font:600 13px "DM Sans",sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.4);white-space:nowrap}
+  .sv-crate .handle{position:absolute;left:50%;top:14px;width:90px;height:22px;margin-left:-45px;border-radius:11px;background:#2a1d12;box-shadow:inset 0 3px 4px rgba(0,0,0,.6)}
+  .sv-now{text-align:center;padding:0 20px 30px;margin-top:118px}
+  .sv-now h3{font:italic 700 22px/1.15 "Playfair Display",Georgia,serif;margin:0}
+  .sv-now p{color:#bdb3a2;font-size:14px;margin:4px 0 0}
+  .sv-flip{display:flex;justify-content:center;gap:28px;margin-top:12px}
+  .sv-flip button{color:#e0b25a;font:600 15px "DM Sans",sans-serif;background:none;border:0;cursor:pointer;padding:8px}
+  .sv-flip button:disabled{opacity:.35}
+  `;
+
+  let root = null, all = [], opt = {}, view = { at: 'home' }, colors = {};
+  try { colors = JSON.parse(localStorage.getItem('myshelf-spines') || '{}'); } catch (e) { colors = {}; }
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const sortKey = t => String(t || '').replace(/^(the|a|an)\s+/i, '').toLowerCase();
+  const byTitle = (a, b) => sortKey(a.title).localeCompare(sortKey(b.title));
+  const isClam = it => it.format === 'VHS' && it.case_style === 'clam';
+  const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+  const inkFor = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#14110d' : '#f4efe6'; };
+  function spineColor(it) {
+    if (it.cover_url && colors[it.cover_url]) return colors[it.cover_url];
+    const bg = PALETTE[hash(it.title + it.format) % PALETTE.length];
+    if (it.cover_url) learnColor(it.cover_url);
+    return [bg, inkFor(bg)];
+  }
+  // The spine takes the cover's main colour, when the picture's host allows it to be read.
+  // A few at a time, so the shelf stays quick; each picture fetched this way is also kept for no signal (sw.js).
+  const learning = new Set(), waiting = [];
+  let saveT = 0, busy = 0;
+  function learnColor(url) {
+    if (learning.has(url)) return;
+    learning.add(url); waiting.push(url); pump();
+  }
+  function pump() {
+    while (busy < 4 && waiting.length) readColor(waiting.shift());
+  }
+  function readColor(url) {
+    busy++;
+    const img = new Image();
+    const done = () => { busy--; setTimeout(pump, 30); };
+    img.crossOrigin = 'anonymous';
+    img.onerror = done;
+    img.onload = () => {
+      done();
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 24;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 24, 24);
+        const d = x.getImageData(0, 0, 24, 24).data, bins = {};
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i] >> 5, g = d[i + 1] >> 5, b = d[i + 2] >> 5, k = (r << 6) | (g << 3) | b;
+          const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+          const sat = mx ? (mx - mn) / mx : 0, l = (mx + mn) / 510;
+          const w = (0.6 + sat) * (l > 0.92 || l < 0.05 ? 0.35 : 1);
+          (bins[k] = bins[k] || { w: 0, r: 0, g: 0, b: 0 }); bins[k].w += w; bins[k].r += d[i] * w; bins[k].g += d[i + 1] * w; bins[k].b += d[i + 2] * w;
+        }
+        const best = Object.values(bins).sort((a, b) => b.w - a.w)[0];
+        const hex = '#' + [best.r, best.g, best.b].map(v => Math.round(v / best.w).toString(16).padStart(2, '0')).join('');
+        colors[url] = [hex, inkFor(hex)];
+        clearTimeout(saveT);
+        saveT = setTimeout(() => { try { localStorage.setItem('myshelf-spines', JSON.stringify(colors)); } catch (e) {} if (root && view.at !== 'crate') paintColors(); }, 400);
+      } catch (e) { /* the host doesn't allow reading the picture: keep the made-up colour */ }
+    };
+    img.src = url;
+  }
+  function paintColors() {
+    root.querySelectorAll('[data-cover]').forEach(el => {
+      const c = colors[el.dataset.cover]; if (!c) return;
+      el.style.setProperty('--bg', c[0]); el.style.setProperty('--fg', c[1]);
+    });
+  }
+
+  // Box sets and series read alike on a thin spine: show the part that tells them apart.
+  function spineTitles(list) {
+    const out = new Map(), pre = {};
+    list.forEach(it => {
+      const m = String(it.title).match(/^(.{6,}?(?::\s+|\s+and the\s+|\s+-\s+))(.+)$/i);
+      if (m) (pre[it.format + '|' + m[1].toLowerCase()] = pre[it.format + '|' + m[1].toLowerCase()] || []).push([it, m[2]]);
+    });
+    Object.values(pre).forEach(group => {
+      if (group.length < 2) return;
+      group.forEach(([it, rest]) => out.set(it, rest.charAt(0).toUpperCase() + rest.slice(1)));
+    });
+    return it => out.get(it) || it.title;
+  }
+
+  function spineSize(it) { return isClam(it) ? SPINE.clam : (SPINE[it.format] || SPINE.Books); }
+  function spine(it, i, last, label) {
+    const [bg, fg] = spineColor(it);
+    const [w, h] = spineSize(it);
+    const jit = (it.format === 'CD' || it.format === 'Blu-ray') ? 0 : ((hash(it.title) % 5) - 2) * 2;
+    const st = `--bg:${bg};--fg:${fg};width:${w}px;height:${h + jit}px`;
+    const cls = isClam(it) ? 'clam' : { 'Blu-ray': 'bd', DVD: 'dvd', VHS: 'vhs', CD: 'cd', Vinyl: 'lp', Books: 'bk' }[it.format] || 'bk';
+    const t = esc(label(it));
+    const data = `data-i="${all.indexOf(it)}"${it.cover_url ? ` data-cover="${esc(it.cover_url)}"` : ''}`;
+    const aria = `aria-label="${esc(it.title)}"`;
+    if (cls === 'clam') return `<button class="sv-sp sv-clam${last ? ' lean' : ''}" style="${st}" ${data} ${aria}><span><b>${t}</b></span></button>`;
+    return `<button class="sv-sp sv-${cls}${last ? ' lean' : ''}" style="${st}" ${data} ${aria}>${cls === 'lp' ? '' : `<b>${t}</b>`}</button>`;
+  }
+  const width = () => Math.max(260, (root.clientWidth || 390) - 32);
+  const wOf = it => spineSize(it)[0] + GAP;
+
+  function enabled() { return opt.formats ? opt.formats() : FORMATS; }
+
+  // ── the bookcase: one plank per format ──
+  function home() {
+    const W = width(), fmts = ORDER.filter(f => enabled().includes(f));
+    let html = opt.owner ? '' : `<div class="sv-look"><i></i>A shared shelf · look only</div>`;
+    let any = false;
+    fmts.forEach(f => {
+      const list = all.filter(it => it.format === f).sort(byTitle);
+      if (!list.length) return;
+      any = true;
+      const label = spineTitles(list);
+      let used = 0, n = 0;
+      for (const it of list) { if (used + wOf(it) > W - (list.length > n + 1 ? 70 : 0)) break; used += wOf(it); n++; }
+      const shown = list.slice(0, n);
+      html += `<div class="sv-shelf"><div class="sv-row" style="--h:${PLANK[f]}px">${shown.map((it, i) => spine(it, i, i === shown.length - 1 && f !== 'CD' && n < list.length, label)).join('')}</div>
+        <div class="sv-plank"><button class="sv-label" data-open="${f}">${f} · ${list.length}</button></div>
+        ${list.length > n ? `<button class="sv-more" data-open="${f}">${list.length - n} more →</button>` : ''}</div><div class="sv-gap"></div>`;
+    });
+    if (!any) html += `<div class="sv-empty">The shelf is bare.</div>`;
+    return html;
+  }
+
+  // ── one format's own bookcase, with genres and sorting ──
+  function filtered(f) {
+    const q = (view.q || '').toLowerCase().trim();
+    return all.filter(it => it.format === f
+      && (!view.genre || (it.genre || '') === view.genre)
+      && (!view.kind || (view.kind === 'TV' ? it.media_type === 'TV' : it.media_type !== 'TV'))
+      && (!q || (it.title || '').toLowerCase().includes(q) || (it.artist_director || '').toLowerCase().includes(q)));
+  }
+  function sorted(list) {
+    const s = view.sort || 'title';
+    const by = (a, b) => s === 'by' ? sortKey(a.artist_director || '~').localeCompare(sortKey(b.artist_director || '~')) || byTitle(a, b)
+      : s === 'year' ? (a.year || 9999) - (b.year || 9999) || byTitle(a, b)
+      : s === 'plays' ? (b.play_count || 0) - (a.play_count || 0) || byTitle(a, b)
+      : byTitle(a, b);
+    return list.slice().sort(by);
+  }
+  function genresOf(f) {
+    const g = {};
+    all.forEach(it => { if (it.format === f && it.genre) g[it.genre] = (g[it.genre] || 0) + 1; });
+    return Object.entries(g).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }
+  function headHTML(f) {
+    const total = all.filter(it => it.format === f).length;
+    const gs = genresOf(f), hasTV = all.some(it => it.format === f && it.media_type === 'TV');
+    const who = VIDEO.has(f) ? 'Director' : f === 'Books' ? 'Author' : 'Artist';
+    const crate = f === 'Vinyl';
+    return `<div class="sv-head"><div class="sv-t"><button class="sv-back" data-go="home">‹ Shelf</button><h2>${f}</h2><button class="sv-srch" data-act="search" aria-label="Search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
+      ${view.searching ? `<input class="sv-q" type="search" placeholder="Search ${f}…" value="${esc(view.q || '')}" data-act="q">` : ''}
+      ${gs.length ? `<div class="sv-chips"><button class="sv-chip${view.genre ? '' : ' on'}" data-genre="">All<em>${total}</em></button>${gs.map(([g, n]) => `<button class="sv-chip${view.genre === g ? ' on' : ''}" data-genre="${esc(g)}">${esc(g)}<em>${n}</em></button>`).join('')}</div>` : ''}
+      <div class="sv-tools">
+        ${hasTV ? `<div class="sv-mini"><button data-kind=""${view.kind ? '' : ' class="on"'}>All</button><button data-kind="Movie"${view.kind === 'Movie' ? ' class="on"' : ''}>Movies</button><button data-kind="TV"${view.kind === 'TV' ? ' class="on"' : ''}>TV</button></div>` : ''}
+        ${crate ? '' : `<div class="sv-mini"><button data-arr=""${view.arrange ? '' : ' class="on"'}>A–Z</button><button data-arr="genre"${view.arrange ? ' class="on"' : ''}>By genre</button></div>`}
+        <select class="sv-sort" data-act="sort" aria-label="Sort">
+          <option value="title"${(view.sort || 'title') === 'title' ? ' selected' : ''}>Sort: Title</option>
+          <option value="by"${view.sort === 'by' ? ' selected' : ''}>Sort: ${who}</option>
+          <option value="year"${view.sort === 'year' ? ' selected' : ''}>Sort: Year</option>
+          ${opt.owner ? `<option value="plays"${view.sort === 'plays' ? ' selected' : ''}>Sort: Most played</option>` : ''}
+        </select>
+      </div>
+      ${opt.owner ? '' : '<div class="sv-found" style="color:#e0b25a">A shared shelf · look only</div>'}
+      ${(view.genre || view.kind || view.q) ? `<div class="sv-found">${filtered(f).length} of ${total}</div>` : ''}</div>`;
+  }
+  function plank(cells, f) { return `<div class="sv-shelf"><div class="sv-row" style="--h:${PLANK[f]}px">${cells}</div><div class="sv-plank"></div></div><div class="sv-gap"></div>`; }
+  function bookcase(f) {
+    const W = width(), list = sorted(filtered(f)), label = spineTitles(all.filter(it => it.format === f));
+    let html = headHTML(f) + '<div style="height:16px"></div>';
+    if (!list.length) return html + `<div class="sv-empty">Nothing here${view.q ? ' by that name' : ''}.</div>`;
+    let rows = [];
+    if (view.arrange === 'genre') {
+      const G = {};
+      list.forEach(it => (G[it.genre || ''] = G[it.genre || ''] || []).push(it));
+      const names = Object.keys(G).sort((a, b) => (a === '') - (b === '') || G[b].length - G[a].length || a.localeCompare(b));
+      let row = '', used = 0;
+      names.forEach(g => {
+        const head = `<div class="sv-div"><b>${esc(g || 'No genre')}<i> ${G[g].length}</i></b></div>`;
+        const firstW = DIV + (G[g][0] ? wOf(G[g][0]) : 0);
+        if (used && used + Math.min(DIV + G[g].reduce((s, it) => s + wOf(it), 0), firstW + 4 * 16) > W) { rows.push(row); row = ''; used = 0; }
+        row += head; used += DIV;
+        G[g].forEach((it, i) => {
+          if (used + wOf(it) > W) { rows.push(row); row = ''; used = 0; }
+          row += spine(it, i, false, label); used += wOf(it);
+        });
+      });
+      if (row) rows.push(row);
+    } else {
+      let row = [], used = 0;
+      list.forEach(it => {
+        if (used + wOf(it) > W) { rows.push(row); row = []; used = 0; }
+        row.push(it); used += wOf(it);
+      });
+      if (row.length) rows.push(row);
+      rows = rows.map((r, k) => r.map((it, i) => spine(it, i, k === rows.length - 1 && i === r.length - 1 && r.length > 1 && f !== 'CD', label)).join(''));
+    }
+    while (rows.length < 3) rows.push('');
+    return html + rows.map(r => plank(r, f)).join('');
+  }
+
+  // ── the vinyl crate: face out, one at a time ──
+  function crate() {
+    const list = sorted(filtered('Vinyl'));
+    const at = Math.min(view.pos || 0, Math.max(0, list.length - 1));
+    view.pos = at;
+    const f = list[at];
+    const behind = list.slice(at + 1, at + 8);
+    const face = it => it.cover_url ? `background-image:url('${esc(it.cover_url)}')` : '';
+    const typed = it => it.cover_url ? '' : `<div class="sv-typed">${esc(it.title)}</div>`;
+    const recs = behind.map((it, k) => { const d = behind.length - k; return `<div class="sv-rec" style="${face(it)};transform:translateY(${-d * 17}px) rotateX(${8 + d * 1.2}deg) scale(${1 - d * 0.012});filter:brightness(${0.55 + k * 0.05})">${typed(it)}</div>`; }).reverse().join('');
+    const total = all.filter(it => it.format === 'Vinyl').length;
+    return headHTML('Vinyl') + `<div class="sv-crate-wall" data-swipe="1"><div class="sv-bin">${recs}
+      ${f ? `<div class="sv-rec front" data-i="${all.indexOf(f)}" style="${face(f)};transform:rotateX(4deg)">${typed(f)}</div>` : ''}
+      <div class="sv-crate"><div class="handle"></div><div class="tag">Vinyl · ${view.genre ? esc(view.genre) + ' · ' + list.length : total}</div></div></div>
+      ${f ? `<div class="sv-now"><h3>${esc(f.title)}</h3><p>${esc(f.artist_director || '')}${f.year ? ' · ' + f.year : ''}</p>
+        <div class="sv-flip"><button data-flip="-1"${at ? '' : ' disabled'}>‹ Back</button><span style="align-self:center;color:#8f8676;font-size:12px">${at + 1} of ${list.length}</span><button data-flip="1"${at < list.length - 1 ? '' : ' disabled'}>Flip ›</button></div></div>`
+      : `<div class="sv-empty" style="margin-top:110px">Nothing here${view.q ? ' by that name' : ''}.</div>`}</div>`;
+  }
+
+  // ── pull one out ──
+  function pull(it) {
+    close();
+    const clam = isClam(it), f = it.format;
+    const cls = f === 'VHS' ? (clam ? 'clam' : 'vhs') : { 'Blu-ray': 'bd', DVD: 'dvd', CD: 'cd', Vinyl: 'lp', Books: 'bk' }[f] || 'bk';
+    const art = it.cover_url ? `<img alt="" src="${esc(it.cover_url)}">` : `<div class="sv-typed">${esc(it.title)}</div>`;
+    const el = document.createElement('div');
+    el.className = 'sv-pull';
+    el.innerHTML = `<div class="sv-front sv-f-${cls}">${cls === 'clam' ? '<div class="hinge"></div>' : ''}${cls === 'lp' ? '<div class="disc"></div>' : ''}${art}</div>
+      <div class="sv-info"><h3>${esc(it.title)}</h3><p>${[esc(it.artist_director || ''), esc(f), it.year || ''].filter(Boolean).join(' · ')}</p>
+        ${opt.owner && f === 'VHS' ? `<div class="sv-opts"><button data-case="sleeve"${clam ? '' : ' class="on"'}>Sleeve</button><button data-case="clam"${clam ? ' class="on"' : ''}>Clamshell</button></div><div class="sv-small">Case style (only you see this)</div>` : ''}
+        <button class="sv-done" data-act="close">Back on the shelf</button></div>`;
+    el.addEventListener('click', e => {
+      const c = e.target.closest('[data-case]');
+      if (c) {
+        const style = c.dataset.case;
+        if ((style === 'clam') === isClam(it)) return;
+        it.case_style = style;
+        if (opt.onCase) opt.onCase(it, style);
+        pull(it); draw();
+        return;
+      }
+      if (e.target === el || e.target.closest('[data-act=close]')) close();
+    });
+    document.body.appendChild(el);
+    const img = el.querySelector('.sv-front img');
+    if (img) img.onerror = () => { const d = document.createElement('div'); d.className = 'sv-typed'; d.textContent = it.title; img.replaceWith(d); };
+    pulled = el;
+    const done = el.querySelector('.sv-done'); if (done) done.focus({ preventScroll: true });
+  }
+  let pulled = null;
+  function close() { if (pulled) { pulled.remove(); pulled = null; } }
+
+  function draw() {
+    if (!root) return;
+    const keepQ = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act === 'q';
+    root.innerHTML = `<div class="sv">${view.at === 'home' ? home() : view.at === 'Vinyl' ? crate() : bookcase(view.at)}</div>`;
+    if (keepQ) { const q = root.querySelector('.sv-q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+  }
+  function go(at) {
+    view = { at, sort: view.sort };
+    if (at === 'home') view.sort = undefined;
+    draw();
+    window.scrollTo(0, Math.max(0, root.getBoundingClientRect().top + window.scrollY - 60));
+  }
+
+  function wire() {
+    root.addEventListener('click', e => {
+      const t = e.target.closest('button,[data-i]');
+      if (!t || !root.contains(t)) return;
+      if (t.dataset.open) return go(t.dataset.open);
+      if (t.dataset.go) return go(t.dataset.go);
+      if (t.dataset.act === 'search') { view.searching = !view.searching; if (!view.searching) view.q = ''; draw(); const q = root.querySelector('.sv-q'); if (q) q.focus(); return; }
+      if (t.dataset.genre !== undefined) { view.genre = t.dataset.genre; view.pos = 0; return draw(); }
+      if (t.dataset.kind !== undefined) { view.kind = t.dataset.kind; view.pos = 0; return draw(); }
+      if (t.dataset.arr !== undefined) { view.arrange = t.dataset.arr; return draw(); }
+      if (t.dataset.flip) { view.pos = (view.pos || 0) + (+t.dataset.flip); return draw(); }
+      if (t.dataset.i !== undefined) { const it = all[+t.dataset.i]; if (!it) return; if (view.at === 'home' && it.format === 'Vinyl') return go('Vinyl'); return pull(it); }
+    });
+    root.addEventListener('input', e => { if (e.target.dataset.act === 'q') { view.q = e.target.value; view.pos = 0; draw(); } });
+    root.addEventListener('change', e => { if (e.target.dataset.act === 'sort') { view.sort = e.target.value; view.pos = 0; draw(); } });
+    let x0 = null;
+    root.addEventListener('touchstart', e => { if (e.target.closest('[data-swipe]')) x0 = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener('touchend', e => {
+      if (x0 == null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) < 40) return;
+      const n = filtered('Vinyl').length;
+      view.pos = Math.max(0, Math.min(n - 1, (view.pos || 0) + (dx < 0 ? 1 : -1)));
+      draw();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    let rw = 0;
+    window.addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(() => { if (root && root.isConnected) draw(); }, 150); });
+  }
+
+  window.ShelfView = {
+    show(el, items, options) {
+      if (!document.getElementById('sv-style')) { const s = document.createElement('style'); s.id = 'sv-style'; s.textContent = css; document.head.appendChild(s); }
+      opt = options || {};
+      all = (items || []).slice();
+      if (root !== el) { root = el; wire(); view = { at: 'home' }; }
+      draw();
+      all.forEach(it => { if (it.cover_url && !colors[it.cover_url]) learnColor(it.cover_url); });
+    },
+    refresh(items) { if (!root || !root.isConnected) return; all = (items || []).slice(); draw(); },
+    at() { return view.at; },
+    home() { if (root) go('home'); },
+    close
+  };
+})();

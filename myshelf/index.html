@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.9 — CHANGES WITH NO SIGNAL */
+  /* APP_VERSION: 2.4.10 — THE SHELF VIEW */
 
   /* ── TOKENS ── */
   :root {
@@ -855,6 +855,27 @@
     header, .controls, .grid-wrap, #bulkPanel, #wishPanel, #tvPanel { padding-left: 1rem; padding-right: 1rem; }
     .form-grid { grid-template-columns: 1fr; }
   }
+
+  /* ── SHELF VIEW (2.4.10; the shelf itself is drawn by shelf.js) ── */
+  .view-switch { margin-left: auto; display: inline-flex; background: var(--bg-soft); border-radius: 8px; padding: 2px; align-self: center; }
+  #subNav .view-switch button { font-size: 0.42rem; letter-spacing: 0.06em; padding: 0.18rem 0.55rem; border-radius: 6px; border-bottom: 0; color: var(--text-muted); }
+  #subNav .view-switch button.on { background: var(--navy); color: #e8e4de; font-weight: 600; }
+  #shelfWrap { margin: 0; }
+  .card.has-cover { padding-left: calc(0.75rem + 52px); min-height: 76px; }
+  .card-cover { position: absolute; left: 0.6rem; top: 0.6rem; width: 44px; height: 44px; object-fit: cover; border-radius: 3px; background: var(--bg-soft); box-shadow: 0 1px 3px var(--shadow); }
+  .card-cover.tall { height: 62px; }
+  .share-shelf { border-top: 1px solid var(--bg-soft); padding-top: 0.6rem; display: flex; flex-direction: column; gap: 0.35rem; }
+  .share-title { font-family: var(--font-display); font-size: 0.7rem; color: var(--text); }
+  .share-note { font-size: 0.46rem; color: var(--text-muted); line-height: 1.4; }
+  .share-link { width: 100%; font: inherit; font-size: 0.46rem; padding: 0.35rem 0.5rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+  .share-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .share-btns button { font-family: var(--font-body); font-size: 0.48rem; padding: 0.35rem 0.7rem; border-radius: 100px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+  .share-btns button.main { background: var(--navy); border-color: var(--navy); color: #e8e4de; }
+  #lookApp { min-height: 100vh; background: #2b2119; }
+  #lookApp header { position: sticky; top: 0; z-index: 4; }
+  .look-msg { padding: 3rem 1.5rem; text-align: center; color: #d9c9ad; font-size: 0.6rem; line-height: 1.5; }
+  .look-foot { text-align: center; padding: 1rem 1rem 2rem; background: #2b2119; font-size: 0.46rem; color: #9c8f7a; }
+  .look-foot a { color: #e0b25a; }
 </style>
 </head>
 <body>
@@ -913,6 +934,18 @@
   <div class="gate-ornament">— ✦ —</div>
 </div>
 
+<!-- A SHARED SHELF: look only (#look=… in the address) -->
+<div id="lookApp" hidden>
+  <header>
+    <div class="header-left">
+      <div class="app-title">myShelf</div>
+      <div class="app-count" id="lookCount"></div>
+    </div>
+  </header>
+  <div id="lookShelf"><div class="look-msg">Taking the shelf down…</div></div>
+  <div class="look-foot">Want your own? <a href="./">Set up a free myShelf</a>.</div>
+</div>
+
 <!-- APP -->
 <div id="app" style="display:none">
   <header>
@@ -954,11 +987,13 @@
   <div id="subNav" style="padding:0.4rem 1.5rem;display:flex;gap:1rem;border-bottom:1px solid var(--bg-soft);background:var(--bg-mid)">
     <button id="btnWishNav" onclick="openWish()" style="background:none;border:none;font-family:var(--font-mono);font-size:0.38rem;color:var(--text-dim);letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;padding:0;transition:color var(--transition)" onmouseover="this.style.color='var(--neon)'" onmouseout="this.style.color='var(--text-dim)'">★ Wish List</button>
     <button id="btnTVGuide" onclick="openTVGuide()" style="background:none;border:none;font-family:var(--font-mono);font-size:0.38rem;color:var(--text-dim);letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;padding:0;transition:color var(--transition)" onmouseover="this.style.color='var(--neon)'" onmouseout="this.style.color='var(--text-dim)'">📺 TV Guide</button>
+    <span class="view-switch" role="group" aria-label="View"><button id="vList" class="on" onclick="setView('list')">List</button><button id="vShelf" onclick="setView('shelf')">Shelf</button></span>
   </div>
 
   <div class="grid-wrap" id="gridWrap">
     <div class="loading-row">Loading…</div>
   </div>
+  <div id="shelfWrap" style="display:none"></div>
 
   <!-- BULK ENTRY PANEL -->
   <div id="bulkPanel">
@@ -1129,6 +1164,11 @@
         </div>
       </label>
     </div>
+    <div class="share-shelf">
+      <div class="share-title">Share My Shelf</div>
+      <div class="share-note">A link that shows your shelf to anyone you send it to. They can look but not change anything, and they don't see your notes or plays.</div>
+      <div id="shareBody"></div>
+    </div>
     <div class="account-row">
       <span>Signed in as <b id="acctEmail"></b></span>
       <button class="btn-signout" type="button" onclick="authSignOut()">Sign out</button>
@@ -1298,6 +1338,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="shelf.js"></script>
 <script>
 const SUPABASE_URL = 'https://pknnhharadotkdvvkdoh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2Fw-nRJT74bovs1JSTBx_Q_zR-DgCPm';
@@ -1432,7 +1473,7 @@ window.authSignOut = async function() {
   try { if (session) await authCall('logout', {}, session.access_token); } catch (e) {}
   saveSession(null);
   clearCopy();
-  try { localStorage.removeItem(OUTBOX_KEY); localStorage.removeItem(SCANS_KEY); } catch (e) {}
+  try { localStorage.removeItem(OUTBOX_KEY); localStorage.removeItem(SCANS_KEY); localStorage.removeItem('myshelf-spines'); } catch (e) {}
   try { sessionStorage.removeItem('rao-auth'); } catch (e) {}
   location.replace(location.pathname);
 };
@@ -1459,12 +1500,14 @@ function unlockApp(isNew) {
   loadRules();
   loadWishItems();
   applyFormatSettings();
+  applyView();
   if (isNew) setTimeout(() => showToast('Your library is ready. Add your first item!'), 400);
 }
 
 // Start (after the whole script has loaded): links from emails (confirm or reset) arrive with tokens after the #
 document.addEventListener('DOMContentLoaded', async function() {
   const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('look')) { startLook(h.get('look')); return; }
   if (h.get('access_token')) {
     saveSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'),
       expires_in: +h.get('expires_in') || 3600, expires_at: +h.get('expires_at') || 0 });
@@ -1731,6 +1774,7 @@ function formatClass(fmt) {
 }
 
 function renderGrid() {
+  renderShelf();
   const q = document.getElementById('searchInput').value.toLowerCase().trim();
   let filtered = items.filter(it => {
     const matchFormat = activeFilter === 'All' || it.format === activeFilter;
@@ -1755,7 +1799,8 @@ function renderGrid() {
   }
 
   wrap.innerHTML = banner + `<div class="grid">${filtered.map(it => `
-    <div class="card fmt-${formatClass(it.format)}" onclick="editItem('${it.id}')">
+    <div class="card fmt-${formatClass(it.format)}${it.cover_url ? ' has-cover' : ''}" onclick="editItem('${it.id}')">
+      ${it.cover_url ? `<img class="card-cover${['Blu-ray','DVD','VHS','Books'].includes(it.format) ? ' tall' : ''}" src="${esc(it.cover_url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
       <div class="card-actions">
         <button class="icon-btn del" title="Delete" onclick="deleteItem(event,'${it.id}')">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
@@ -2442,6 +2487,7 @@ function applyFormatSettings() {
 
 function openSettings() {
   loadFormatSettings();
+  loadShare();
   document.getElementById('settingsOverlay').classList.add('open');
 }
 
@@ -2965,6 +3011,8 @@ function goHome() {
 }
 
 function hideLibraryUI() {
+  if (window.ShelfView) ShelfView.close();
+  document.getElementById('shelfWrap').style.display = 'none';
   document.getElementById('gridWrap').style.display = 'none';
   document.querySelector('.controls').style.display = 'none';
   document.getElementById('subNav').style.display = 'none';
@@ -2972,9 +3020,8 @@ function hideLibraryUI() {
 }
 
 function showLibraryUI() {
-  document.getElementById('gridWrap').style.display = '';
-  document.querySelector('.controls').style.display = '';
   document.getElementById('subNav').style.display = '';
+  applyView();
 }
 
 async function openTVGuide() {
@@ -3005,6 +3052,99 @@ document.addEventListener('keydown', e => {
     else closeModal();
   }
 });
+
+// ── SHELF VIEW (2.4.10) ──────────────────────────────────
+// List is the cards; Shelf stands everything in its case (shelf.js). The choice is kept on this phone.
+let viewMode = 'list';
+try { if (localStorage.getItem('myshelf-view') === 'shelf') viewMode = 'shelf'; } catch (e) {}
+function setView(m) {
+  viewMode = m === 'shelf' ? 'shelf' : 'list';
+  try { localStorage.setItem('myshelf-view', viewMode); } catch (e) {}
+  applyView();
+  window.scrollTo(0, 0);
+}
+function applyView() {
+  const shelf = viewMode === 'shelf';
+  document.getElementById('vList').classList.toggle('on', !shelf);
+  document.getElementById('vShelf').classList.toggle('on', shelf);
+  document.getElementById('gridWrap').style.display = shelf ? 'none' : '';
+  document.querySelector('.controls').style.display = shelf ? 'none' : '';
+  document.getElementById('shelfWrap').style.display = shelf ? '' : 'none';
+  if (shelf) renderShelf(); else if (window.ShelfView) ShelfView.close();
+}
+function renderShelf() {
+  if (viewMode !== 'shelf' || !window.ShelfView) return;
+  const el = document.getElementById('shelfWrap');
+  if (!el || el.style.display === 'none') return;
+  ShelfView.show(el, items, { owner: true, formats: getEnabledFormats, onCase: saveCaseStyle });
+}
+async function saveCaseStyle(it, style) {
+  try {
+    await sb(`${TABLE}?id=eq.${it.id}`, { method: 'PATCH', body: JSON.stringify({ case_style: style }), queue: true });
+    showToast(style === 'clam' ? 'Clamshell ✓' : 'Sleeve ✓');
+  } catch (e) { if (!(e && e.offline)) showToast('Couldn’t save the case. Try again.'); }
+}
+
+// ── SHARE MY SHELF (2.4.10) ──────────────────────────────
+// A link anyone can open to look at the shelf: the Supabase functions in oym-hq/source/supabase/shelf.sql.
+let shareId;
+const shareLink = id => 'https://myshelf.ownyourmedia.club/myshelf/#look=' + id;
+async function shareRpc(name) { return sb(`rpc/${name}`, { method: 'POST', body: '{}' }); }
+function renderShare(msg) {
+  const el = document.getElementById('shareBody');
+  if (!el) return;
+  if (shareId === undefined) { el.innerHTML = `<div class="share-note">${msg || 'Checking…'}</div>`; return; }
+  if (!shareId) { el.innerHTML = `${msg ? `<div class="share-note">${msg}</div>` : ''}<div class="share-btns"><button class="main" type="button" onclick="shareStart()">Share It</button></div>`; return; }
+  el.innerHTML = `<input class="share-link" id="shareLinkBox" readonly value="${esc(shareLink(shareId))}" onclick="this.select()">
+    <div class="share-btns"><button class="main" type="button" onclick="shareSend()">Send the Link</button><button type="button" onclick="shareCopy()">Copy</button><button type="button" onclick="shareStop()">Stop Sharing</button></div>
+    ${msg ? `<div class="share-note">${msg}</div>` : ''}`;
+}
+async function loadShare() {
+  shareId = undefined; renderShare();
+  try { shareId = await shareRpc('shelf_share_status'); renderShare(); }
+  catch (e) { shareId = undefined; renderShare(e && e.offline ? 'Sharing needs signal.' : 'Couldn’t check. Try again.'); }
+}
+window.shareStart = async function () {
+  try { shareId = await shareRpc('shelf_share_start'); renderShare('Anyone with this link can look at your shelf.'); }
+  catch (e) { renderShare(e && e.offline ? 'Sharing needs signal.' : 'Couldn’t share. Try again.'); }
+};
+window.shareSend = async function () {
+  const url = shareLink(shareId);
+  if (navigator.share) { try { await navigator.share({ title: 'My shelf', text: 'My shelf on myShelf', url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  shareCopy();
+};
+window.shareCopy = async function () {
+  const url = shareLink(shareId);
+  try { await navigator.clipboard.writeText(url); showToast('Link copied'); }
+  catch (e) { const b = document.getElementById('shareLinkBox'); if (b) { b.select(); document.execCommand && document.execCommand('copy'); } showToast('Link copied'); }
+};
+window.shareStop = async function () {
+  if (!confirm('Stop sharing? The link stops working. Sharing again makes a new link.')) return;
+  try { await shareRpc('shelf_share_stop'); shareId = null; renderShare('The link is off.'); }
+  catch (e) { renderShare(e && e.offline ? 'Sharing needs signal.' : 'Couldn’t stop it. Try again.'); }
+};
+
+// A shared shelf: look only, no sign-in. Nothing about the person looking is kept.
+async function startLook(id) {
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('app').style.display = 'none';
+  const page = document.getElementById('lookApp'), el = document.getElementById('lookShelf');
+  page.hidden = false;
+  document.title = 'A shared shelf · myShelf';
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/shelf_shared`, {
+      method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: id })
+    });
+    const d = res.ok ? await res.json() : null;
+    if (!d || !d.found) { el.innerHTML = '<div class="look-msg">This shelf isn’t shared anymore.<br>Ask for a new link.</div>'; return; }
+    const n = d.items.length;
+    document.getElementById('lookCount').textContent = `${n} item${n !== 1 ? 's' : ''}`;
+    ShelfView.show(el, d.items, { owner: false });
+  } catch (e) {
+    el.innerHTML = '<div class="look-msg">No signal. Try again when you’re back online.</div>';
+  }
+}
+
 // Keep the app itself on this phone, so it opens with no signal (sw.js)
 if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 </script>
@@ -3012,6 +3152,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navi
 /* myShelf has its own address now, so an iPhone keeps it apart from the club's other apps. Your shelf is saved online: sign in there. */
 (function () {
   if (!/^(www\.)?ownyourmedia\.club$/.test(location.hostname)) return;
+  if (/[#&]look=/.test(location.hash)) return;   // a shared shelf opens where it is
   try { if (sessionStorage.getItem('oymMovingLater')) return; } catch (e) {}
   var url = 'https://myshelf.ownyourmedia.club/myshelf/';
   var d = document.createElement('div');
