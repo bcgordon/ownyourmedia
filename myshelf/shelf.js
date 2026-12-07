@@ -1,4 +1,4 @@
-/* myShelf 2.4.13 (smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.15 (bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
@@ -7,9 +7,9 @@
   const ORDER = ['Blu-ray', 'DVD', 'VHS', 'CD', 'Vinyl', 'Books'];   // planks, top to bottom
   const VIDEO = new Set(['Blu-ray', 'DVD', 'VHS']);
   const SPINE = {   // width and height of a spine on the shelf, in px
-    'Blu-ray': [15, 124], DVD: [17, 138], VHS: [29, 142], clam: [36, 150], CD: [11, 92], Vinyl: [5, 210], Books: [22, 150]
+    'Blu-ray': [22, 176], DVD: [24, 194], VHS: [40, 200], clam: [48, 210], CD: [17, 130], Vinyl: [7, 240], Books: [30, 200]
   };
-  const PLANK = { 'Blu-ray': 132, DVD: 146, VHS: 158, CD: 96, Vinyl: 214, Books: 158 };
+  const PLANK = { 'Blu-ray': 184, DVD: 202, VHS: 218, CD: 134, Vinyl: 244, Books: 208 };
   const GAP = 1, DIV = 27;
   const PALETTE = ['#2f4a6d', '#7a2e2a', '#2d5a4a', '#5b3f6b', '#8a6a2c', '#3c3c44', '#6b4a32', '#2a5d73', '#7d3d55', '#4d5b2c', '#1f2d44', '#a0522d'];
 
@@ -18,20 +18,20 @@
   .sv-shelf{position:relative;padding:0 10px}
   .sv-row{display:flex;align-items:flex-end;gap:${GAP}px;height:var(--h);overflow:hidden;padding:0 6px}
   .sv-plank{height:16px;margin:0 -10px;position:relative;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px,rgba(255,255,255,.04) 9px 10px,transparent 10px 23px),linear-gradient(#c58d52,var(--wood1) 30%,var(--wood2));box-shadow:0 6px 8px -2px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,190,.35)}
-  .sv-label{position:absolute;left:18px;top:2px;background:#e9dcc0;color:#3a2c1a;font:600 10px/12px "DM Sans",sans-serif;padding:0 6px;border-radius:1px;box-shadow:0 1px 0 rgba(0,0,0,.35);border:0;cursor:pointer}
+  .sv-label{position:absolute;left:18px;top:1px;background:#e9dcc0;color:#3a2c1a;font:700 12px/14px "DM Sans",sans-serif;padding:0 6px;border-radius:1px;box-shadow:0 1px 0 rgba(0,0,0,.35);border:0;cursor:pointer}
   .sv-more{position:absolute;right:12px;bottom:22px;font:500 11px "DM Sans",sans-serif;color:#d9c9ad;background:rgba(20,15,10,.78);padding:3px 9px;border-radius:10px;border:0;cursor:pointer}
   .sv-gap{height:16px}
   .sv-empty{padding:40px 24px;text-align:center;color:#b9ad99;font-size:14px}
   .sv-sp{position:relative;flex:none;color:var(--fg);background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 30%,transparent 55%,rgba(0,0,0,.26)),var(--bg);display:flex;justify-content:center;overflow:hidden;border-radius:1px;cursor:pointer;border:0;padding:0;
     box-shadow:inset 2px 0 2px rgba(255,255,255,.18),inset -3px 0 3px rgba(0,0,0,.35)}
-  .sv-sp b{writing-mode:vertical-rl;font:600 10px/1 "DM Sans",sans-serif;padding:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;letter-spacing:.02em}
+  .sv-sp b{writing-mode:vertical-rl;font:600 13px/1 "DM Sans",sans-serif;padding:7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;letter-spacing:.02em}
   /* the art window and the title under it, placed in px (Safari ignored the auto margin): --pt the window's bottom, --bh the room left for the title */
   .sv-pic{position:absolute;left:0;right:0;top:var(--pt0,0px);height:var(--ph);background:var(--img) center 30%/cover no-repeat;border-bottom:2px solid var(--ac,rgba(255,255,255,.3));box-sizing:border-box;z-index:1;pointer-events:none}
   .sv-sp.has-pic b{align-self:flex-start;margin-top:var(--pt);max-height:var(--bh);box-sizing:border-box;position:relative;z-index:2}
   .sv-lp .sv-pic{border-bottom-width:1px}
-  .sv-sp.has-pic b{font-size:8.5px;letter-spacing:0}
-  .sv-vhs.has-pic b,.sv-clam.has-pic b{font-size:9.5px}
-  .sv-cd.has-pic b{font-size:7px;padding:3px 0}
+  .sv-sp.has-pic b{font-size:12.5px;letter-spacing:0}
+  .sv-vhs.has-pic b,.sv-clam.has-pic b{font-size:14px}
+  .sv-cd.has-pic b{font-size:11px;padding:4px 0}
   .sv-sp.lean{transform:rotate(-5deg);transform-origin:0 100%;margin-left:6px}
   .sv-bd{padding-top:15px}
   .sv-bd::before{content:"";position:absolute;top:0;left:0;right:0;height:13px;background:linear-gradient(#2a74dd,#1a55b0);border-bottom:1px solid #0d3a80}
@@ -39,11 +39,11 @@
   .sv-dvd{border-top:4px solid #111;border-bottom:4px solid #111}
   .sv-dvd::after{content:"DVD";position:absolute;bottom:4px;font:700 6px/1 sans-serif;color:var(--fg);opacity:.8}
   .sv-vhs{box-shadow:inset 0 3px 0 rgba(255,255,255,.12),inset -4px 0 4px rgba(0,0,0,.4)}
-  .sv-vhs b{font-size:11px}
+  .sv-vhs b{font-size:15px}
   .sv-clam{background:#f3f1ea;border-radius:5px;padding:5px;box-shadow:inset -4px 0 5px rgba(0,0,0,.18),inset 3px 0 3px #fff}
   .sv-clam>span{position:relative;display:flex;justify-content:center;width:100%;height:100%;background:var(--bg);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);overflow:hidden}
   .sv-cd{border-top:3px solid rgba(220,230,235,.75);border-bottom:3px solid rgba(220,230,235,.75)}
-  .sv-cd b{font-size:8px;padding:3px 0}
+  .sv-cd b{font-size:11.5px;padding:4px 0}
   .sv-lp{box-shadow:inset -1px 0 1px rgba(0,0,0,.4)}
   .sv-bk{border-radius:2px 1px 1px 2px;box-shadow:inset 3px 0 2px rgba(255,255,255,.16),inset -2px 0 2px rgba(0,0,0,.3),inset 0 10px 0 -8px rgba(255,255,255,.2)}
   .sv-div{flex:none;width:20px;height:calc(var(--h) - 8px);margin:0 3px 0 4px;background:linear-gradient(90deg,#efe3c8,#e2d3b2);border-radius:3px 3px 0 0;box-shadow:2px 0 3px rgba(0,0,0,.45);display:flex;justify-content:center;overflow:hidden}
@@ -236,7 +236,7 @@
 
   // ── the bookcase: one plank per format ──
   function home() {
-    const W = width(), fmts = ORDER.filter(f => enabled().includes(f));
+    const W = width(), fmts = (opt.order ? opt.order() : ORDER).filter(f => enabled().includes(f));
     let html = opt.owner ? '' : `<div class="sv-look"><i></i>A shared shelf · look only</div>`;
     let any = false;
     fmts.forEach(f => {
@@ -354,8 +354,8 @@
   }
 
   // ── pull one out ──
-  function pull(it) {
-    close();
+  function pull(it, from) {
+    close(true);
     const clam = isClam(it), f = it.format;
     const cls = f === 'VHS' ? (clam ? 'clam' : 'vhs') : { 'Blu-ray': 'bd', DVD: 'dvd', CD: 'cd', Vinyl: 'lp', Books: 'bk' }[f] || 'bk';
     const art = it.cover_url ? `<img alt="" src="${esc(it.cover_url)}">` : `<div class="sv-typed">${esc(it.title)}</div>`;
@@ -372,7 +372,7 @@
         if ((style === 'clam') === isClam(it)) return;
         it.case_style = style;
         if (opt.onCase) opt.onCase(it, style);
-        pull(it); draw();
+        pull(it); draw();   // the case changes in place: no animation
         return;
       }
       if (e.target === el || e.target.closest('[data-act=close]')) close();
@@ -380,11 +380,47 @@
     document.body.appendChild(el);
     const img = el.querySelector('.sv-front img');
     if (img) img.onerror = () => { const d = document.createElement('div'); d.className = 'sv-typed'; d.textContent = it.title; img.replaceWith(d); };
-    pulled = el;
+    pulled = el; pulledFrom = from && from.isConnected ? from : null;
+    lift(el, pulledFrom, false);
     const done = el.querySelector('.sv-done'); if (done) done.focus({ preventScroll: true });
   }
-  let pulled = null;
-  function close() { if (pulled) { pulled.remove(); pulled = null; } }
+  let pulled = null, pulledFrom = null;
+  function close(now) {
+    const el = pulled, from = pulledFrom; pulled = pulledFrom = null;
+    if (!el) return;
+    const end = () => { el.remove(); if (from) from.style.visibility = ''; };
+    if (now || !from || !from.isConnected) return end();
+    lift(el, from, true, end);
+  }
+  // Taking a case off the shelf: it slides up out of its place, turns from its spine to its front and comes forward;
+  // putting it back runs the same the other way. Skipped when the phone asks for less motion.
+  const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  function lift(el, from, back, then) {
+    const front = el.querySelector('.sv-front'), info = el.querySelector('.sv-info');
+    const finish = () => { if (then) then(); };
+    if (!from || !front || !front.animate || calm()) return finish();
+    const a = from.getBoundingClientRect(), b = front.getBoundingClientRect();
+    if (!a.width || !b.width) return finish();
+    const fly = front.cloneNode(true);
+    Object.assign(fly.style, { position: 'fixed', left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', margin: '0', zIndex: '2001', pointerEvents: 'none' });
+    document.body.appendChild(fly);
+    front.style.visibility = 'hidden'; from.style.visibility = 'hidden';
+    const k = a.height / b.height, dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+    const up = Math.min(34, a.height * 0.2);
+    const frames = [
+      { transform: `translate(${dx}px,${dy}px) perspective(800px) rotateY(-86deg) scale(${k})`, offset: 0 },
+      { transform: `translate(${dx}px,${dy - up}px) perspective(800px) rotateY(-80deg) scale(${k * 1.04})`, offset: 0.28 },
+      { transform: 'translate(0px,0px) perspective(800px) rotateY(0deg) scale(1)', offset: 1 }
+    ];
+    const t = back ? 480 : 680;
+    const anim = fly.animate(back ? frames.slice().reverse().map((f, i, l) => ({ ...f, offset: 1 - frames[l.length - 1 - i].offset })) : frames,
+      { duration: t, easing: back ? 'cubic-bezier(.5,0,.75,.4)' : 'cubic-bezier(.25,.75,.2,1)', fill: 'forwards' });
+    const dim = [{ backgroundColor: 'rgba(10,8,6,0)' }, { backgroundColor: 'rgba(10,8,6,.78)' }];
+    el.animate(back ? dim.slice().reverse() : dim, { duration: back ? t : 420, fill: 'forwards' });
+    if (info) info.animate(back ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+      back ? { duration: 160, fill: 'forwards' } : { duration: 280, delay: t - 220, fill: 'backwards' });
+    anim.onfinish = () => { fly.remove(); if (!back) front.style.visibility = ''; finish(); };
+  }
 
   function draw() {
     if (!root) return;
@@ -410,7 +446,7 @@
       if (t.dataset.kind !== undefined) { view.kind = t.dataset.kind; view.pos = 0; return draw(); }
       if (t.dataset.arr !== undefined) { view.arrange = t.dataset.arr; return draw(); }
       if (t.dataset.flip) { view.pos = (view.pos || 0) + (+t.dataset.flip); return draw(); }
-      if (t.dataset.i !== undefined) { const it = all[+t.dataset.i]; if (!it) return; if (view.at === 'home' && it.format === 'Vinyl') return go('Vinyl'); return pull(it); }
+      if (t.dataset.i !== undefined) { const it = all[+t.dataset.i]; if (!it) return; if (view.at === 'home' && it.format === 'Vinyl') return go('Vinyl'); return pull(it, t); }
     });
     root.addEventListener('input', e => { if (e.target.dataset.act === 'q') { view.q = e.target.value; view.pos = 0; draw(); } });
     root.addEventListener('change', e => { if (e.target.dataset.act === 'sort') { view.sort = e.target.value; view.pos = 0; draw(); } });
