@@ -1,4 +1,4 @@
-/* myShelf 2.4.19 (the crate sorts by genre, with a record-store divider and tab in front of each genre, and the stack fanned so you see what's coming; 2.4.18 each spine's text part in its genre's colour, the genre chips with a matching dot; 2.4.17 the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.22 (set colours for the book genres, and a "No genre" chip at the end of the genre row; 2.4.19 the crate sorts by genre, with a record-store divider and tab in front of each genre, and the stack fanned so you see what's coming; 2.4.18 each spine's text part in its genre's colour, the genre chips with a matching dot; 2.4.17 the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style), onGenre(item, genre), onEdit(item) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
@@ -67,6 +67,7 @@
   .sv-chip{flex:none;padding:6px 11px;border-radius:15px;font:500 12px "DM Sans",sans-serif;background:#232d44;color:#c9c1b5;border:0;cursor:pointer;white-space:nowrap}
   .sv-chip em{font-style:normal;color:#8a8578;margin-left:4px}
   .sv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+  .sv-none .sv-dot{background:transparent;box-shadow:inset 0 0 0 1.5px #8a8578}.sv-none.on .sv-dot{box-shadow:inset 0 0 0 1.5px #1a1408}
   .sv-chip.on{background:#e0b25a;color:#1a1408;font-weight:700}.sv-chip.on em{color:#5a4410}
   .sv-tools{display:flex;gap:8px;margin-top:9px;align-items:center;flex-wrap:wrap}
   .sv-mini{display:flex;background:#232d44;border-radius:8px;padding:2px}
@@ -162,7 +163,8 @@
     fantasy: '#1f8a85', romcom: '#e58aa0', musical: '#d0731f', broadway: '#d0731f', thriller: '#33363d', scifi: '#18a0c8', classic: '#8a6b3a', anime: '#ef5d3a',
     foreignfilm: '#6f8a28', misc: '#7c8089', score: '#24446e', soundtrack: '#4a62b0', '90salternative': '#6e8f2c', modernalternative: '#3aa58a', pop: '#f07aa8',
     folk: '#a0703a', singersongwriter: '#c4925a', rock: '#9b2d26', classicrock: '#7e2a22', jazz: '#28407a', lounge: '#7d4a8c', ya: '#3f8fb0', rb: '#6a2f5a',
-    soul: '#8a3b20', blues: '#2b4f8a', metal: '#202020', emo: '#3b2a4a', disco: '#c9a227', reggae: '#2f8f3a', newage: '#6fa8a0', easylistening: '#b49a6a', postclassical: '#5a6e8a' };
+    soul: '#8a3b20', blues: '#2b4f8a', metal: '#202020', emo: '#3b2a4a', disco: '#c9a227', reggae: '#2f8f3a', newage: '#6fa8a0', easylistening: '#b49a6a', postclassical: '#5a6e8a',
+    mystery: '#5b3f6b', fiction: '#c0652a', historical: '#6f7f3a', horror: '#8b1a1a', memoir: '#b5838d', nonfiction: '#4f6d7a' };   // 2.4.22 the book genres (Mystery keeps the colour it had)
   const GENRE_ALIAS = { filmscore: 'score', romanticcomedy: 'romcom', sciencefiction: 'scifi', tv: 'television', randb: 'rb', singerandsongwriter: 'singersongwriter' };
   function genreColor(g) {
     if (!g || !String(g).trim()) return null;
@@ -301,7 +303,7 @@
   function filtered(f) {
     const q = (view.q || '').toLowerCase().trim();
     return all.filter(it => it.format === f
-      && (!view.genre || (it.genre || '') === view.genre)
+      && (!view.genre || (view.genre === NO_GENRE ? !hasGenre(it) : (it.genre || '') === view.genre))
       && (!view.kind || (view.kind === 'TV' ? it.media_type === 'TV' : it.media_type !== 'TV'))
       && (!q || (it.title || '').toLowerCase().includes(q) || (it.artist_director || '').toLowerCase().includes(q)));
   }
@@ -314,9 +316,16 @@
       : byTitle(a, b);
     return list.slice().sort(by);
   }
+  // 2.4.22 the "No genre" chip: last in the row, a hollow ring for a dot, only on a shelf with something that has no genre.
+  const NO_GENRE = '~none', hasGenre = it => !!(it.genre || '').trim();
+  const genreName = g => g === NO_GENRE ? 'No genre' : g;
+  function noGenreChip(f) {
+    const k = all.filter(it => it.format === f && !hasGenre(it)).length;
+    return k ? `<button class="sv-chip sv-none${view.genre === NO_GENRE ? ' on' : ''}" data-genre="${NO_GENRE}"><i class="sv-dot"></i>No genre<em>${k}</em></button>` : '';
+  }
   function genresOf(f) {
     const g = {};
-    all.forEach(it => { if (it.format === f && it.genre) g[it.genre] = (g[it.genre] || 0) + 1; });
+    all.forEach(it => { if (it.format === f && hasGenre(it)) g[it.genre] = (g[it.genre] || 0) + 1; });
     return Object.entries(g).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }
   function headHTML(f) {
@@ -334,14 +343,14 @@
     return `<div class="sv-head${crate ? ' sv-still' : ''}"><div class="sv-t"><button class="sv-back" data-go="home">‹ Shelf</button><h2>${f}</h2>${crate ? sortSel : ''}<button class="sv-srch" data-act="search" aria-label="Search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
       ${view.searching ? `<input class="sv-q" type="search" placeholder="Search ${f}…" value="${esc(view.q || '')}" data-act="q">` : ''}
-      ${gs.length ? `<div class="sv-chips"><button class="sv-chip${view.genre ? '' : ' on'}" data-genre="">All<em>${total}</em></button>${gs.map(([g, n]) => `<button class="sv-chip${view.genre === g ? ' on' : ''}" data-genre="${esc(g)}">${genreColor(g) ? `<i class="sv-dot" style="background:${genreColor(g)}"></i>` : ''}${esc(g)}<em>${n}</em></button>`).join('')}</div>` : ''}
+      ${gs.length ? `<div class="sv-chips"><button class="sv-chip${view.genre ? '' : ' on'}" data-genre="">All<em>${total}</em></button>${gs.map(([g, n]) => `<button class="sv-chip${view.genre === g ? ' on' : ''}" data-genre="${esc(g)}">${genreColor(g) ? `<i class="sv-dot" style="background:${genreColor(g)}"></i>` : ''}${esc(g)}<em>${n}</em></button>`).join('')}${noGenreChip(f)}</div>` : ''}
       ${crate && !hasTV ? '' : `<div class="sv-tools">
         ${hasTV ? `<div class="sv-mini"><button data-kind=""${view.kind ? '' : ' class="on"'}>All</button><button data-kind="Movie"${view.kind === 'Movie' ? ' class="on"' : ''}>Movies</button><button data-kind="TV"${view.kind === 'TV' ? ' class="on"' : ''}>TV</button></div>` : ''}
         ${crate ? '' : `<div class="sv-mini"><button data-arr=""${view.arrange ? '' : ' class="on"'}>A–Z</button><button data-arr="genre"${view.arrange ? ' class="on"' : ''}>By genre</button></div>`}
         ${crate ? '' : sortSel}
       </div>`}
       ${opt.owner ? '' : '<div class="sv-found" style="color:#e0b25a">A shared shelf · look only</div>'}
-      ${(view.genre || view.kind || view.q) ? `<div class="sv-found">${filtered(f).length} of ${total}</div>` : ''}</div>`;
+      ${(view.genre || view.kind || view.q) ? `<div class="sv-found">${filtered(f).length} of ${total}${view.genre === NO_GENRE && opt.owner ? ' · tap a book, then + Add a genre' : ''}</div>` : ''}</div>`;
   }
   function plank(cells, f) { return `<div class="sv-shelf"><div class="sv-row" style="--h:${PLANK[f]}px">${cells}</div><div class="sv-plank"></div></div><div class="sv-gap"></div>`; }
   function bookcase(f) {
@@ -403,7 +412,7 @@
     const total = all.filter(it => it.format === 'Vinyl').length;
     return headHTML('Vinyl') + `<div class="sv-crate-wall"><div class="sv-bin${dividers ? ' dv' : ''}" data-swipe="1">${recs}
       ${f ? `<div class="sv-rec front" data-i="${all.indexOf(f)}" style="${face(f)};transform:rotateX(4deg);z-index:120">${typed(f)}</div>` : ''}
-      <div class="sv-crate"><div class="handle"></div><div class="tag">Vinyl · ${view.genre ? esc(view.genre) + ' · ' + list.length : dividers && f ? `${genreColor(gkey(f)) ? `<i class="sv-dot" style="background:${genreColor(gkey(f))}"></i>` : ''}${esc(gkey(f) || 'No genre')}` : total}</div>
+      <div class="sv-crate"><div class="handle"></div><div class="tag">Vinyl · ${view.genre ? esc(genreName(view.genre)) + ' · ' + list.length : dividers && f ? `${genreColor(gkey(f)) ? `<i class="sv-dot" style="background:${genreColor(gkey(f))}"></i>` : ''}${esc(gkey(f) || 'No genre')}` : total}</div>
         ${f ? `<button class="sv-cb l" data-flip="-1"${at ? '' : ' disabled'}>‹ Back</button><span class="sv-cn">${at + 1} of ${list.length}</span><button class="sv-cb r" data-flip="1"${at < list.length - 1 ? '' : ' disabled'}>Flip ›</button>` : ''}</div></div>
       ${f ? `<div class="sv-now"><h3>${esc(f.title)}</h3><p>${esc(f.artist_director || '')}${f.year ? ' · ' + f.year : ''}</p></div>`
       : `<div class="sv-empty" style="margin-top:110px">Nothing here${view.q ? ' by that name' : ''}.</div>`}</div>`;
@@ -670,8 +679,12 @@
   function draw() {
     if (!root) return;
     const keepQ = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act === 'q';
+    const oldChips = root.querySelector('.sv-chips'), chipsX = oldChips ? oldChips.scrollLeft : 0;   // 2.4.22 the genre row stays where it was scrolled
+    if (view.genre === NO_GENRE && !all.some(it => it.format === view.at && !hasGenre(it))) view.genre = '';   // the last one got a genre: back to All
     root.innerHTML = `<div class="sv">${view.at === 'home' ? home() : view.at === 'Vinyl' ? crate() : bookcase(view.at)}</div>`;
     placeTabs();
+    const chips = root.querySelector('.sv-chips');
+    if (chips && chipsX) { chips.scrollLeft = chipsX; const on = chips.querySelector('.sv-chip.on'); if (on && (on.offsetLeft < chips.scrollLeft || on.offsetLeft + on.offsetWidth > chips.scrollLeft + chips.clientWidth)) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     if (keepQ) { const q = root.querySelector('.sv-q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
   }
   function go(at) {
