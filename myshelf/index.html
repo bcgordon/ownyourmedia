@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.22 — NO GENRE */
+  /* APP_VERSION: 2.4.23 — FIND THEIR COVERS */
 
   /* ── TOKENS ── */
   :root {
@@ -905,6 +905,23 @@
   .cv-msg { padding: 18px 0; text-align: center; color: var(--text-muted); font-size: 14px; }
   .cv-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; color: var(--text-muted); }
   .cv-foot button { border: 0; background: none; color: var(--blue); font: 600 14px var(--font-body); cursor: pointer; }
+  /* 2.4.23 Find Their Covers: after a bulk add, one item at a time */
+  .cvr-bar { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 2150; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 14px; background: #141c2e; color: #e8e4de; font: 15px var(--font-body); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .cvr-bar span { flex: 1; }
+  .cvr-bar button { border: 0; border-radius: 9px; padding: 10px 12px; font: 600 14px var(--font-body); cursor: pointer; }
+  .cvr-bar .go { background: var(--amber); color: #141c2e; }
+  .cvr-bar .x { background: none; color: #b8b0a4; padding: 10px 6px; font-size: 20px; line-height: 1; }
+  .cvr-top { display: flex; align-items: baseline; gap: 8px; }
+  .cvr-top h3 { flex: 1; }
+  .cvr-count { font-size: 13px; color: var(--text-muted); }
+  .cvr-prog { height: 5px; border-radius: 3px; background: var(--border); margin: 8px 0 12px; overflow: hidden; }
+  .cvr-prog i { display: block; height: 100%; background: var(--blue); transition: width .25s ease; }
+  .cvr-item { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; }
+  .cvr-tag { padding: 3px 8px; border-radius: 10px; color: #fff; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; font-weight: 600; flex: none; }
+  .cvr-btns { display: flex; gap: 8px; margin-top: 14px; }
+  .cvr-btns button { flex: 1; padding: 12px; border-radius: 9px; border: 1px solid var(--border-mid); background: var(--bg-card); color: var(--text); font: 500 14px var(--font-body); cursor: pointer; }
+  .cvr-done { display: block; width: 100%; margin-top: 8px; padding: 12px; border: 0; border-radius: 9px; background: var(--navy); color: #fff; font: 600 15px var(--font-body); cursor: pointer; }
+  .cvr-note { margin-top: 8px; font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.4; }
   /* 2.4.20 Trim the photo: find the case, drag a corner, flatten it to the format's shape */
   .tr-sheet { position: fixed; inset: 0; z-index: 2250; background: #16130f; color: #f4efe6; display: flex; flex-direction: column; font-family: var(--font-body); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
   .tr-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 4px; }
@@ -1244,7 +1261,7 @@
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Shelf Order</div><div class="settings-subtitle">Top to bottom in the Shelf view (on this phone)</div></div>
     <div class="so-list" id="soList"></div>
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Updates</div></div>
-    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.22</span></div>
+    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.23</span></div>
     <div class="share-shelf">
       <div class="share-title">Share My Shelf</div>
       <div class="share-note">A link that shows your shelf to anyone you send it to. They can look but not change anything, and they don't see your notes or plays.</div>
@@ -1425,7 +1442,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="shelf.js?v=2.4.22"></script>
+<script src="shelf.js?v=2.4.23"></script>
 <script>
 const SUPABASE_URL = 'https://pknnhharadotkdvvkdoh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2Fw-nRJT74bovs1JSTBx_Q_zR-DgCPm';
@@ -2089,9 +2106,9 @@ async function saveBulk2() {
     const created = await sb(TABLE, { method: 'POST', body: JSON.stringify(payload) });
     if (created) items.push(...created);
     items.sort((a,b) => a.title.localeCompare(b.title));
-    showToast(`${payload.length} item${payload.length!==1?'s':''} added`);
     closeModal();
     renderGrid();
+    if (created && created.length) coverRunOffer(created); else showToast(`${payload.length} item${payload.length!==1?'s':''} added`);
   } catch(e) {
     showToast('Error saving');
     btn.disabled = false; btn.textContent = 'Import';
@@ -2320,9 +2337,9 @@ async function saveBulk() {
     const created = await sb(TABLE, { method: 'POST', body: JSON.stringify(payload) });
     if (created) items.push(...created);
     items.sort((a, b) => a.title.localeCompare(b.title));
-    showToast(`${payload.length} item${payload.length !== 1 ? 's' : ''} added`);
     closeBulk();
     renderGrid();
+    if (created && created.length) coverRunOffer(created); else showToast(`${payload.length} item${payload.length !== 1 ? 's' : ''} added`);
   } catch(e) {
     showToast('Error saving — check console');
     console.error(e);
@@ -3149,7 +3166,7 @@ document.addEventListener('keydown', e => {
 // ── UPDATES (2.4.15, as in myStereo) ─────────────────────
 // A Home Screen app often wakes an old copy instead of starting fresh: when the site has a newer myShelf
 // (version.txt), say so and reload in place on a tap. Settings › Updates › Check for Update asks right away.
-const APP_VERSION = '2.4.22';
+const APP_VERSION = '2.4.23';
 const UPD = { at: 0, ver: null, shut: null };
 const verNum = s => (String(s || '').match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
 const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (x.length < 3 || y.length < 3) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
@@ -3235,6 +3252,7 @@ function coverShow(note) {
   document.getElementById('cvNote').textContent = note || (cover.suggested ? 'Not the one? Find a Cover, or Remove it.' : '');
 }
 function coverSet(url, how) {
+  if (how === 'photo' && cvRun && cvRun.photo) { cvRun.photo = false; coverShow(); coverRunSave(url); return; }
   cover.url = url; cover.touched = true; cover.suggested = how === 'suggested';
   if (how === 'suggested') cover.touched = false;
   coverShow(how === 'photo' ? 'Saved small (600px). Anyone with your share link can see it.' : '');
@@ -3324,7 +3342,63 @@ async function coverRun() {
   // MusicBrainz finds without a picture drop out
   found.forEach((x, i) => { if (!x.check) return; const im = new Image(); im.onerror = () => { const b = box.querySelectorAll('.cv-grid button')[i]; if (b) b.remove(); }; im.src = x.url; });
 }
-function coverPick(i) { const x = (window._cvFound || [])[i]; if (!x) return; coverSet(x.url, 'found'); coverClose(); }
+function coverPick(i) { const x = (window._cvFound || [])[i]; if (!x) return; if (cvRun) return coverRunSave(x.url); coverSet(x.url, 'found'); coverClose(); }
+
+// ── FIND THEIR COVERS (2.4.23) ───────────────────────────
+// After a bulk add, a bar offers to go through the new items that have no cover, one at a time, with the
+// same search and grid as Find a Cover. Tap one and it saves to that item and moves on; Skip; Use My Photo.
+let cvRun = null, coverRunTimer = 0;
+const CVR_COLORS = { Vinyl: 'var(--c-vinyl)', CD: 'var(--c-cd)', 'Blu-ray': 'var(--c-bluray)', DVD: 'var(--c-dvd)', VHS: 'var(--c-vhs)', Books: 'var(--c-books)' };
+function coverRunOffer(created) {
+  coverRunBarClose();
+  const ids = (created || []).filter(x => x && x.id && !x.cover_url).map(x => x.id);
+  const n = (created || []).length;
+  if (!ids.length) return showToast(`${n} item${n !== 1 ? 's' : ''} added`);
+  document.body.insertAdjacentHTML('beforeend', `<div class="cvr-bar" id="cvrBar" role="status"><span>${n} item${n !== 1 ? 's' : ''} added</span>
+    <button type="button" class="go" id="cvrGo">Find Their Covers</button><button type="button" class="x" aria-label="Not now" onclick="coverRunBarClose()">×</button></div>`);
+  document.getElementById('cvrGo').onclick = () => { coverRunBarClose(); coverRunStart(ids); };
+  coverRunTimer = setTimeout(coverRunBarClose, 15000);
+}
+function coverRunBarClose() { clearTimeout(coverRunTimer); document.getElementById('cvrBar')?.remove(); }
+function coverRunStart(ids) { cvRun = { ids, i: 0, found: 0, photo: false }; coverRunShow(); }
+function coverRunItem() { return cvRun && items.find(x => x.id === cvRun.ids[cvRun.i]); }
+function coverRunShow() {
+  coverClose();
+  // pass over any that got a cover some other way, or were removed
+  while (cvRun.i < cvRun.ids.length && !(coverRunItem() && !coverRunItem().cover_url)) cvRun.i++;
+  if (cvRun.i >= cvRun.ids.length) return coverRunEnd();
+  const it = coverRunItem(), total = cvRun.ids.length, at = cvRun.i + 1;
+  // Find a Cover's search and grid read the format (and Movie/TV) from the form
+  document.getElementById('fFormat').value = it.format || '';
+  currentMediaType = it.media_type === 'TV' ? 'TV' : 'Movie';
+  const q = [it.title, it.artist_director].filter(Boolean).join(' ');
+  document.body.insertAdjacentHTML('beforeend', `<div class="cv-sheet" id="cvSheet" onclick="if(event.target===this)coverRunEnd()"><div class="cv-card cvr">
+    <div class="cvr-top"><h3>Find Their Covers</h3><span class="cvr-count">${at} of ${total}</span></div>
+    <div class="cvr-prog"><i style="width:${Math.round((at - 1) / total * 100)}%"></i></div>
+    <div class="cvr-item"><span class="cvr-tag" style="background:${CVR_COLORS[it.format] || 'var(--blue)'}">${esc(it.format || '')}</span><span>${esc(it.title)}</span></div>
+    <form class="cv-q" onsubmit="event.preventDefault();coverRun()"><input id="cvQ" type="search" value="${esc(q)}" placeholder="Title and artist"><button>Search</button></form>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px">Tap the one that matches your copy.</div>
+    <div id="cvResults"></div>
+    <div class="cvr-btns"><button type="button" onclick="coverRunNext()">Skip this one</button><button type="button" onclick="coverRunPhoto()">Use My Photo</button></div>
+    <button type="button" class="cvr-done" onclick="coverRunEnd()">Done for now</button>
+    <div class="cvr-note">Tapping a cover saves it and moves to the next. The rest: Edit › Find a Cover, any time.</div></div></div>`);
+  coverRun();
+}
+function coverRunNext() { cvRun.i++; coverRunShow(); }
+function coverRunPhoto() { cvRun.photo = true; coverPhoto(); }
+async function coverRunSave(url) {
+  const it = coverRunItem(); if (!it) return;
+  it.cover_url = url; cvRun.found++;
+  renderGrid();
+  try { await sb(`${TABLE}?id=eq.${it.id}`, { method: 'PATCH', body: JSON.stringify({ cover_url: url }), queue: true }); }
+  catch (e) { if (!(e && e.offline)) { it.cover_url = null; cvRun.found--; renderGrid(); showToast('Couldn’t save the cover. Try again.'); return; } }
+  if (cvRun) coverRunNext();
+}
+function coverRunEnd() {
+  if (!cvRun) return;
+  const n = cvRun.found; cvRun = null; coverClose();
+  if (n) showToast(`${n} cover${n !== 1 ? 's' : ''} found ✓`);
+}
 
 // Use My Photo: the camera or the photo library; shrunk on the phone, then kept in Storage
 function coverPhoto() {
