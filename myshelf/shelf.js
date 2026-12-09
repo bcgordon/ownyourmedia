@@ -1,4 +1,4 @@
-/* myShelf 2.4.22 (set colours for the book genres, and a "No genre" chip at the end of the genre row; 2.4.19 the crate sorts by genre, with a record-store divider and tab in front of each genre, and the stack fanned so you see what's coming; 2.4.18 each spine's text part in its genre's colour, the genre chips with a matching dot; 2.4.17 the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.24 (a calmer swipe in the coverflow, and a scrub bar under the title for long jumps; 2.4.22 set colours for the book genres, and a "No genre" chip at the end of the genre row; 2.4.19 the crate sorts by genre, with a record-store divider and tab in front of each genre, and the stack fanned so you see what's coming; 2.4.18 each spine's text part in its genre's colour, the genre chips with a matching dot; 2.4.17 the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style), onGenre(item, genre), onEdit(item) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
@@ -120,6 +120,12 @@
   .sv-new input{width:150px;padding:7px 11px;border-radius:999px;border:1px solid #4a3f33;background:#1c1713;color:#efe8db;font:14px "DM Sans",sans-serif}
   .sv-new button{background:#e0b25a!important;color:#1a140e!important;border-color:#e0b25a!important;font-weight:600!important}
   .sv-count{margin-top:12px;color:#8f8676;font:500 12px "DM Sans",sans-serif;letter-spacing:.04em}
+  .sv-scrub{position:relative;width:min(300px,86%);height:44px;margin:10px auto 0;touch-action:none;cursor:pointer}
+  .sv-scrub .tr{position:absolute;left:0;right:0;top:20px;height:4px;border-radius:2px;background:#4a3f33}
+  .sv-scrub .tk{position:absolute;top:12px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#e0b25a;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .sv-scrub .bub{position:absolute;bottom:40px;transform:translateX(-50%);background:#efe8db;color:#2b2119;font:700 15px "DM Sans",sans-serif;padding:6px 12px;border-radius:10px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s;pointer-events:none}
+  .sv-scrub.on .bub{opacity:1}
+  .sv-scrub .lt{position:absolute;top:-2px;font:600 10px "DM Sans",sans-serif;color:#8f8676;transform:translateX(-50%);pointer-events:none}
   .sv-acts{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:26px}
   .sv-acts .sv-done{margin-top:0}
   .sv-edit{color:#efe8db;font:600 15px "DM Sans",sans-serif;background:#2d2620;border:1px solid #4a3f33;border-radius:9px;cursor:pointer;padding:8px 18px}
@@ -462,6 +468,7 @@
       <div class="sv-genrow">${gen}</div>${pick}
       ${opt.owner && f === 'VHS' && !flow.picking ? `<div class="sv-opts"><button data-case="sleeve"${clam ? '' : ' class="on"'}>Sleeve</button><button data-case="clam"${clam ? ' class="on"' : ''}>Clamshell</button></div><div class="sv-small">Case style (only you see this)</div>` : ''}
       ${flow.row.length > 1 ? `<div class="sv-count"><span>${flow.at + 1} of ${flow.row.length}</span></div>` : ''}
+      ${flow.row.length >= SCRUB_MIN ? '<div class="sv-scrubslot"></div>' : ''}
       <div class="sv-acts">${opt.owner && opt.onEdit ? '<button class="sv-edit" data-act="edit">Edit</button>' : ''}<button class="sv-done" data-act="close">Back on the shelf</button></div>`;
   }
   // flow.pos is where the shelf is (a fraction while it moves); flow.at is the one in the middle, whose details show.
@@ -500,9 +507,41 @@
       }
       flow.painted = true;
       pulled.querySelector('.sv-info').innerHTML = infoHTML(flow.row[c]);
+      seatScrub();
     }
+    if (flow.scrub && flow.scrubbing == null) knob(flow.pos);
   }
-  function repaintInfo() { if (pulled && flow) pulled.querySelector('.sv-info').innerHTML = infoHTML(flow.row[flow.at]); }
+  function repaintInfo() { if (pulled && flow) { pulled.querySelector('.sv-info').innerHTML = infoHTML(flow.row[flow.at]); seatScrub(); } }
+  // 2.4.24 the scrub bar under the title: drag the gold dot (or tap the bar) to jump far along a long shelf; a bubble
+  // shows the letter and title as you go and the covers follow. It lives on through each repaint of the details.
+  const SCRUB_MIN = 10;
+  const initial = it => { const k = sortKey(it.title || ''), L = (k[0] || '').toUpperCase(); return /[A-Z]/.test(L) ? L : '#'; };
+  function seatScrub() {
+    const slot = pulled && pulled.querySelector('.sv-scrubslot');
+    if (!slot) { flow.scrub = null; return; }
+    const n = flow.row.length;
+    if (!flow.scrub || flow.scrub.row !== flow.row) {
+      const b = document.createElement('div'); b.className = 'sv-scrub'; b.setAttribute('aria-hidden', 'true');
+      b.innerHTML = '<div class="tr"></div><div class="tk"></div><div class="bub"></div>';
+      // Letters along the track, only when the row runs A to Z by title.
+      const az = flow.row.every((x, i) => !i || byTitle(flow.row[i - 1], x) <= 0);
+      if (az) { let last = -1, seen = ''; flow.row.forEach((x, i) => { const L = initial(x); if (seen.includes(L)) return; seen += L; const f = n > 1 ? i / (n - 1) : 0; if (last >= 0 && f - last < 0.12) return; last = f; const s = document.createElement('span'); s.className = 'lt'; s.textContent = L; s.style.left = (f * 100) + '%'; b.appendChild(s); }); }
+      flow.scrub = { el: b, row: flow.row };
+    }
+    slot.appendChild(flow.scrub.el);
+    knob(flow.scrubbing != null ? flow.target : flow.pos);
+  }
+  function knob(p) {
+    if (!flow || !flow.scrub) return;
+    const n = flow.row.length, f = n > 1 ? Math.max(0, Math.min(1, p / (n - 1))) : 0, b = flow.scrub.el;
+    b.querySelector('.tk').style.left = b.querySelector('.bub').style.left = (f * 100) + '%';
+  }
+  function scrubAt(x) {
+    const r = flow.scrub.rect, n = flow.row.length, i = Math.round(Math.max(0, Math.min(1, (x - r.left) / r.width)) * (n - 1));
+    const it = flow.row[i];
+    flow.scrub.el.querySelector('.bub').textContent = `${initial(it)} · ${it.title}`;
+    flowTo(i); knob(i);
+  }
   // Glide toward flow.target, easing in as myStereo's does; no glide with Reduce Motion.
   function glide() {
     if (!flow || flow.raf) return;
@@ -510,7 +549,7 @@
       if (!flow || !pulled) return;
       if (!flow.drag) {
         const d = flow.target - flow.pos;
-        flow.pos += d * 0.2;
+        flow.pos += d * 0.13;   // 2.4.24 a little slower, so the titles can be read going by
         if (Math.abs(d) < 0.002 || calm()) { flow.pos = flow.target; paintStage(); flow.raf = 0; return; }
       }
       paintStage(); flow.raf = requestAnimationFrame(tick);
@@ -524,6 +563,8 @@
     glide();
   }
   function step(d) { if (flow) flowTo(flow.target + d); }
+  // 2.4.24 a calmer swipe: one cover per 55% of a cover's width under the finger (was 30%), and a flick that carries at most six.
+  const PER = 0.55, FLICK = 140, FLICK_CAP = 6, FLICK_MIN = 0.35;
   function pull(it, from, at) {
     const keep = at === true;   // repaint in place (case style changed, item edited)
     if (!keep) { close(true); const row = shelfRow(it), i = Math.max(0, row.indexOf(it)); flow = { row, at: i, pos: i, target: i }; }
@@ -557,10 +598,19 @@
     // across several before it settles. Up and down still scrolls, for a small phone.
     let d = null;
     el.addEventListener('pointerdown', e => {
-      if (!flow || e.button > 0 || e.target.closest('button,input,form,.sv-pick')) return;
+      if (!flow || e.button > 0) return;
+      if (flow.scrub && e.target.closest('.sv-scrub')) {   // the scrub bar: held on the screen itself, as the details repaint under it
+        d = null; flow.scrubbing = e.pointerId; flow.scrub.rect = flow.scrub.el.getBoundingClientRect(); flow.scrub.el.classList.add('on');
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        return scrubAt(e.clientX);
+      }
+      if (e.target.closest('button,input,form,.sv-pick')) return;
+      // 2.4.24 a touch while it glides stops it on the nearest cover
+      if (flow.raf && !flow.drag && Math.abs(flow.target - flow.pos) > 0.3) flow.target = Math.round(flow.pos + Math.sign(flow.target - flow.pos) * 0.5);
       d = { id: e.pointerId, x: e.clientX, y: e.clientY, pos: flow.pos, lx: e.clientX, lt: performance.now(), v: 0, on: false };
     });
     el.addEventListener('pointermove', e => {
+      if (flow && flow.scrubbing === e.pointerId) return scrubAt(e.clientX);
       if (!d || e.pointerId !== d.id) return;
       const dx = e.clientX - d.x, dy = e.clientY - d.y;
       if (!d.on) {
@@ -573,17 +623,21 @@
       const now = performance.now(), dt = Math.max(1, now - d.lt);
       d.v = d.v * 0.5 + ((e.clientX - d.lx) / dt) * 0.5; d.lx = e.clientX; d.lt = now;
       const S = (el.querySelector('.sv-front') || {}).offsetWidth || 230, n = flow.row.length;
-      flow.pos = Math.max(-0.45, Math.min(n - 0.55, d.pos - dx / (S * 0.3)));
+      flow.pos = Math.max(-0.45, Math.min(n - 0.55, d.pos - dx / (S * PER)));
       if (calm()) paintStage();
     });
     const end = e => {
+      if (flow && flow.scrubbing === e.pointerId) { flow.scrubbing = null; flow.scrub.el.classList.remove('on'); flow.dragged = true; setTimeout(() => { if (flow) flow.dragged = false; }, 400); return; }
       if (!d || e.pointerId !== d.id) return;
       const was = d; d = null;
       if (!was.on) return;
       if (performance.now() - was.lt > 90) was.v = 0;   // the finger stopped before it lifted: no flick
       flow.drag = false;
       const S = (el.querySelector('.sv-front') || {}).offsetWidth || 230;
-      flowTo(flow.pos - (was.v * 260) / (S * 0.3));
+      // 2.4.24 calmer: a gentle flick moves one, a hard one six at most; a slow lift is no flick
+      let go = -(was.v * FLICK) / (S * PER);
+      go = Math.abs(was.v) < FLICK_MIN ? 0 : Math.sign(go) * Math.min(FLICK_CAP, Math.max(1, Math.abs(go)));
+      flowTo(flow.pos + go);
       if (e.type === 'pointercancel') flow.dragged = false;
       else setTimeout(() => { if (flow) flow.dragged = false; }, 400);   // no click came (finger lifted off a cover)
     };
