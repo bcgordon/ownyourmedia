@@ -1,4 +1,4 @@
-/* myShelf 2.4.24 (a calmer swipe in the coverflow, and a scrub bar under the title for long jumps; 2.4.22 set colours for the book genres, and a "No genre" chip at the end of the genre row; 2.4.19 the crate sorts by genre, with a record-store divider and tab in front of each genre, and the stack fanned so you see what's coming; 2.4.18 each spine's text part in its genre's colour, the genre chips with a matching dot; 2.4.17 the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
+/* myShelf 2.4.25 (lamp light by the clock, Wish List outlines on the shelf, series numbers with gaps, the book you are reading with a ribbon, Be Kind Rewind stickers; 2.4.24 a calmer swipe in the coverflow, and a scrub bar under the title for long jumps; 2.4.22 set colours for the book genres, and a "No genre" chip at the end of the genre row; 2.4.19 the crate sorts by genre, with a record-store divider and tab in front of each genre, and the stack fanned so you see what's coming; 2.4.18 each spine's text part in its genre's colour, the genre chips with a matching dot; 2.4.17 the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style), onGenre(item, genre), onEdit(item) }) draws into el; ShelfView.refresh(items) redraws in place.
    Covers come from each item's cover_url; a tape's case is case_style ('sleeve' or 'clam'). */
@@ -16,6 +16,35 @@
   const css = `
   .sv{--wall:#2b2119;--wood1:#b07a43;--wood2:#7d5029;font-family:"DM Sans",-apple-system,system-ui,sans-serif;color:#efe8db;background:linear-gradient(90deg,#1f1812,var(--wall) 6%,var(--wall) 94%,#1f1812);min-height:calc(100vh - 120px);padding:12px 0 40px;position:relative;-webkit-user-select:none;user-select:none}
   .sv-shelf{position:relative;padding:0 10px}
+  /* 2.4.25 lamp light: the light on the shelves follows the phone's clock (morning 6–11, day, evening 5–8, night 8–6) */
+  .sv .sv-head{z-index:8}.sv-more,.sv-label{position:relative;z-index:6}
+  .sv-shelf::after{content:'';position:absolute;left:0;right:0;top:-18px;bottom:0;pointer-events:none;z-index:4}
+  .sv.lt-morning{--wall:#3a2e24}
+  .sv.lt-morning .sv-shelf::after{background:repeating-linear-gradient(104deg,transparent 0 150px,rgba(0,0,0,.10) 150px 158px),linear-gradient(104deg,rgba(255,250,236,.24),rgba(255,248,230,.08) 45%,transparent 75%)}
+  .sv.lt-evening{--wall:#2e2016}
+  .sv.lt-evening .sv-shelf::after{background:radial-gradient(ellipse 90% 140% at 100% 0,rgba(255,150,60,.26),rgba(255,140,60,.06) 55%,rgba(20,8,0,.18))}
+  .sv.lt-night{--wall:#17110c}
+  .sv.lt-night .sv-shelf::after{background:radial-gradient(ellipse 55% 95% at 50% 0,rgba(255,200,125,.34),rgba(255,180,100,.10) 50%,rgba(6,3,1,.58) 100%)}
+  .sv.lt-night .sv-shelf::before{content:'';position:absolute;top:-17px;left:50%;width:78px;height:7px;margin-left:-39px;background:linear-gradient(#e6c47c,#8a6a2c);border-radius:4px 4px 2px 2px;box-shadow:0 3px 16px 5px rgba(255,205,130,.55);z-index:5}
+  /* 2.4.25 a Wish List item keeps its place on the shelf: a dashed outline with a WANTED tag */
+  .sv-ghost{flex:none;position:relative;border:1.5px dashed rgba(239,232,219,.5);border-radius:2px;background:rgba(255,255,255,.05);display:flex;justify-content:center;color:rgba(239,232,219,.78);cursor:pointer;padding:0;box-sizing:border-box;font-family:inherit}
+  .sv-ghost b{writing-mode:vertical-rl;font:italic 500 11.5px/1 "DM Sans",sans-serif;padding:8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(100% - 40px)}
+  .sv-ghost em{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;font:800 7px/1 "DM Sans",sans-serif;letter-spacing:.08em;background:#e0b25a;color:#1a1408;padding:4px 2px;border-radius:2px;font-style:normal}
+  .sv-wsheet{position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:3000;max-width:420px;margin:0 auto;background:#241c15;border:1px solid #4a3f33;border-radius:16px;padding:16px;color:#efe8db;box-shadow:0 10px 40px rgba(0,0,0,.6);font-family:"DM Sans",sans-serif}
+  .sv-wsheet h3{margin:0 28px 2px 0;font:700 17px "DM Sans",sans-serif}.sv-wsheet p{margin:0 0 12px;color:#a49e92;font-size:13px}
+  .sv-wsheet .row{display:flex;gap:8px}.sv-wsheet .row button{flex:1;padding:10px;border-radius:10px;border:1px solid #4a3f33;background:#2d2620;color:#efe8db;font:600 14px "DM Sans",sans-serif;cursor:pointer}.sv-wsheet .row button.go{background:#e0b25a;color:#1a1408;border-color:#e0b25a}
+  .sv-wsheet .x{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:#2d2620;color:#c9c1b5;font-size:17px;cursor:pointer}
+  /* 2.4.25 series: the number at the foot of the spine; a missing number between two you own is a narrow dashed space */
+  .sv-sn{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);z-index:3;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:var(--fg);color:var(--bg);font:800 9.5px/15px "DM Sans",sans-serif;text-align:center;font-style:normal;pointer-events:none}
+  .sv-sp.has-sn b{max-height:calc(var(--bh, 100%) - 22px)}
+  .sv-miss{flex:none;width:13px;margin:0 2px;align-self:flex-end;height:150px;border:1px dashed rgba(239,232,219,.35);border-bottom:0;border-radius:2px 2px 0 0;display:flex;justify-content:center;color:rgba(239,232,219,.6)}
+  .sv-miss b{writing-mode:vertical-rl;font:700 8px/1 "DM Sans",sans-serif;padding:6px 0;white-space:nowrap}
+  /* 2.4.25 now reading: a ribbon down the spine, the book a little forward */
+  .sv-sp.reading{filter:brightness(1.12);transform:scale(1.07) translateY(-2px);transform-origin:50% 100%;z-index:3;box-shadow:inset 2px 0 2px rgba(255,255,255,.18),inset -3px 0 3px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.35),5px 4px 12px rgba(0,0,0,.7)}
+  .sv-rib{position:absolute;top:0;right:3px;width:9px;height:118px;background:linear-gradient(90deg,#f4e3b0 0 1.5px,#a3161f 1.5px,#d63a43 55%,#8a141a calc(100% - 1.5px),#f4e3b0 0);z-index:4;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);pointer-events:none}
+  .sv-read{display:inline-block;margin:6px 0 0;padding:6px 12px;border-radius:999px;border:1px solid #9e1b22;background:rgba(208,51,59,.15);color:#f3c6c9;font:600 13px "DM Sans",sans-serif;cursor:pointer}.sv-read.on{background:#c62a33;color:#fff;border-color:#c62a33}
+  /* 2.4.25 be kind, rewind: a sticker on about one tape in three (always the same tapes) */
+  .sv-bkr{position:absolute;bottom:8px;left:50%;width:31px;height:31px;margin-left:-15.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe873,#f2cf2c 60%,#d9b21a);color:#c41022;font:900 6.2px/1.05 "DM Sans",sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.02em;transform:rotate(-14deg);box-shadow:0 1px 2px rgba(0,0,0,.55);z-index:3;font-style:normal;pointer-events:none}
   .sv-row{display:flex;align-items:flex-end;gap:${GAP}px;height:var(--h);overflow:hidden;padding:0 6px}
   .sv-plank{height:16px;margin:0 -10px;position:relative;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px,rgba(255,255,255,.04) 9px 10px,transparent 10px 23px),linear-gradient(#c58d52,var(--wood1) 30%,var(--wood2));box-shadow:0 6px 8px -2px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,190,.35)}
   .sv-label{position:absolute;left:18px;top:1px;background:#e9dcc0;color:#3a2c1a;font:700 12px/14px "DM Sans",sans-serif;padding:0 6px;border-radius:1px;box-shadow:0 1px 0 rgba(0,0,0,.35);border:0;cursor:pointer}
@@ -253,6 +282,32 @@
   }
 
   function spineSize(it) { return isClam(it) ? SPINE.clam : (SPINE[it.format] || SPINE.Books); }
+  // 2.4.25 the Wish List's outlines, the series' gaps, and a series kept together
+  function ghost(w) {
+    const [sw, sh] = SPINE[w.format] || SPINE.Books;
+    return `<button class="sv-ghost" style="width:${sw + 6}px;height:${sh - 6}px" data-wish="${esc(w.id)}" aria-label="Wanted: ${esc(w.title)}"><b>${esc(w.title)}</b><em>WANTED</em></button>`;
+  }
+  const cell = (it, i, last, label) => it.ghost ? ghost(it) : it.miss ? `<span class="sv-miss"><b>${it.miss}</b></span>` : spine(it, i, last, label);
+  const cellW = it => it.ghost ? (SPINE[it.format] || SPINE.Books)[0] + 6 + GAP : it.miss ? 17 : wOf(it);
+  const wishList = () => opt.owner && opt.wish ? (opt.wish() || []) : [];
+  const wishOf = f => wishList().filter(w => w.format === f && w.title).map(w => ({ ...w, ghost: true }));
+  const inSeries = it => !!(it.series && String(it.series).trim() && it.series_no);
+  // a series stands where its lowest-numbered book would, in number order; a number missing between two you own shows as a gap
+  function seriesOrder(list) {
+    const out = [], done = new Set(), key = it => it.format + '|' + String(it.series).trim().toLowerCase();
+    list.forEach(it => {
+      if (it.ghost || !inSeries(it)) return out.push(it);
+      const k = key(it); if (done.has(k)) return; done.add(k);
+      const run = list.filter(x => !x.ghost && inSeries(x) && key(x) === k).sort((a, b) => a.series_no - b.series_no || byTitle(a, b));
+      run.forEach((x, j) => { const prev = j && run[j - 1].series_no; if (j && x.series_no - prev > 1) out.push({ miss: x.series_no - prev === 2 ? `${prev + 1} missing` : `${prev + 1}–${x.series_no - 1} missing` }); out.push(x); });
+    });
+    return out;
+  }
+  function seriesLead(list) {   // where each series sorts: its lowest number's place
+    const lead = {};
+    list.forEach(it => { if (inSeries(it)) { const k = it.format + '|' + String(it.series).trim().toLowerCase(); if (!lead[k] || it.series_no < lead[k].series_no) lead[k] = it; } });
+    return lead;
+  }
   function spine(it, i, last, label) {
     let [bg, fg, ac] = spineColor(it);
     const gcol = genreColor(it.genre);
@@ -267,8 +322,12 @@
     const t = esc(label(it));
     const data = `data-i="${all.indexOf(it)}"${it.cover_url ? ` data-cover="${esc(it.cover_url)}"` : ''}`;
     const aria = `aria-label="${esc(it.title)}"`;
-    if (cls === 'clam') return `<button class="sv-sp sv-clam${hp}${last ? ' lean' : ''}" style="${stp}" ${data} ${aria}><span>${pic}<b>${t}</b></span></button>`;
-    return `<button class="sv-sp sv-${cls}${hp}${last ? ' lean' : ''}" style="${stp}" ${data} ${aria}>${pic}${cls === 'lp' ? '' : `<b>${t}</b>`}</button>`;
+    const sn = it.series_no && it.series && cls !== 'lp' ? `<i class="sv-sn">${+it.series_no}</i>` : '';
+    const rib = it.reading && it.format === 'Books' ? '<i class="sv-rib"></i>' : '';
+    const bkr = (cls === 'vhs' || cls === 'clam') && hash(it.title) % 3 === 0 ? '<i class="sv-bkr">BE KIND<br>REWIND!</i>' : '';
+    const xc = (sn ? ' has-sn' : '') + (rib ? ' reading' : '');
+    if (cls === 'clam') return `<button class="sv-sp sv-clam${hp}${xc}${last ? ' lean' : ''}" style="${stp}" ${data} ${aria}><span>${pic}<b>${t}</b>${sn}${bkr}</span></button>`;
+    return `<button class="sv-sp sv-${cls}${hp}${xc}${last ? ' lean' : ''}" style="${stp}" ${data} ${aria}>${pic}${cls === 'lp' ? '' : `<b>${t}</b>`}${sn}${bkr}${rib}</button>`;
   }
   // Where the art window sits and where the title starts, for each case, from the spine's height H.
   //   top: the window's top inside the case (under the Blu-ray band); pad: what the case already takes at the top and bottom
@@ -285,21 +344,24 @@
   function enabled() { return opt.formats ? opt.formats() : FORMATS; }
 
   // ── the bookcase: one plank per format ──
+  // the home plank: what you're reading first, then by title
+  const homeRow = f => all.filter(it => it.format === f);
+  const homeSort = (a, b) => (!!(b.reading && b.format === 'Books') - !!(a.reading && a.format === 'Books')) || byTitle(a, b);
   function home() {
     const W = width(), fmts = (opt.order ? opt.order() : ORDER).filter(f => enabled().includes(f));
     let html = opt.owner ? '' : `<div class="sv-look"><i></i>A shared shelf · look only</div>`;
     let any = false;
     fmts.forEach(f => {
-      const list = all.filter(it => it.format === f).sort(byTitle);
+      const list = homeRow(f).concat(wishOf(f)).sort(homeSort);
       if (!list.length) return;
       any = true;
       const label = spineTitles(list);
       let used = 0, n = 0;
-      for (const it of list) { if (used + wOf(it) > W - (list.length > n + 1 ? 70 : 0)) break; used += wOf(it); n++; }
+      for (const it of list) { if (used + cellW(it) > W - (list.length > n + 1 ? 70 : 0)) break; used += cellW(it); n++; }
       const shown = list.slice(0, n);
-      html += `<div class="sv-shelf"><div class="sv-row" style="--h:${PLANK[f]}px">${shown.map((it, i) => spine(it, i, i === shown.length - 1 && f !== 'CD' && n < list.length, label)).join('')}</div>
-        <div class="sv-plank"><button class="sv-label" data-open="${f}">${f} · ${list.length}</button></div>
-        ${list.length > n ? `<button class="sv-more" data-open="${f}">${list.length - n} more →</button>` : ''}</div><div class="sv-gap"></div>`;
+      html += `<div class="sv-shelf"><div class="sv-row" style="--h:${PLANK[f]}px">${shown.map((it, i) => cell(it, i, i === shown.length - 1 && f !== 'CD' && n < list.length && !it.ghost, label)).join('')}</div>
+        <div class="sv-plank"><button class="sv-label" data-open="${f}">${f} · ${list.filter(x => !x.ghost).length}</button></div>
+        ${list.slice(n).some(x => !x.ghost) ? `<button class="sv-more" data-open="${f}">${list.slice(n).filter(x => !x.ghost).length} more →</button>` : ''}</div><div class="sv-gap"></div>`;
     });
     if (!any) html += `<div class="sv-empty">The shelf is bare.</div>`;
     return html;
@@ -313,13 +375,14 @@
       && (!view.kind || (view.kind === 'TV' ? it.media_type === 'TV' : it.media_type !== 'TV'))
       && (!q || (it.title || '').toLowerCase().includes(q) || (it.artist_director || '').toLowerCase().includes(q)));
   }
-  function sorted(list) {
-    const s = view.sort || 'title';
-    const by = (a, b) => s === 'by' ? sortKey(a.artist_director || '~').localeCompare(sortKey(b.artist_director || '~')) || byTitle(a, b)
+  function sorted(list, bySeries) {
+    const s = view.sort || 'title', lead = bySeries ? seriesLead(list) : null;
+    const lk = x => lead && inSeries(x) ? lead[x.format + '|' + String(x.series).trim().toLowerCase()] || x : x;
+    const by = (a0, b0) => { const a = lk(a0), b = lk(b0); return s === 'by' ? sortKey(a.artist_director || '~').localeCompare(sortKey(b.artist_director || '~')) || byTitle(a, b)
       : s === 'year' ? (a.year || 9999) - (b.year || 9999) || byTitle(a, b)
       : s === 'plays' ? (b.play_count || 0) - (a.play_count || 0) || byTitle(a, b)
       : s === 'genre' ? (!(a.genre || '').trim() - !(b.genre || '').trim()) || sortKey(a.genre || '').localeCompare(sortKey(b.genre || '')) || sortKey(a.artist_director || '~').localeCompare(sortKey(b.artist_director || '~')) || byTitle(a, b)
-      : byTitle(a, b);
+      : byTitle(a, b); };
     return list.slice().sort(by);
   }
   // 2.4.22 the "No genre" chip: last in the row, a hollow ring for a dot, only on a shelf with something that has no genre.
@@ -360,7 +423,11 @@
   }
   function plank(cells, f) { return `<div class="sv-shelf"><div class="sv-row" style="--h:${PLANK[f]}px">${cells}</div><div class="sv-plank"></div></div><div class="sv-gap"></div>`; }
   function bookcase(f) {
-    const W = width(), list = sorted(filtered(f)), label = spineTitles(all.filter(it => it.format === f));
+    const W = width(), plain = !view.genre && !view.kind && !view.q && view.arrange !== 'genre', bySeries = !view.sort || view.sort === 'title' || view.sort === 'by';
+    let list = sorted(filtered(f).concat(plain && bySeries ? wishOf(f) : []), bySeries);
+    if (bySeries) list = seriesOrder(list);
+    if (view.arrange === 'genre') list = list.filter(x => !x.miss);
+    const label = spineTitles(all.filter(it => it.format === f));
     let html = headHTML(f) + '<div style="height:16px"></div>';
     if (!list.length) return html + `<div class="sv-empty">Nothing here${view.q ? ' by that name' : ''}.</div>`;
     let rows = [];
@@ -383,11 +450,11 @@
     } else {
       let row = [], used = 0;
       list.forEach(it => {
-        if (used + wOf(it) > W) { rows.push(row); row = []; used = 0; }
-        row.push(it); used += wOf(it);
+        if (used + cellW(it) > W) { rows.push(row); row = []; used = 0; }
+        row.push(it); used += cellW(it);
       });
       if (row.length) rows.push(row);
-      rows = rows.map((r, k) => r.map((it, i) => spine(it, i, k === rows.length - 1 && i === r.length - 1 && r.length > 1 && f !== 'CD', label)).join(''));
+      rows = rows.map((r, k) => r.map((it, i) => cell(it, i, k === rows.length - 1 && i === r.length - 1 && r.length > 1 && f !== 'CD' && !it.ghost && !it.miss, label)).join(''));
     }
     while (rows.length < 3) rows.push('');
     return html + rows.map(r => plank(r, f)).join('');
@@ -432,7 +499,7 @@
   let flow = null;   // { row: [items in shelf order], at }
   function shelfRow(it) {
     if (it.format === 'Vinyl') return sorted(filtered('Vinyl'));
-    if (view.at === 'home') return all.filter(x => x.format === it.format).sort(byTitle);   // the whole shelf, not just the spines that fit
+    if (view.at === 'home') return homeRow(it.format).sort(homeSort);   // the whole shelf, not just the spines that fit
     const seen = new Set(), row = [];
     root.querySelectorAll('[data-i]').forEach(e => { const x = all[+e.dataset.i]; if (x && x.format === it.format && !seen.has(x)) { seen.add(x); row.push(x); } });
     return row.includes(it) ? row : [it];
@@ -465,7 +532,7 @@
     const pick = opt.owner && flow.picking ? `<div class="sv-pick">${genresFor(f).map(g => `<button data-g="${esc(g)}"${g === it.genre ? ' class="on"' : ''}>${esc(g)}</button>`).join('')}
         <form class="sv-new" data-act="newg"><input placeholder="New genre" maxlength="40" autocomplete="off"><button>Add</button></form></div>` : '';
     return `<h3>${esc(it.title)}</h3><p>${[esc(it.artist_director || ''), esc(f), it.year || ''].filter(Boolean).join(' · ')}</p>
-      <div class="sv-genrow">${gen}</div>${pick}
+      <div class="sv-genrow">${gen}</div>${pick}${opt.owner && opt.onReading && f === 'Books' && !flow.picking ? `<button class="sv-read${it.reading ? ' on' : ''}" data-act="reading">${it.reading ? '🔖 Reading now' : '🔖 I’m reading this'}</button>` : ''}
       ${opt.owner && f === 'VHS' && !flow.picking ? `<div class="sv-opts"><button data-case="sleeve"${clam ? '' : ' class="on"'}>Sleeve</button><button data-case="clam"${clam ? ' class="on"' : ''}>Clamshell</button></div><div class="sv-small">Case style (only you see this)</div>` : ''}
       ${flow.row.length > 1 ? `<div class="sv-count"><span>${flow.at + 1} of ${flow.row.length}</span></div>` : ''}
       ${flow.row.length >= SCRUB_MIN ? '<div class="sv-scrubslot"></div>' : ''}
@@ -591,6 +658,7 @@
       if (e.target.closest('[data-act=genre]')) { flow.picking = !flow.picking; repaintInfo(); const i = el.querySelector('.sv-new input'); if (i && !genresFor(cur.format).length) i.focus(); return; }
       const g = e.target.closest('[data-g]'); if (g) return setGenre(cur, g.dataset.g);
       if (e.target.closest('[data-act=edit]')) { if (opt.onEdit) opt.onEdit(cur); return; }
+      if (e.target.closest('[data-act=reading]')) { cur.reading = !cur.reading; if (opt.onReading) opt.onReading(cur, cur.reading); draw(); rehide(); repaintInfo(); return; }
       if (e.target === el || e.target.closest('[data-act=close]')) close();
     });
     el.addEventListener('submit', e => { e.preventDefault(); const v = (e.target.querySelector('input').value || '').trim(); if (v) setGenre(flow.row[flow.at], v); });
@@ -730,12 +798,25 @@
     });
     bin.appendChild(layer);
   }
+  // 2.4.25 the lamp: morning 6–11, day 11–5, evening 5–8, night 8–6, by the phone's clock
+  function lampTime(d = new Date()) { const h = d.getHours(); return h >= 20 || h < 6 ? 'night' : h < 11 ? 'morning' : h >= 17 ? 'evening' : 'day'; }
+  let lampT = 0;
+  function lampTick() { clearTimeout(lampT); lampT = setTimeout(() => { const s = root && root.querySelector('.sv'); if (s && !s.classList.contains('lt-' + lampTime())) s.className = 'sv lt-' + lampTime(); lampTick(); }, 60000); }
+  // 2.4.25 tapping a Wish List outline: Find It (a web search) or I Got It (add it, as the Wish List's Found It does)
+  function wishSheet(w) {
+    closeWish();
+    const el = document.createElement('div'); el.className = 'sv-wsheet'; el.setAttribute('role', 'dialog');
+    el.innerHTML = `<button class="x" data-w="x" aria-label="Close">×</button><h3>${esc(w.title)}</h3><p>On your Wish List · its space is kept on the shelf</p><div class="row"><button data-w="find">Find It</button><button class="go" data-w="got">I Got It</button></div>`;
+    el.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; closeWish(); if (b.dataset.w === 'find' && opt.onWishFind) opt.onWishFind(w); if (b.dataset.w === 'got' && opt.onWishGot) opt.onWishGot(w); });
+    document.body.appendChild(el);
+  }
+  function closeWish() { document.querySelectorAll('.sv-wsheet').forEach(e => e.remove()); }
   function draw() {
     if (!root) return;
     const keepQ = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act === 'q';
     const oldChips = root.querySelector('.sv-chips'), chipsX = oldChips ? oldChips.scrollLeft : 0;   // 2.4.22 the genre row stays where it was scrolled
     if (view.genre === NO_GENRE && !all.some(it => it.format === view.at && !hasGenre(it))) view.genre = '';   // the last one got a genre: back to All
-    root.innerHTML = `<div class="sv">${view.at === 'home' ? home() : view.at === 'Vinyl' ? crate() : bookcase(view.at)}</div>`;
+    root.innerHTML = `<div class="sv lt-${lampTime()}">${view.at === 'home' ? home() : view.at === 'Vinyl' ? crate() : bookcase(view.at)}</div>`;
     placeTabs();
     const chips = root.querySelector('.sv-chips');
     if (chips && chipsX) { chips.scrollLeft = chipsX; const on = chips.querySelector('.sv-chip.on'); if (on && (on.offsetLeft < chips.scrollLeft || on.offsetLeft + on.offsetWidth > chips.scrollLeft + chips.clientWidth)) on.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
@@ -754,6 +835,8 @@
     root.addEventListener('click', e => {
       const t = e.target.closest('button,[data-i]');
       if (!t || !root.contains(t)) return;
+      if (t.dataset.wish !== undefined) { const w = wishList().find(x => String(x.id) === t.dataset.wish); if (w) wishSheet(w); return; }
+      closeWish();
       if (t.dataset.open) return go(t.dataset.open);
       if (t.dataset.go) return go(t.dataset.go);
       if (t.dataset.act === 'search') { view.searching = !view.searching; if (!view.searching) view.q = ''; draw(); const q = root.querySelector('.sv-q'); if (q) q.focus(); return; }
@@ -789,12 +872,12 @@
       opt = options || {};
       all = (items || []).slice();
       if (root !== el) { root = el; wire(); view = { at: 'home' }; }
-      draw(); repull();
+      draw(); repull(); lampTick();
       all.forEach(it => { if (it.cover_url && !colors[it.cover_url]) learnColor(it.cover_url); });
     },
     refresh(items) { if (!root || !root.isConnected) return; all = (items || []).slice(); draw(); repull(); },
     at() { return view.at; },
     home() { if (root) go('home'); },
-    close
+    close(now) { closeWish(); clearTimeout(lampT); close(now); }
   };
 })();
