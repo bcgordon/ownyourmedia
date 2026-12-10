@@ -14,7 +14,8 @@
   const PALETTE = ['#2f4a6d', '#7a2e2a', '#2d5a4a', '#5b3f6b', '#8a6a2c', '#3c3c44', '#6b4a32', '#2a5d73', '#7d3d55', '#4d5b2c', '#1f2d44', '#a0522d'];
 
   const css = `
-  .sv{--wall:#2b2119;--wood1:#b07a43;--wood2:#7d5029;font-family:"DM Sans",-apple-system,system-ui,sans-serif;color:#efe8db;background:linear-gradient(90deg,#1f1812,var(--wall) 6%,var(--wall) 94%,#1f1812);min-height:calc(100vh - 120px);padding:12px 0 40px;position:relative;-webkit-user-select:none;user-select:none}
+  .sv{--wall:#2b2119;--wood1:#b07a43;--wood2:#7d5029;font-family:"DM Sans",-apple-system,system-ui,sans-serif;color:#efe8db;min-height:calc(100vh - 120px);padding:30px 0 40px;
+    background:linear-gradient(90deg,#2e1b10 0,#5a3820 2px,#4a2d19 8px,rgba(0,0,0,.5) 9px,transparent 19px,transparent calc(100% - 19px),rgba(0,0,0,.5) calc(100% - 9px),#4a2d19 calc(100% - 8px),#5a3820 calc(100% - 2px),#2e1b10 100%),repeating-linear-gradient(90deg,rgba(0,0,0,.30) 0 1px,rgba(255,255,255,.05) 1px 2px,transparent 2px 32px),linear-gradient(#57381f,#432a17);position:relative;-webkit-user-select:none;user-select:none}
   .sv-shelf{position:relative;padding:0 10px}
   /* 2.4.25 lamp light: the light on the shelves follows the phone's clock (morning 6–11, day, evening 5–8, night 8–6) */
   .sv .sv-head{z-index:8}.sv-more,.sv-label{position:relative;z-index:6}
@@ -46,9 +47,12 @@
   /* 2.4.25 be kind, rewind: a sticker on about one tape in three (always the same tapes) */
   .sv-bkr{position:absolute;bottom:8px;left:50%;width:31px;height:31px;margin-left:-15.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe873,#f2cf2c 60%,#d9b21a);color:#c41022;font:900 6.2px/1.05 "DM Sans",sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.02em;transform:rotate(-14deg);box-shadow:0 1px 2px rgba(0,0,0,.55);z-index:3;font-style:normal;pointer-events:none}
   .sv-row{display:flex;align-items:flex-end;gap:${GAP}px;height:var(--h);overflow:hidden;padding:0 6px}
-  .sv-plank{height:16px;margin:0 -10px;position:relative;background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px,rgba(255,255,255,.04) 9px 10px,transparent 10px 23px),linear-gradient(#c58d52,var(--wood1) 30%,var(--wood2));box-shadow:0 6px 8px -2px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,230,190,.35)}
+  /* 2.4.26 the walnut bookcase: a crown on top, walnut sides, a grooved back panel, thick shelves with a lit front edge, a shadow under each shelf */
+  .sv::before{content:'';position:absolute;top:0;left:0;right:0;height:18px;background:linear-gradient(rgba(255,255,255,.14),transparent 4px,transparent 12px,rgba(0,0,0,.4)),repeating-linear-gradient(179deg,rgba(0,0,0,.12) 0 2px,transparent 2px 5px),linear-gradient(90deg,#6b4226,#80502e 30%,#5e3a22 60%,#7a4b2b);box-shadow:0 6px 10px rgba(0,0,0,.6);z-index:5}
+  .sv-row{background:linear-gradient(rgba(0,0,0,.42),transparent 28px)}
+  .sv-plank{height:20px;margin:0 -2px;position:relative;background:linear-gradient(rgba(255,230,200,.22),transparent 3px,transparent 15px,rgba(0,0,0,.35)),repeating-linear-gradient(179deg,rgba(0,0,0,.10) 0 2px,transparent 2px 5px,rgba(255,255,255,.05) 5px 6px,transparent 6px 11px),linear-gradient(90deg,#6b4226,#86532f 30%,#5e3a22 60%,#7a4b2b);box-shadow:0 9px 10px -3px rgba(0,0,0,.6)}
   .sv-label{position:absolute;left:18px;top:1px;background:#e9dcc0;color:#3a2c1a;font:700 12px/14px "DM Sans",sans-serif;padding:0 6px;border-radius:1px;box-shadow:0 1px 0 rgba(0,0,0,.35);border:0;cursor:pointer}
-  .sv-more{position:absolute;right:12px;bottom:22px;font:500 11px "DM Sans",sans-serif;color:#d9c9ad;background:rgba(20,15,10,.78);padding:3px 9px;border-radius:10px;border:0;cursor:pointer}
+  .sv-more{position:absolute;right:18px;top:1px;font:700 12px/14px "DM Sans",sans-serif;color:#3a2c1a;background:#e9dcc0;padding:0 6px;border-radius:1px;box-shadow:0 1px 0 rgba(0,0,0,.35);border:0;cursor:pointer}
   .sv-gap{height:16px}
   .sv-empty{padding:40px 24px;text-align:center;color:#b9ad99;font-size:14px}
   .sv-sp{position:relative;flex:none;color:var(--fg);background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 30%,transparent 55%,rgba(0,0,0,.26)),var(--bg);display:flex;justify-content:center;overflow:hidden;border-radius:1px;cursor:pointer;border:0;padding:0;
@@ -76,9 +80,10 @@
   .sv-lp{box-shadow:inset -1px 0 1px rgba(0,0,0,.4)}
   .sv-bk{border-radius:2px 1px 1px 2px;box-shadow:inset 3px 0 2px rgba(255,255,255,.16),inset -2px 0 2px rgba(0,0,0,.3),inset 0 10px 0 -8px rgba(255,255,255,.2)}
   .sv-bin.dv{margin-top:84px}
-  .sv-div{flex:none;width:20px;height:calc(var(--h) - 8px);margin:0 3px 0 4px;background:linear-gradient(90deg,#efe3c8,#e2d3b2);border-radius:3px 3px 0 0;box-shadow:2px 0 3px rgba(0,0,0,.45);display:flex;justify-content:center;overflow:hidden}
-  .sv-div b{writing-mode:vertical-rl;transform:rotate(180deg);font:700 9.5px/1 "DM Sans",sans-serif;color:#3a2c1a;padding:7px 0;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
-  .sv-div i{font-style:normal;color:#8a7350;margin-top:4px}
+  .sv-gd{flex:none;position:relative;width:23px;height:calc(var(--h) - 2px);margin:0 2px 0 2px;align-self:flex-end;background:linear-gradient(90deg,rgba(255,255,255,.22),transparent 40%,rgba(0,0,0,.25)),var(--g);color:var(--ink);border-radius:5px 5px 0 0;box-shadow:2px 0 4px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3);display:flex;justify-content:center;overflow:hidden}
+  .sv-gd::before{content:"";position:absolute;top:5px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+  .sv-gd b{writing-mode:vertical-rl;transform:rotate(180deg);font:700 10px/1 "DM Sans",sans-serif;padding:8px 0 16px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .sv-gd i{font-style:normal;opacity:.7;margin-top:5px}
   /* a format's own bookcase */
   .sv-head{position:sticky;top:0;z-index:3;background:#141c2e;color:#e8e4de;padding:12px 16px 10px;margin-top:-12px;box-shadow:0 4px 10px rgba(0,0,0,.35)}
   .sv-t{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -356,12 +361,13 @@
       if (!list.length) return;
       any = true;
       const label = spineTitles(list);
+      // 2.4.26 the plank fills right across; "N more →" sits on the shelf's edge, by the label
       let used = 0, n = 0;
-      for (const it of list) { if (used + cellW(it) > W - (list.length > n + 1 ? 70 : 0)) break; used += cellW(it); n++; }
-      const shown = list.slice(0, n);
-      html += `<div class="sv-shelf"><div class="sv-row" style="--h:${PLANK[f]}px">${shown.map((it, i) => cell(it, i, i === shown.length - 1 && f !== 'CD' && n < list.length && !it.ghost, label)).join('')}</div>
-        <div class="sv-plank"><button class="sv-label" data-open="${f}">${f} · ${list.filter(x => !x.ghost).length}</button></div>
-        ${list.slice(n).some(x => !x.ghost) ? `<button class="sv-more" data-open="${f}">${list.slice(n).filter(x => !x.ghost).length} more →</button>` : ''}</div><div class="sv-gap"></div>`;
+      for (const it of list) { if (used + cellW(it) > W) break; used += cellW(it); n++; }
+      const shown = list.slice(0, n), more = list.slice(n).filter(x => !x.ghost).length;
+      const lean = i => i === shown.length - 1 && f !== 'CD' && more && !shown[i].ghost && W - used >= 12;
+      html += `<div class="sv-shelf"><div class="sv-row" style="--h:${PLANK[f]}px">${shown.map((it, i) => cell(it, i, lean(i), label)).join('')}</div>
+        <div class="sv-plank"><button class="sv-label" data-open="${f}">${f} · ${list.filter(x => !x.ghost).length}</button>${more ? `<button class="sv-more" data-open="${f}">${more} more →</button>` : ''}</div></div><div class="sv-gap"></div>`;
     });
     if (!any) html += `<div class="sv-empty">The shelf is bare.</div>`;
     return html;
@@ -437,7 +443,7 @@
       const names = Object.keys(G).sort((a, b) => (a === '') - (b === '') || G[b].length - G[a].length || a.localeCompare(b));
       let row = '', used = 0;
       names.forEach(g => {
-        const head = `<div class="sv-div"><b>${esc(g || 'No genre')}<i> ${G[g].length}</i></b></div>`;
+        const gc = genreColor(g) || '#efe3c8', head = `<div class="sv-gd" style="--g:${gc};--ink:${inkFor(gc)}"><b>${esc(g || 'No genre')}<i> ${G[g].length}</i></b></div>`;
         const firstW = DIV + (G[g][0] ? wOf(G[g][0]) : 0);
         if (used && used + Math.min(DIV + G[g].reduce((s, it) => s + wOf(it), 0), firstW + 4 * 16) > W) { rows.push(row); row = ''; used = 0; }
         row += head; used += DIV;
