@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.24 — CALMER SWIPE */
+  /* APP_VERSION: 2.4.25 — LAMP LIGHT, WISH GAPS, SERIES, NOW READING */
 
   /* ── TOKENS ── */
   :root {
@@ -1261,7 +1261,7 @@
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Shelf Order</div><div class="settings-subtitle">Top to bottom in the Shelf view (on this phone)</div></div>
     <div class="so-list" id="soList"></div>
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Updates</div></div>
-    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.24</span></div>
+    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.25</span></div>
     <div class="share-shelf">
       <div class="share-title">Share My Shelf</div>
       <div class="share-note">A link that shows your shelf to anyone you send it to. They can look but not change anything, and they don't see your notes or plays.</div>
@@ -1384,6 +1384,13 @@
           <input id="fYear" type="number" placeholder="e.g. 1973" min="1888" max="2099">
         </div>
         <div class="form-row">
+          <label>Series <span style="opacity:.6;font-weight:400">· and its number</span></label>
+          <div style="display:flex;gap:0.5rem">
+            <input id="fSeries" type="text" placeholder="e.g. Hawthorne and Horowitz" style="flex:1">
+            <input id="fSeriesNo" type="number" placeholder="#" min="1" max="999" style="width:4.5em;flex:none">
+          </div>
+        </div>
+        <div class="form-row">
           <label>Notes</label>
           <textarea id="fNotes" placeholder="Edition, condition, anything else…"></textarea>
         </div>
@@ -1442,7 +1449,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="shelf.js?v=2.4.24"></script>
+<script src="shelf.js?v=2.4.25"></script>
 <script>
 const SUPABASE_URL = 'https://pknnhharadotkdvvkdoh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2Fw-nRJT74bovs1JSTBx_Q_zR-DgCPm';
@@ -2144,6 +2151,8 @@ function openModal(item=null) {
   document.getElementById('fGenre').value  = item?.genre || '';
   document.getElementById('fArtist').value = item?.artist_director || '';
   document.getElementById('fYear').value   = item?.year || '';
+  document.getElementById('fSeries').value = item?.series || '';
+  document.getElementById('fSeriesNo').value = item?.series_no || '';
   document.getElementById('fNotes').value  = item?.notes || '';
   coverStart(item);
   document.getElementById('btnSave').disabled = false;
@@ -2185,6 +2194,8 @@ async function saveItem() {
     genre: document.getElementById('fGenre').value.trim() || null,
     artist_director: document.getElementById('fArtist').value.trim() || null,
     year: parseInt(document.getElementById('fYear').value) || null,
+    series: document.getElementById('fSeries').value.trim() || null,
+    series_no: Math.min(999, Math.max(1, parseInt(document.getElementById('fSeriesNo').value))) || null,
     notes: document.getElementById('fNotes').value.trim() || null,
     media_type: VIDEO_FORMATS.includes(format) ? currentMediaType : null,
   };
@@ -2764,6 +2775,7 @@ async function loadWishItems() {
   try {
     wishItems = await sb(`wish_items?order=format.asc,title.asc&select=*`) || [];
     loaded.wish = true;
+    if (loaded.items) renderShelf();   // 2.4.25 the Wish List’s outlines stand on the shelf
   } catch(e) { console.error('Error loading wish list:', e); }
 }
 
@@ -2832,13 +2844,14 @@ function foundWishItem(id) {
 // Hook into saveItem to remove from wish list if this came from "Found it"
 const _origSaveItem = saveItem;
 window.saveItem = async function() {
+  const wishId = window._foundWishId;   // 2.4.25 read it first: saving closes the form, which clears it
   await _origSaveItem();
-  if (window._foundWishId) {
-    const wishId = window._foundWishId;
+  if (wishId && !document.getElementById('modalOverlay').classList.contains('open')) {   // saved (a failed save keeps the form open)
     window._foundWishId = null;
     try {
       await sb(`wish_items?id=eq.${wishId}`, { method: 'DELETE', prefer: 'return=minimal', queue: true });
       wishItems = wishItems.filter(i => i.id !== wishId);
+      renderShelf();
       showToast('Moved from wish list to your library ✓');
     } catch(e) { console.error('Error removing from wish list:', e); }
   }
@@ -3166,7 +3179,7 @@ document.addEventListener('keydown', e => {
 // ── UPDATES (2.4.15, as in myStereo) ─────────────────────
 // A Home Screen app often wakes an old copy instead of starting fresh: when the site has a newer myShelf
 // (version.txt), say so and reload in place on a tap. Settings › Updates › Check for Update asks right away.
-const APP_VERSION = '2.4.24';
+const APP_VERSION = '2.4.25';
 const UPD = { at: 0, ver: null, shut: null };
 const verNum = s => (String(s || '').match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
 const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (x.length < 3 || y.length < 3) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
@@ -3648,7 +3661,8 @@ function renderShelf() {
   if (viewMode !== 'shelf' || !window.ShelfView) return;
   const el = document.getElementById('shelfWrap');
   if (!el || el.style.display === 'none') return;
-  ShelfView.show(el, items, { owner: true, formats: getEnabledFormats, order: shelfOrder, onCase: saveCaseStyle, onGenre: saveGenre, onEdit: it => editItem(it.id) });
+  ShelfView.show(el, items, { owner: true, formats: getEnabledFormats, order: shelfOrder, onCase: saveCaseStyle, onGenre: saveGenre, onEdit: it => editItem(it.id),
+    wish: () => wishItems, onWishFind: findWishOnline, onWishGot: w => foundWishItem(w.id), onReading: saveReading });
 }
 async function saveGenre(it, genre) {
   const row = items.find(i => i.id === it.id); if (row) row.genre = genre;
@@ -3656,6 +3670,18 @@ async function saveGenre(it, genre) {
     await sb(`${TABLE}?id=eq.${it.id}`, { method: 'PATCH', body: JSON.stringify({ genre }), queue: true });
     showToast('Genre: ' + genre + ' ✓');
   } catch (e) { if (!(e && e.offline)) showToast('Couldn’t save the genre. Try again.'); }
+}
+// 2.4.25 the book you're reading (a ribbon on the shelf), and a Wish List outline's Find It
+async function saveReading(it, on) {
+  const row = items.find(i => i.id === it.id); if (row) row.reading = on;
+  try {
+    await sb(`${TABLE}?id=eq.${it.id}`, { method: 'PATCH', body: JSON.stringify({ reading: on }), queue: true });
+    showToast(on ? 'Reading now 🔖' : 'Off the nightstand ✓');
+  } catch (e) { if (!(e && e.offline)) showToast('Couldn’t save that. Try again.'); }
+}
+function findWishOnline(w) {
+  const q = [w.title, w.artist_director, w.format].filter(Boolean).join(' ');
+  window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
 }
 async function saveCaseStyle(it, style) {
   try {
