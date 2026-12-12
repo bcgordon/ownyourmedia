@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.26 — WALNUT BOOKCASE, GENRE DIVIDERS */
+  /* APP_VERSION: 2.4.27 — SHELF FIRST: TAB BAR, CATALOG, WALNUT WISH LIST, TV GUIDE, EARN IT */
 
   /* ── TOKENS ── */
   :root {
@@ -969,6 +969,113 @@
   .look-msg { padding: 3rem 1.5rem; text-align: center; color: #d9c9ad; font-size: 0.6rem; line-height: 1.5; }
   .look-foot { text-align: center; padding: 1rem 1rem 2rem; background: #2b2119; font-size: 0.46rem; color: #9c8f7a; }
   .look-foot a { color: #e0b25a; }
+  /* 2.4.27 shelf first: the slim strip always, a walnut tab bar, the Catalog (the old list), and walnut Wish List, TV Guide and Earn It */
+  #subNav, #app .strip-switch, #app .hdr-full { display: none !important; }
+  body.tab-catalog #app .app-count { display: block !important; }
+  body.shelf-mode #app .offline-line.show { position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: 2px 14px; background: #141c2e; font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+  body.tab-catalog #app #themeToggle { display: inline-flex !important; }
+  body.app-on { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  #tabBar { display: none !important; }
+  body.app-on #tabBar { display: grid !important; }
+  .upd-bar { bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
+  .toast { bottom: calc(104px + env(safe-area-inset-bottom)) !important; }
+  #tabBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(#6b4423, #4a2f19); border-top: 3px solid #8a5a32; box-shadow: 0 -4px 10px rgba(0,0,0,.45); }
+  #tabBar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; border: 0; border-radius: 8px; background: transparent; color: #e6d8bf; font: 600 11px var(--font-body); cursor: pointer; padding: 0; }
+  #tabBar button[aria-current="page"] { color: #f0d58f; background: rgba(0,0,0,.25); font-weight: 700; }
+  #tabBar svg { width: 22px; height: 22px; }
+  #gridWrap .grid { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 820px; margin: 0 auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  #gridWrap .card { border: 0; border-bottom: 1px solid var(--bg-soft); border-radius: 0; box-shadow: none; padding: 8px 12px; min-height: 52px; gap: 1px; justify-content: center; }
+  #gridWrap .card:hover { transform: none; box-shadow: none; }
+  #gridWrap .card.has-cover { padding-left: 64px; min-height: 64px; }
+  #gridWrap .card-cover { left: 12px; top: 8px; width: 40px; height: 40px; }
+  #gridWrap .card-cover.tall { height: 48px; }
+  #gridWrap .card-title { font: 600 15px/1.25 var(--font-body); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 28px; }
+  #gridWrap .card-artist { font-size: 13px; }
+  #gridWrap .card-format { font-size: 11px; letter-spacing: .1em; }
+  .cat-tools { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+  .cat-tools button { min-height: 44px; border: 1px solid var(--border-mid); border-radius: 6px; background: var(--bg-card); color: var(--text); font: 600 13px var(--font-body); cursor: pointer; padding: 0 4px; }
+  .cat-tools button.on { background: var(--navy); color: #f4efe6; border-color: var(--navy); }
+  #wishPanel, #tvPanel, #earnPanel { padding: 12px 0 24px !important; gap: 12px !important; color: #f4efe6; min-height: calc(100vh - 40px); box-sizing: border-box; background: repeating-linear-gradient(90deg, rgba(0,0,0,.30) 0 1px, rgba(255,255,255,.05) 1px 2px, transparent 2px 32px), linear-gradient(#57381f, #432a17); }
+  #earnPanel { display: none; flex-direction: column; }
+  #earnPanel.open { display: flex; }
+  .wp-head { display: flex; align-items: center; gap: 10px; padding: 0 18px; }
+  .wp-head h2 { margin: 0; flex: 1; font: italic 400 26px var(--font-display); color: #f4efe6; }
+  .wp-head .n { font-size: 13px; color: #cbbd9f; }
+  .wp-btn { min-height: 40px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--blue); color: #fff; font: 600 14px var(--font-body); cursor: pointer; }
+  .wp-btn.ghost { background: transparent; border: 1px solid rgba(240,213,143,.5); color: #f0d58f; }
+  .wp-note { margin: 0; padding: 0 22px; font-size: 13px; line-height: 1.45; color: #d9ccb3; }
+  .wp-plank { position: relative; height: 20px; background: linear-gradient(#a6713f, #7a4d27 30%, #5a381c); box-shadow: inset 0 1px 0 rgba(255,230,190,.35), 0 6px 10px rgba(0,0,0,.5); }
+  .wp-tag { position: absolute; left: 16px; top: 3px; background: #efe3c8; color: #3a2c1a; font: 600 12px var(--font-body); padding: 1px 8px; border-radius: 2px; }
+  #wishPanel .wish-add-form { display: none; margin: 0 16px; }
+  #wishPanel.adding .wish-add-form { display: flex; }
+  .wsh-row { display: flex; align-items: flex-end; gap: 1px; min-height: 206px; padding: 0 16px; background: linear-gradient(rgba(0,0,0,.42), transparent 28px); }
+  .wsh-g { position: relative; flex: none; width: 31px; height: 180px; border: 2px dashed rgba(239,227,200,.55); border-radius: 3px; background: rgba(0,0,0,.18); color: #e9dcc2; padding: 0; display: flex; justify-content: center; overflow: hidden; cursor: pointer; }
+  .wsh-g span { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 12.5px var(--font-body); padding: 10px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 160px; }
+  .wsh-g.on { height: 200px; border-style: solid; border-color: #f0d58f; background: rgba(240,213,143,.18); color: #f0d58f; box-shadow: 0 0 14px rgba(240,213,143,.45); }
+  .wsh-g .card-pending { position: absolute; left: 50%; bottom: 4px; width: 8px; height: 8px; margin-left: -4px; padding: 0; border-radius: 50%; font-size: 0; background: #f0d58f; }
+  .wsh-card { margin: 4px 16px 6px; background: #f5f1eb; color: #1a2035; border-radius: 10px; padding: 16px; box-shadow: 0 10px 24px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 10px; }
+  .wsh-card .k { font: 700 11px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: #2f7a6c; }
+  .wsh-card h3 { margin: 2px 0 0; font: 400 22px/1.15 var(--font-display); }
+  .wsh-card .s { font-size: 13px; color: #6b6252; }
+  .wsh-card .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wsh-card .two button { min-height: 44px; border-radius: 6px; font: 600 14px var(--font-body); cursor: pointer; border: 1px solid #c4bcb0; background: #fff; color: #1a2035; }
+  .wsh-card .two button.go { border: 0; background: var(--blue); color: #fff; }
+  .wsh-card .rm { align-self: flex-end; border: 0; background: transparent; color: #a04a3a; font: 600 13px var(--font-body); padding: 10px 0 4px 10px; cursor: pointer; }
+  .wsh-empty { min-height: 84px; display: flex; align-items: center; justify-content: center; padding: 0 22px; text-align: center; background: linear-gradient(rgba(0,0,0,.42), transparent 28px); font-size: 13px; font-style: italic; color: #cbbd9f; }
+  .tv-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding: 0 14px; }
+  .tv-days button { min-height: 48px; border-radius: 8px; background: rgba(0,0,0,.25); color: #e6d8bf; border: 1px solid rgba(240,213,143,.25); font: 600 11px/1.25 var(--font-body); cursor: pointer; padding: 0; }
+  .tv-days button b { display: block; font-size: 15px; }
+  .tv-days button.on { background: #f0d58f; color: #2a1a0d; border-color: #f0d58f; }
+  .oym-tv { position: relative; width: 310px; max-width: calc(100% - 32px); height: 202px; margin: 6px auto 0; box-sizing: border-box; border-radius: 20px; padding: 14px 14px 0; background: linear-gradient(#fcf3e0, #f9ebd1 40%, #e9d6b4); box-shadow: 0 10px 20px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.7), inset 0 -3px 0 rgba(0,0,0,.12); overflow: hidden; }
+  .oym-tv .scr { display: flex; gap: 12px; height: 128px; }
+  .oym-tv .glass { flex: 1; min-width: 0; border-radius: 22px / 30px; background: radial-gradient(ellipse at 40% 35%, #3e5f6e, #14212a 75%); box-shadow: inset 0 0 18px rgba(0,0,0,.8), 0 0 0 4px #2e2d28; display: flex; flex-direction: column; justify-content: center; padding: 0 18px; gap: 4px; color: #e8f4f0; }
+  .oym-tv .when { font: 700 11px var(--font-body); letter-spacing: .14em; color: #9fd3c4; text-transform: uppercase; }
+  .oym-tv .what { font: 400 21px/1.15 var(--font-display); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .oym-tv .how { font-size: 12px; color: #b8d6cd; }
+  .oym-tv .knobs { flex: none; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 6px; }
+  .oym-tv .knobs i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #5a5850, #1c1b19); box-shadow: 0 2px 3px rgba(0,0,0,.45); }
+  .oym-tv .knobs i + i { background: radial-gradient(circle at 35% 35%, #f0c97a, #b8862e); }
+  .oym-tv .knobs u { width: 22px; height: 34px; opacity: .7; background: repeating-linear-gradient(#2e2d28 0 2px, transparent 2px 5px); }
+  .oym-tv .stripes { position: absolute; left: 0; right: 0; bottom: 16px; height: 30px; background: linear-gradient(#c2503a 0 33.4%, #deae5b 33.4% 66.7%, #2e2d28 66.7%); }
+  .oym-tv img { position: absolute; right: 12px; bottom: 6px; width: 46px; height: 46px; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+  .tv-line { display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+  .tv-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgba(0,0,0,.22); border-radius: 8px; }
+  .tv-row.done { opacity: .6; }
+  .tv-row.read { background: rgba(240,213,143,.12); border: 1px solid rgba(240,213,143,.35); }
+  .tv-row .t { flex: none; width: 52px; font: 700 13px/1.2 var(--font-body); color: #f0d58f; }
+  .tv-row .t span { display: block; font-weight: 500; font-size: 11px; color: #cbbd9f; }
+  .tv-row .sp { flex: none; width: 14px; height: 54px; border-radius: 2px; box-shadow: 1px 1px 3px rgba(0,0,0,.5); }
+  .tv-row .bk { flex: none; position: relative; width: 38px; height: 58px; border-radius: 2px; background: #6b4423 center / cover no-repeat; box-shadow: 1px 2px 4px rgba(0,0,0,.6); }
+  .tv-row .bk::after { content: ""; position: absolute; right: 6px; top: -2px; width: 7px; height: 30px; background: #c2503a; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+  .tv-row .m { flex: 1; min-width: 0; }
+  .tv-row .m b { display: block; font: 400 17px/1.2 var(--font-display); color: #f4efe6; }
+  .tv-row .m small { display: block; font-size: 12px; color: #cbbd9f; margin-top: 2px; }
+  .tv-row button { flex: none; min-height: 44px; padding: 0 12px; border: 1px solid rgba(240,213,143,.5); border-radius: 6px; background: transparent; color: #f0d58f; font: 600 13px var(--font-body); cursor: pointer; }
+  .tv-row .ok { flex: none; font: 600 12px var(--font-body); color: #9fd3b8; }
+  .tv-msg { padding: 24px 22px; text-align: center; color: #d9ccb3; font-size: 14px; }
+  .punch { position: relative; margin: 6px 22px 10px; background: #f3ead6; color: #1a2035; border-radius: 4px; padding: 18px 18px 14px; box-shadow: 0 8px 16px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 12px; cursor: pointer; }
+  .punch:nth-child(odd) { transform: rotate(-1deg); }
+  .punch:nth-child(even) { transform: rotate(.8deg); }
+  .punch::before { content: ""; position: absolute; top: -7px; left: 50%; margin-left: -7px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f0d58f, #8a6a2a); box-shadow: 0 2px 3px rgba(0,0,0,.6); }
+  .punch .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .punch .hd b { font: 700 20px var(--font-display); }
+  .punch .hd span { font: 700 11px var(--font-body); letter-spacing: .12em; color: #8a3d3d; text-transform: uppercase; }
+  .punch.earned .hd span { color: #2f6b4a; }
+  .punch .holes { display: flex; flex-wrap: wrap; gap: 8px 9px; }
+  .punch .holes i { width: 22px; height: 22px; border-radius: 50%; border: 2px dashed #c4b89f; box-sizing: border-box; }
+  .punch .holes i.p { border: 0; background: #432a17; box-shadow: inset 0 2px 3px rgba(0,0,0,.7); }
+  .punch .say { font-size: 13px; color: #4a4538; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .punch .stamp { position: absolute; right: 20px; top: 46px; border: 3px solid #2f6b4a; color: #2f6b4a; border-radius: 6px; padding: 2px 10px; font: 700 18px var(--font-body); letter-spacing: .14em; transform: rotate(-8deg); opacity: .9; pointer-events: none; }
+  .punch .bought { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: #2f6b4a; color: #fff; font: 600 13px var(--font-body); cursor: pointer; }
+  .punch .ed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px dashed #c4b89f; font-size: 13px; color: #4a4538; }
+  .punch .ed input { width: 72px; min-height: 40px; border: 1px solid #c4bcb0; border-radius: 6px; padding: 0 8px; font: 600 15px var(--font-body); }
+  .punch .ed button { min-height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #c4bcb0; background: #fff; color: #1a2035; font: 600 13px var(--font-body); cursor: pointer; }
+  .punch .ed button.save { border: 0; background: var(--blue); color: #fff; }
+  .punch .ed button.rm { color: #a04a3a; }
+  .earn-add { margin: 0 22px; background: #f3ead6; color: #1a2035; border-radius: 8px; padding: 14px; display: none; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+  #earnPanel.adding .earn-add { display: flex; }
+  .earn-add select, .earn-add input { min-height: 40px; border: 1px solid #c4bcb0; border-radius: 6px; padding: 0 8px; font: 600 14px var(--font-body); background: #fff; }
+  .earn-add input { width: 72px; }
 </style>
 </head>
 <body>
@@ -1043,7 +1150,7 @@
 <div id="app" style="display:none">
   <header>
     <div class="header-left">
-      <div class="app-title" onclick="goHome()" style="cursor:pointer" title="Back to library">myShelf</div>
+      <div class="app-title" onclick="goHome()" style="cursor:pointer" title="Back to the shelf">myShelf</div>
       <div class="app-count" id="countLabel">— items</div>
       <div class="offline-line" id="offlineLine" role="status"></div>
     </div>
@@ -1054,6 +1161,9 @@
       </button>
       <button class="icon-toggle hdr-full" id="themeToggle" onclick="toggleTheme()" title="Toggle light/dark">
         <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <button class="icon-toggle" id="btnFind" onclick="goTab('catalog', true)" title="Search" aria-label="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       </button>
       <button class="icon-toggle" onclick="openSettings()" title="Settings">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1075,6 +1185,12 @@
       <button class="filter-btn dvd" data-format="DVD" onclick="setFilter('DVD',this)">DVD</button>
       <button class="filter-btn vhs" data-format="VHS" onclick="setFilter('VHS',this)">VHS</button>
       <button class="filter-btn books" data-format="Books" onclick="setFilter('Books',this)">Books</button>
+    </div>
+    <div class="cat-tools">
+      <button type="button" onclick="openBulk()">Bulk Add</button>
+      <button type="button" onclick="openScanner()">Scan</button>
+      <button type="button" id="catNoCover" onclick="setGap('cover')">No Cover</button>
+      <button type="button" id="catNoGenre" onclick="setGap('genre')">No Genre</button>
     </div>
   </div>
 
@@ -1174,19 +1290,39 @@
 
 <!-- TV GUIDE -->
 <div id="tvPanel">
-  <div class="tv-header">
-    <div>
-      <div class="tv-title">📺 TV Guide</div>
-      <div class="tv-subtitle">7 nights · 7pm – 11pm · your collection, scheduled</div>
-    </div>
-    <div class="tv-actions">
-      <button class="tv-shuffle-btn" onclick="generateGuide()">⟳ Shuffle</button>
-      <button class="btn-cancel" onclick="closeTVGuide()">✕ Close</button>
-    </div>
+  <div class="wp-head">
+    <h2>TV Guide</h2>
+    <button class="wp-btn ghost" type="button" onclick="generateGuide()">Shuffle</button>
   </div>
-  <div class="tv-grid-wrap">
-    <div id="tvGrid" class="tv-loading">Generating your guide…</div>
+  <div class="tv-days" id="tvDays" role="group" aria-label="Night"></div>
+  <div class="oym-tv" id="tvSet" aria-live="polite">
+    <div class="scr">
+      <div class="glass"><div class="when" id="tvWhen">Tonight</div><div class="what" id="tvWhat">—</div><div class="how" id="tvHow"></div></div>
+      <div class="knobs" aria-hidden="true"><i></i><i></i><u></u></div>
+    </div>
+    <div class="stripes" aria-hidden="true"></div>
+    <img src="oym-tv.webp" alt="Own Your Media">
   </div>
+  <div class="wp-plank"></div>
+  <div id="tvGrid" class="tv-line"><div class="tv-msg">Generating your guide…</div></div>
+</div>
+
+<!-- EARN IT (2.4.27: punch cards) -->
+<div id="earnPanel">
+  <div class="wp-head">
+    <h2>Earn It</h2>
+    <button class="wp-btn" type="button" onclick="toggleEarnAdd()">+ Goal</button>
+  </div>
+  <p class="wp-note">Play what you own to earn the next one. Every play punches a hole.</p>
+  <div class="earn-add">
+    <span>Before buying</span>
+    <select id="earnFormat" aria-label="Format"><option value="">format…</option><option>Vinyl</option><option>CD</option><option>Blu-ray</option><option>DVD</option><option>VHS</option><option>Books</option></select>
+    <span>play</span>
+    <input id="earnPlays" type="number" min="1" max="999" placeholder="20" aria-label="Plays needed">
+    <button class="wp-btn" type="button" onclick="addEarnGoal()">Add</button>
+  </div>
+  <div id="earnCards"></div>
+  <p class="wp-note">I Bought One starts the card over. Tap a card to change how many plays it needs, or take it down. Plays are logged in the Catalog (▶ Play).</p>
 </div>
 
 <!-- SETTINGS -->
@@ -1261,7 +1397,7 @@
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Shelf Order</div><div class="settings-subtitle">Top to bottom in the Shelf view (on this phone)</div></div>
     <div class="so-list" id="soList"></div>
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Updates</div></div>
-    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.26</span></div>
+    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.27</span></div>
     <div class="share-shelf">
       <div class="share-title">Share My Shelf</div>
       <div class="share-note">A link that shows your shelf to anyone you send it to. They can look but not change anything, and they don't see your notes or plays.</div>
@@ -1281,16 +1417,12 @@
 
   <!-- WISH LIST -->
   <div id="wishPanel">
-    <div class="wish-header">
-      <div>
-        <div class="wish-title">★ Wish List</div>
-        <div class="wish-subtitle">Physical media you're hunting for</div>
-      </div>
-      <div style="display:flex;gap:0.5rem;align-items:center">
-        <div class="wish-count" id="wishCount">— items</div>
-        <button class="btn-cancel" onclick="closeWish()">✕ Close</button>
-      </div>
+    <div class="wp-head">
+      <h2>Wish List</h2>
+      <span class="n" id="wishCount">— wanted</span>
+      <button class="wp-btn" type="button" onclick="toggleWishAdd()">+ Wish</button>
     </div>
+    <p class="wp-note">The gaps on your shelf. Each outline is something you're hunting for.</p>
 
     <!-- Add form -->
     <div class="wish-add-form">
@@ -1318,9 +1450,16 @@
       </div>
     </div>
 
-    <!-- Wish items grid -->
+    <!-- Wish items: outlines on planks (2.4.27) -->
     <div id="wishGrid"></div>
   </div>
+  <nav id="tabBar" aria-label="myShelf">
+    <button type="button" data-tab="shelf" onclick="goTab('shelf')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 12h18M7 6v4M10 6v4M14 15v4M17 15v4"/></svg>Shelf</button>
+    <button type="button" data-tab="wish" onclick="goTab('wish')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Wish List</button>
+    <button type="button" data-tab="tv" onclick="goTab('tv')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/></svg>TV Guide</button>
+    <button type="button" data-tab="earn" onclick="goTab('earn')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Earn It</button>
+    <button type="button" data-tab="catalog" onclick="goTab('catalog')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 12h18M10 8h4M10 16h4"/></svg>Catalog</button>
+  </nav>
 <div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
   <div class="modal">
     <!-- Mode tabs -->
@@ -1449,7 +1588,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="shelf.js?v=2.4.26"></script>
+<script src="shelf.js?v=2.4.27"></script>
 <script>
 const SUPABASE_URL = 'https://pknnhharadotkdvvkdoh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2Fw-nRJT74bovs1JSTBx_Q_zR-DgCPm';
@@ -1593,7 +1732,7 @@ function showGate(msg) {
   closeSettings && document.getElementById('settingsOverlay') && closeSettings();
   const gate = document.getElementById('gate');
   if (!gate) { location.replace(location.pathname); return; }
-  gate.classList.remove('hidden'); document.getElementById('app').style.display = 'none';
+  gate.classList.remove('hidden'); document.getElementById('app').style.display = 'none'; document.body.classList.remove('app-on');
   gateMode('signin'); if (msg) setMsg('siMsg', msg);
 }
 
@@ -1603,7 +1742,7 @@ function unlockApp(isNew) {
   const app  = document.getElementById('app');
   document.getElementById('acctEmail').textContent = (session && session.email) || '';
   gate.classList.add('hidden');
-  app.style.display = 'block';
+  app.style.display = 'block'; document.body.classList.add('app-on');
   if (appUnlocked) { loadItems(); loadRules(); loadWishItems(); return; }
   appUnlocked = true;
   restoreCopy();
@@ -1894,7 +2033,8 @@ function renderGrid() {
       (it.artist_director || '').toLowerCase().includes(q) ||
       (it.genre || '').toLowerCase().includes(q) ||
       (it.notes || '').toLowerCase().includes(q);
-    return matchFormat && matchSearch;
+    const matchGap = !gapFilter || (gapFilter === 'cover' ? !it.cover_url : !(it.genre || '').trim());
+    return matchFormat && matchSearch && matchGap;
   });
 
   document.getElementById('countLabel').textContent =
@@ -1936,6 +2076,15 @@ function renderGrid() {
 function esc(s) {
   if (!s) return '';
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// 2.4.27 the Catalog's No Cover / No Genre: just the items that still need one
+let gapFilter = '';
+function setGap(k) {
+  gapFilter = gapFilter === k ? '' : k;
+  document.getElementById('catNoCover').classList.toggle('on', gapFilter === 'cover');
+  document.getElementById('catNoGenre').classList.toggle('on', gapFilter === 'genre');
+  renderGrid();
 }
 
 function setFilter(fmt, btn) {
@@ -2781,12 +2930,17 @@ async function loadWishItems() {
 
 function openWish() {
   hideLibraryUI();
+  curTab = 'wish'; markTab();
   document.getElementById('wishPanel').classList.add('open');
   loadWishItems().then(renderWishGrid);
 }
 
+function toggleWishAdd() {
+  const on = document.getElementById('wishPanel').classList.toggle('adding');
+  if (on) setTimeout(() => document.getElementById('wTitle').focus(), 50);
+}
 function closeWish() {
-  document.getElementById('wishPanel').classList.remove('open');
+  document.getElementById('wishPanel').classList.remove('open', 'adding');
   showLibraryUI();
   document.getElementById('wTitle').value = '';
   document.getElementById('wFormat').value = '';
@@ -2811,6 +2965,8 @@ async function addWishItem() {
     document.getElementById('wFormat').value = '';
     document.getElementById('wArtist').value = '';
     document.getElementById('wNotes').value = '';
+    wishPick = created && created[0] ? created[0].id : wishPick;
+    document.getElementById('wishPanel').classList.remove('adding');
     renderWishGrid();
     showToast('Added to wish list');
   } catch(e) { showToast('Error adding item'); console.error(e); }
@@ -2857,39 +3013,38 @@ window.saveItem = async function() {
   }
 };
 
+// 2.4.27 the Wish List is a shelf of outlines: a plank per format, an outline per wish; tap one for Find It / I Got It.
+let wishPick = null;
+function pickWish(id) { wishPick = wishPick === id ? null : id; renderWishGrid(); }
 function renderWishGrid() {
   const count = wishItems.length;
-  document.getElementById('wishCount').textContent = `${count} item${count !== 1 ? 's' : ''}`;
-
-  const formatColors = {
-    'Vinyl':'var(--red)','CD':'var(--blue)','Blu-ray':'var(--teal)',
-    'DVD':'var(--purple)','VHS':'var(--green)','Books':'var(--orange)'
-  };
-
+  document.getElementById('wishCount').textContent = `${count} wanted`;
   const grid = document.getElementById('wishGrid');
-  if (!count) {
-    grid.innerHTML = `<div class="wish-empty"><p>The wish list is empty.</p><p>Add something you're hunting for above.</p></div>`;
-    return;
-  }
-
   const pending = pendingIds();
-  grid.innerHTML = `<div class="wish-grid">${wishItems.map(it => `
-    <div class="wish-card" style="border-left-color:${formatColors[it.format] || 'var(--neon-dim)'}">
-      <div class="wish-card-actions">
-        <button class="wish-found-btn" onclick="foundWishItem('${it.id}')" title="Found it — add to library">✓ Found it</button>
-        <button class="icon-btn del" onclick="deleteWishItem('${it.id}')" title="Remove">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-        </button>
-      </div>
-      <div class="wish-card-format">
-        <span class="format-dot ${formatClass(it.format)}"></span>
-        ${it.format || 'Any format'}
-      </div>
-      ${pending.has(String(it.id)) ? '<div class="card-pending">Waiting to send</div>' : ''}
-      <div class="wish-card-title">${esc(it.title)}</div>
-      ${it.artist_director ? `<div class="wish-card-artist">${esc(it.artist_director)}</div>` : ''}
-      ${it.notes ? `<div class="wish-card-notes">${esc(it.notes)}</div>` : ''}
-    </div>`).join('')}</div>`;
+  const fmts = ['Vinyl', 'CD', 'Blu-ray', 'DVD', 'VHS', 'Books'];
+  const groups = {};
+  wishItems.forEach(w => { const f = fmts.includes(w.format) ? w.format : 'Any format'; (groups[f] = groups[f] || []).push(w); });
+  const per = Math.max(4, Math.floor((Math.min(window.innerWidth || 390, 1100) - 32) / 32));
+  const card = w => `<section class="wsh-card" aria-label="${esc(w.title)}">
+      <div><div class="k">${esc(w.format || 'Any format')} · wanted</div><h3>${esc(w.title)}</h3>
+      <div class="s">${[w.artist_director, w.notes].filter(Boolean).map(esc).join(' · ') || 'No notes'}</div></div>
+      <div class="two"><button type="button" onclick="findWishOnline(wishItems.find(i => i.id === '${w.id}'))">Find It</button><button type="button" class="go" onclick="foundWishItem('${w.id}')">I Got It</button></div>
+      <button type="button" class="rm" onclick="deleteWishItem('${w.id}')">Remove</button>
+    </section>`;
+  let html = '';
+  Object.keys(groups).sort((a, b) => (fmts.indexOf(a) + 99) % 99 - (fmts.indexOf(b) + 99) % 99).forEach(f => {
+    const list = groups[f];
+    for (let i = 0; i < list.length; i += per) {
+      const row = list.slice(i, i + per);
+      html += `<div class="wsh-row">${row.map(w => `<button type="button" class="wsh-g${w.id === wishPick ? ' on' : ''}" data-wish="${esc(String(w.id))}" aria-label="${esc(w.title)}, wanted" aria-pressed="${w.id === wishPick}" onclick="pickWish('${w.id}')"><span>${esc(w.title)}</span>${pending.has(String(w.id)) ? '<i class="card-pending">Waiting to send</i>' : ''}</button>`).join('')}</div>
+        <div class="wp-plank">${i ? '' : `<span class="wp-tag">${esc(f)} · ${list.length}</span>`}</div>`;
+      const picked = row.find(w => w.id === wishPick);
+      if (picked) html += card(picked);
+    }
+  });
+  const empty = fmts.filter(f => !groups[f]);
+  html += `<div class="wsh-empty">${count ? (empty.length ? `${empty.join(', ').replace(/, ([^,]*)$/, ' and $1')}: nothing on the hunt yet.` : '') : 'The Wish List is empty. + Wish adds something you’re hunting for.'}</div><div class="wp-plank"></div>`;
+  grid.innerHTML = html;
 }
 
 // ── TV GUIDE ──────────────────────────────────────────────
@@ -2968,8 +3123,7 @@ function isSeriesItem(item) {
 }
 
 async function generateGuide() {
-  document.getElementById('tvGrid').className = 'tv-loading';
-  document.getElementById('tvGrid').textContent = 'Generating your guide…';
+  document.getElementById('tvGrid').innerHTML = '<div class="tv-msg">Making your week…</div>';
 
   const dates = getWeekDates();
 
@@ -3026,7 +3180,7 @@ async function generateGuide() {
     tvSchedule = created || rows;
     renderTVGrid();
   } catch(e) {
-    document.getElementById('tvGrid').textContent = 'Error generating guide — try again.';
+    document.getElementById('tvGrid').innerHTML = '<div class="tv-msg">Couldn’t make the guide. Try Shuffle again.</div>';
     console.error(e);
   }
 }
@@ -3069,68 +3223,106 @@ const FORMAT_COLORS = {
   'DVD':'var(--purple)','VHS':'var(--green)','Books':'var(--orange)'
 };
 
+// 2.4.27 the TV Guide: pick a night; the OYM set shows what's on; the night's four slots sit under it.
+// The 10 PM Reading Hour is the book you're reading (I'm reading this, on the shelf).
+let tvDay = 0;
+const TV_KIND = { '7:00 PM': 'Music', '8:00 PM': 'TV', '9:00 PM': 'Movie', '10:00 PM': 'Reading' };
+const SPINE_HEX = { Vinyl: '#b85c5c', CD: '#4a7fa5', 'Blu-ray': '#3a8a7a', DVD: '#7a5a9a', VHS: '#4a8a5a', Books: '#c4935a' };
+function tvPickDay(i) { tvDay = i; renderTVGrid(); }
+function readingBook() { return items.find(i => i.reading && i.format === 'Books'); }
 function renderTVGrid() {
   const dates = getWeekDates();
   const grid = document.getElementById('tvGrid');
-  grid.className = 'tv-grid';
-
-  // Build lookup: date+time -> slot
-  const lookup = {};
-  tvSchedule.forEach(s => { lookup[`${s.slot_date}_${s.slot_time}`] = s; });
-
-  let html = '';
-
-  // Header row — blank corner + 7 day labels
-  html += `<div class="tv-cell header"></div>`;
-  dates.forEach(d => {
-    const parts = formatDateLabel(d).split('\n');
-    html += `<div class="tv-cell header"><div class="tv-day-label">${parts[0]}<br>${parts[1]}</div></div>`;
-  });
-
-  // Time slot rows
-  TV_SLOTS.forEach(time => {
-    html += `<div class="tv-cell time-label"><div class="tv-time-label">${TV_SLOT_LABELS[time] || time}</div></div>`;
-    dates.forEach(d => {
-      const key = `${dateStr(d)}_${time}`;
-      const slot = lookup[key];
-      if (!slot) {
-        html += `<div class="tv-cell"><div class="tv-slot-title" style="color:var(--text-dim)">—</div></div>`;
-        return;
-      }
-      const isReading = slot.item_format === 'reading';
-      const isWatched = slot.watched;
-      html += `<div class="tv-cell${isWatched ? ' watched' : ''}">`;
-      if (isReading) {
-        html += `<div class="tv-reading-slot">📖 Reading Hour</div>`;
-      } else {
-        const color = FORMAT_COLORS[slot.item_format] || 'var(--text-dim)';
-        const isSeries = slot.item_title && isSeriesItemByTitle(slot.item_title);
-        html += `<div class="tv-slot">
-          <div class="tv-slot-format">
-            <span class="format-dot ${formatClass(slot.item_format)}"></span>
-            <span style="color:${color}">${slot.item_format||''}</span>
-          </div>
-          <div class="tv-slot-title">${esc(slot.item_title || '—')}</div>
-          ${isSeries ? `<div class="tv-slot-note">next episode</div>` : ''}
-          ${!isWatched ? `<button class="tv-watched-btn" onclick="markWatched('${slot.id}')">✓ Watched</button>` : `<div class="tv-slot-note" style="color:var(--neon-dim)">✓ done</div>`}
-        </div>`;
-      }
-      html += `</div>`;
-    });
-  });
-
-  grid.innerHTML = html;
+  grid.className = 'tv-line';
+  document.getElementById('tvDays').innerHTML = dates.map((d, i) => `<button type="button" class="${i === tvDay ? 'on' : ''}" aria-pressed="${i === tvDay}" onclick="tvPickDay(${i})">${DAYS_SHORT[d.getDay()]}<b>${d.getDate()}</b></button>`).join('');
+  const ds = dateStr(dates[tvDay]);
+  const day = TV_SLOTS.map(t => tvSchedule.find(x => x.slot_date === ds && x.slot_time === t)).filter(Boolean);
+  const night = tvDay === 0 ? 'Tonight' : DAYS_SHORT[dates[tvDay].getDay()];
+  const short = t => t.replace(':00', '');
+  const book = readingBook();
+  const show = x => {
+    const kind = TV_KIND[x.slot_time] || '';
+    if (x.item_format === 'reading') return { title: book ? book.title : 'Reading Hour', sub: book ? `Reading Hour · ${book.series ? `${book.series}${book.series_no ? ' #' + book.series_no : ''}` : (book.artist_director || 'your book')}` : 'Reading Hour · mark a book I’m reading on the shelf', kind };
+    const series = x.item_title && isSeriesItemByTitle(x.item_title);
+    return { title: x.item_title || '—', sub: `${x.item_format || ''}${series ? ' · next episode' : ''}`, kind };
+  };
+  if (!day.length) {
+    grid.innerHTML = '<div class="tv-msg">Nothing on this night. Shuffle makes a new week.</div>';
+    document.getElementById('tvWhen').textContent = night; document.getElementById('tvWhat').textContent = 'Off the air'; document.getElementById('tvHow').textContent = '';
+    return;
+  }
+  // The set shows what's on: tonight, the first slot not done from this hour on; another night, its first slot.
+  const hr = new Date().getHours();
+  const on = (tvDay === 0 && (day.find(x => !x.watched && (parseInt(x.slot_time) + 12) >= hr) || day.find(x => !x.watched))) || day[0];
+  const o = show(on);
+  document.getElementById('tvWhen').textContent = `${night} · ${short(on.slot_time)}`;
+  document.getElementById('tvWhat').textContent = on.item_format === 'reading' ? o.title : (o.title || '').replace(/:\s*(the\s+)?complete series$/i, '');
+  document.getElementById('tvHow').textContent = on.item_format === 'reading' ? 'Reading Hour' : o.sub;
+  const verb = { Music: 'Played', TV: 'Watched', Movie: 'Watched', Reading: 'Read' };
+  grid.innerHTML = day.map(x => {
+    const o = show(x), read = x.item_format === 'reading', v = verb[o.kind] || 'Watched';
+    const pic = read ? `<span class="bk"${book && book.cover_url ? ` style="background-image:url('${esc(book.cover_url)}')"` : ''}></span>` : `<span class="sp" style="background:${SPINE_HEX[x.item_format] || '#8a7f72'}"></span>`;
+    return `<div class="tv-row${x.watched ? ' done' : ''}${read ? ' read' : ''}" data-slot="${esc(String(x.id))}">
+      <div class="t">${short(x.slot_time)}<span>${o.kind}</span></div>${pic}
+      <div class="m"><b>${esc(o.title)}</b><small>${esc(o.sub)}</small></div>
+      ${x.watched ? `<span class="ok">✓ ${v}</span>` : `<button type="button" onclick="markWatched('${x.id}')">${v}</button>`}
+    </div>`;
+  }).join('');
 }
+
+// ── EARN IT (2.4.27): a punch card per goal; every play punches a hole ──
+const EARN_NOUN = { Vinyl: 'record', CD: 'CD', 'Blu-ray': 'Blu-ray', DVD: 'DVD', VHS: 'tape', Books: 'book' };
+let earnEdit = null;
+function openEarn() {
+  hideLibraryUI();
+  curTab = 'earn'; markTab();
+  document.getElementById('earnPanel').classList.add('open');
+  renderEarn();
+}
+function closeEarn() {
+  document.getElementById('earnPanel').classList.remove('open', 'adding');
+  showLibraryUI();
+}
+function toggleEarnAdd() { document.getElementById('earnPanel').classList.toggle('adding'); }
+async function addEarnGoal() {
+  const f = document.getElementById('earnFormat').value, n = document.getElementById('earnPlays').value;
+  document.getElementById('newRuleFormat').value = f;
+  document.getElementById('newRulePlays').value = n;
+  await addRule();
+  if (rules[f]) { document.getElementById('earnPanel').classList.remove('adding'); document.getElementById('earnFormat').value = ''; document.getElementById('earnPlays').value = ''; }
+}
+function earnTap(f) { earnEdit = earnEdit === f ? null : f; renderEarn(); }
+function renderEarn() {
+  const el = document.getElementById('earnCards');
+  if (!el) return;
+  const order = ['Vinyl', 'CD', 'Blu-ray', 'DVD', 'VHS', 'Books'];
+  const fs = Object.keys(rules).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  if (!fs.length) { el.innerHTML = '<p class="wp-note" style="padding:18px 22px">No goals yet. + Goal adds one: before buying, play what you own.</p>'; return; }
+  el.innerHTML = fs.map(f => {
+    const total = rules[f].plays_required || 1, played = getPlaysSinceReset(f), done = Math.min(played, total), earned = played >= total;
+    const shown = Math.min(total, 60), punched = Math.round(done * shown / total), noun = EARN_NOUN[f] || f, word = f === 'Books' ? 'read' : 'plays';
+    const holes = Array.from({ length: shown }, (_, i) => `<i${i < punched ? ' class="p"' : ''}></i>`).join('');
+    const left = total - played;
+    return `<div class="punch${earned ? ' earned' : ''}" data-format="${esc(f)}" onclick="earnTap('${f}')">
+      <div class="hd"><b>${esc(f)}</b><span>${done} of ${total} ${word}</span></div>
+      <div class="holes" aria-hidden="true">${holes}</div>
+      ${earned ? `<div class="stamp">EARNED</div><div class="say"><span>Go buy a${/^[aeiou]/i.test(noun) ? 'n' : ''} ${noun}.</span><button type="button" class="bought" onclick="event.stopPropagation();resetRuleProgress('${f}')">I Bought One</button></div>`
+        : `<div class="say"><span>${f === 'Books' ? `${left} more ${left === 1 ? 'book' : 'books'} read and you’ve earned a new one.` : `${left} more ${left === 1 ? 'play' : 'plays'} and you’ve earned a new ${noun}.`}</span></div>`}
+      ${earnEdit === f ? `<div class="ed" onclick="event.stopPropagation()"><label>Plays needed <input type="number" min="1" max="999" value="${total}" id="earnEdit-${esc(f)}"></label>
+        <button type="button" class="save" onclick="updateRule('${f}', parseInt(document.getElementById('earnEdit-${f}').value))">Save</button>
+        <button type="button" class="rm" onclick="deleteRule('${f}')">Take Down</button></div>` : ''}
+    </div>`;
+  }).join('');
+}
+const _renderRules = renderRules;
+renderRules = function () { _renderRules(); renderEarn(); };
 
 function isSeriesItemByTitle(title) {
   const t = (title||'').toLowerCase();
   return t.includes('season') || t.includes('series') || t.includes('complete') || t.includes('collection');
 }
 
-function goHome() {
-  ['tvPanel','wishPanel','bulkPanel'].forEach(id => document.getElementById(id)?.classList.remove('open'));
-  showLibraryUI();
-}
+function goHome() { goTab('shelf'); }
 
 function hideLibraryUI() {
   if (window.ShelfView) ShelfView.close();
@@ -3150,8 +3342,8 @@ function showLibraryUI() {
 async function openTVGuide() {
   hideLibraryUI();
   document.getElementById('tvPanel').classList.add('open');
-  document.getElementById('tvGrid').className = 'tv-loading';
-  document.getElementById('tvGrid').textContent = 'Loading guide…';
+  curTab = 'tv'; markTab(); tvDay = 0;
+  document.getElementById('tvGrid').innerHTML = '<div class="tv-msg">Loading the guide…</div>';
   await loadTVGuide();
   if (tvSchedule.length > 0) {
     renderTVGrid();
@@ -3170,6 +3362,7 @@ document.addEventListener('keydown', e => {
     if (document.getElementById('rulesOverlay').classList.contains('open')) closeRules();
     else if (document.getElementById('settingsOverlay').classList.contains('open')) closeSettings();
     else if (document.getElementById('tvPanel').classList.contains('open')) closeTVGuide();
+    else if (document.getElementById('earnPanel').classList.contains('open')) closeEarn();
     else if (document.getElementById('wishPanel').classList.contains('open')) closeWish();
     else if (document.getElementById('bulkPanel').classList.contains('open')) closeBulk();
     else closeModal();
@@ -3179,7 +3372,7 @@ document.addEventListener('keydown', e => {
 // ── UPDATES (2.4.15, as in myStereo) ─────────────────────
 // A Home Screen app often wakes an old copy instead of starting fresh: when the site has a newer myShelf
 // (version.txt), say so and reload in place on a tap. Settings › Updates › Check for Update asks right away.
-const APP_VERSION = '2.4.26';
+const APP_VERSION = '2.4.27';
 const UPD = { at: 0, ver: null, shut: null };
 const verNum = s => (String(s || '').match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
 const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (x.length < 3 || y.length < 3) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
@@ -3633,9 +3826,9 @@ function coverShrink(file, max) {
 }
 
 // ── SHELF VIEW (2.4.10) ──────────────────────────────────
-// List is the cards; Shelf stands everything in its case (shelf.js). The choice is kept on this phone.
-let viewMode = 'list';
-try { if (localStorage.getItem('myshelf-view') === 'shelf') viewMode = 'shelf'; } catch (e) {}
+// List is the cards (the Catalog since 2.4.27); Shelf stands everything in its case (shelf.js).
+// 2.4.27: myShelf always opens on the Shelf.
+let viewMode = 'shelf';
 function setView(m) {
   viewMode = m === 'shelf' ? 'shelf' : 'list';
   try { localStorage.setItem('myshelf-view', viewMode); } catch (e) {}
@@ -3649,11 +3842,29 @@ function applyView() {
   document.getElementById('gridWrap').style.display = shelf ? 'none' : '';
   document.querySelector('.controls').style.display = shelf ? 'none' : '';
   document.getElementById('shelfWrap').style.display = shelf ? '' : 'none';
-  setStrip(shelf);
+  setStrip(true);
+  document.body.classList.toggle('tab-catalog', !shelf);
+  curTab = shelf ? 'shelf' : 'catalog'; markTab();
   if (shelf) renderShelf(); else if (window.ShelfView) ShelfView.close();
+}
+// ── TABS (2.4.27): Shelf · Wish List · TV Guide · Earn It · Catalog, in a walnut bar along the bottom ──
+let curTab = 'shelf';
+function markTab() {
+  document.querySelectorAll('#tabBar [data-tab]').forEach(b => { if (b.dataset.tab === curTab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+function goTab(t, find) {
+  if (window.ShelfView) ShelfView.close();
+  ['tvPanel', 'wishPanel', 'bulkPanel', 'earnPanel'].forEach(id => document.getElementById(id)?.classList.remove('open'));
+  if (t === 'wish') return openWish();
+  if (t === 'tv') return openTVGuide();
+  if (t === 'earn') return openEarn();
+  showLibraryUI();
+  setView(t === 'catalog' ? 'list' : 'shelf');
+  if (find) setTimeout(() => document.getElementById('searchInput').focus(), 60);
 }
 // The slim strip (2.4.11): the bookcase's own heading sits just under it.
 function setStrip(on) {
+  on = true;   // 2.4.27: the slim strip on every screen
   document.body.classList.toggle('shelf-mode', !!on);
   if (on) { const hd = document.querySelector('#app > header'); if (hd && hd.offsetHeight) document.documentElement.style.setProperty('--strip', hd.offsetHeight + 'px'); }
 }
@@ -3732,6 +3943,7 @@ window.shareStop = async function () {
 // A shared shelf: look only, no sign-in. Nothing about the person looking is kept.
 async function startLook(id) {
   document.getElementById('gate').classList.add('hidden');
+  document.body.classList.remove('app-on');
   document.getElementById('app').style.display = 'none';
   const page = document.getElementById('lookApp'), el = document.getElementById('lookShelf');
   page.hidden = false;
