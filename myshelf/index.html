@@ -3222,7 +3222,7 @@ async function markWatched(id) {
       slot.watched = true;
       const kind = TV_KIND[slot.slot_time];
       if (slot.item_id && (kind === 'Music' || kind === 'Movie')) { const all = seenAll(); ((all.ch3 = all.ch3 || {})[kind] = all.ch3[kind] || {})[slot.item_id] = id; seenSave(all); }
-      await logPlay(items.find(i => i.id === slot.item_id), id);
+      await tvLogPlay(items.find(i => i.id === slot.item_id), id);
     }
     renderTVGrid();
     showToast(slot && TV_KIND[slot.slot_time] === 'Music' ? 'Marked as played ✓' : slot && TV_KIND[slot.slot_time] === 'Reading' ? 'Marked as read ✓' : 'Marked as watched ✓');
@@ -3236,7 +3236,7 @@ async function unmarkWatched(id) {
     slot.watched = false;
     const kind = TV_KIND[slot.slot_time], all = seenAll();
     if (all.ch3 && all.ch3[kind] && all.ch3[kind][slot.item_id] === id) { delete all.ch3[kind][slot.item_id]; seenSave(all); }
-    await logPlay(items.find(i => i.id === slot.item_id), id, true);
+    await tvLogPlay(items.find(i => i.id === slot.item_id), id, true);
     renderTVGrid();
     showToast('Play taken back');
   } catch(e) { showToast('Couldn’t take it back'); console.error(e); }
@@ -3366,7 +3366,7 @@ function seasonNight(s, d) {
 }
 const TV_ALL_TIMES = ['7:00 PM', '8:00 PM', '8:30 PM', '9:00 PM', '10:00 PM'];
 function tvPickCh(c) { tvCh = c; localStorage.setItem('myshelf-tv-ch', String(c)); renderTVGrid(); }
-async function logPlay(lib, slotId, back) {
+async function tvLogPlay(lib, slotId, back) {
   if (!lib) return;
   const prev = prevAll(), today = new Date().toISOString().split('T')[0];
   const n = Math.max(0, (lib.play_count || 0) + (back ? -1 : 1));
@@ -3385,7 +3385,7 @@ async function markChWatched(id) {
   if (!slot) return;
   const s = TV_SEASONS.find(x => id.startsWith('ch' + x.ch + '-')), all = seenAll();
   (all[s.key] = all[s.key] || {})[slot.key] = id; seenSave(all);
-  await logPlay(items.find(i => i.id === slot.item_id), id);
+  await tvLogPlay(items.find(i => i.id === slot.item_id), id);
   renderTVGrid();
   showToast(slot.kind === 'Music' ? 'Marked as played ✓' : 'Marked as watched ✓');
 }
@@ -3394,7 +3394,7 @@ async function unmarkChWatched(id) {
   if (!slot || !confirm('Take back that play?')) return;
   const s = TV_SEASONS.find(x => id.startsWith('ch' + x.ch + '-')), all = seenAll();
   if (all[s.key]) delete all[s.key][slot.key]; seenSave(all);
-  await logPlay(items.find(i => i.id === slot.item_id), id, true);
+  await tvLogPlay(items.find(i => i.id === slot.item_id), id, true);
   renderTVGrid();
   showToast('Play taken back');
 }
