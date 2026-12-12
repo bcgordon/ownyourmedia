@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.27 — SHELF FIRST: TAB BAR, CATALOG, WALNUT WISH LIST, TV GUIDE, EARN IT */
+  /* APP_VERSION: 2.4.28 — SEASONAL TV CHANNELS (CH 25 HOLIDAY, CH 31 HALLOWEEN), A CLOSE BOX ON THE WISH CARD */
 
   /* ── TOKENS ── */
   :root {
@@ -1050,6 +1050,20 @@
   .tv-row .m { flex: 1; min-width: 0; }
   .tv-row .m b { display: block; font: 400 17px/1.2 var(--font-display); color: #f4efe6; }
   .tv-row .m small { display: block; font-size: 12px; color: #cbbd9f; margin-top: 2px; }
+  .wsh-card { position: relative; }
+  .wsh-card .x { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #fff; color: #1a2035; font: 400 26px/1 var(--font-body); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+  .wsh-card > div:first-of-type { padding-right: 44px; }
+  .tv-chans { display: none; gap: 6px; }
+  .tv-chans.on { display: flex; }
+  .tv-chans button { min-height: 36px; padding: 0 12px; border-radius: 18px; font: 700 13px var(--font-body); background: transparent; color: #e6d8bf; border: 1px solid #4a5670; cursor: pointer; }
+  .tv-chans button[aria-pressed="true"] { background: var(--ch, #c2503a); color: #fff; border-color: transparent; }
+  #tvPanel.seasonal .wp-head > .wp-btn { display: none; }
+  .tv-shuffle { align-self: center; margin-top: 4px; }
+  .oym-tv.holiday .glass { background-image: radial-gradient(circle, rgba(255,255,255,.55) 1px, transparent 1.6px), radial-gradient(circle, rgba(255,255,255,.35) 1px, transparent 1.4px), radial-gradient(ellipse at 40% 35%, #3e5f6e, #14212a 75%); background-size: 23px 19px, 37px 29px, 100% 100%; background-position: 3px 5px, 14px 11px, 0 0; }
+  .oym-tv.halloween .glass { background: radial-gradient(ellipse at 40% 35%, #6a4a2a, #1c140c 75%); }
+  .oym-tv.halloween .when { color: #f2b36b; }
+  .oym-tv.halloween .how { color: #e8c9a0; }
+  .tv-also { padding: 8px 12px; border: 1px dashed rgba(240,213,143,.35); border-radius: 8px; font-size: 12px; line-height: 1.4; color: #cbbd9f; }
   .tv-row button { flex: none; min-height: 44px; padding: 0 12px; border: 1px solid rgba(240,213,143,.5); border-radius: 6px; background: transparent; color: #f0d58f; font: 600 13px var(--font-body); cursor: pointer; }
   .tv-row .ok { flex: none; font: 600 12px var(--font-body); color: #9fd3b8; }
   .tv-msg { padding: 24px 22px; text-align: center; color: #d9ccb3; font-size: 14px; }
@@ -1292,6 +1306,7 @@
 <div id="tvPanel">
   <div class="wp-head">
     <h2>TV Guide</h2>
+    <div class="tv-chans" id="tvChans" role="group" aria-label="Channel"></div>
     <button class="wp-btn ghost" type="button" onclick="generateGuide()">Shuffle</button>
   </div>
   <div class="tv-days" id="tvDays" role="group" aria-label="Night"></div>
@@ -1397,7 +1412,7 @@
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Shelf Order</div><div class="settings-subtitle">Top to bottom in the Shelf view (on this phone)</div></div>
     <div class="so-list" id="soList"></div>
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Updates</div></div>
-    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.27</span></div>
+    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.28</span></div>
     <div class="share-shelf">
       <div class="share-title">Share My Shelf</div>
       <div class="share-note">A link that shows your shelf to anyone you send it to. They can look but not change anything, and they don't see your notes or plays.</div>
@@ -1588,7 +1603,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="shelf.js?v=2.4.27"></script>
+<script src="shelf.js?v=2.4.28"></script>
 <script>
 const SUPABASE_URL = 'https://pknnhharadotkdvvkdoh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2Fw-nRJT74bovs1JSTBx_Q_zR-DgCPm';
@@ -3026,6 +3041,7 @@ function renderWishGrid() {
   wishItems.forEach(w => { const f = fmts.includes(w.format) ? w.format : 'Any format'; (groups[f] = groups[f] || []).push(w); });
   const per = Math.max(4, Math.floor((Math.min(window.innerWidth || 390, 1100) - 32) / 32));
   const card = w => `<section class="wsh-card" aria-label="${esc(w.title)}">
+      <button type="button" class="x" aria-label="Close" onclick="pickWish('${w.id}')">×</button>
       <div><div class="k">${esc(w.format || 'Any format')} · wanted</div><h3>${esc(w.title)}</h3>
       <div class="s">${[w.artist_director, w.notes].filter(Boolean).map(esc).join(' · ') || 'No notes'}</div></div>
       <div class="two"><button type="button" onclick="findWishOnline(wishItems.find(i => i.id === '${w.id}'))">Find It</button><button type="button" class="go" onclick="foundWishItem('${w.id}')">I Got It</button></div>
@@ -3230,11 +3246,126 @@ const TV_KIND = { '7:00 PM': 'Music', '8:00 PM': 'TV', '9:00 PM': 'Movie', '10:0
 const SPINE_HEX = { Vinyl: '#b85c5c', CD: '#4a7fa5', 'Blu-ray': '#3a8a7a', DVD: '#7a5a9a', VHS: '#4a8a5a', Books: '#c4935a' };
 function tvPickDay(i) { tvDay = i; renderTVGrid(); }
 function readingBook() { return items.find(i => i.reading && i.format === 'Books'); }
+// 2.4.28 seasonal channels: Ch 25 Holiday (Nov 25 – Jan 1) and Ch 31 Halloween (October), next to Ch 3.
+// Each night is picked from the shelf by date (the same lineup every time you look); the episodes are
+// the holiday episodes inside series on the shelf (checked against Wikipedia's episode lists, Dec 2026).
+const TV_SEASONS = [
+  { key: 'holiday', ch: 25, name: 'Holiday', from: [11, 25], to: [1, 1], color: '#c2503a', genre: /^(holiday|christmas)$/i,
+    title: /christmas|xmas|santa|grinch|home alone|nutcracker|rudolph|frosty|scrooge|jingle|polar express|prep (?:&|and|a s) landing|\belf\b|miracle on 34th|wonderful life/i,
+    eps: {
+      'Brooklyn Nine-Nine': [[1, 11, 'Christmas'], [2, 10, 'The Pontiac Bandit Returns'], [4, 10, 'Captain Latvia']],
+      'Parks and Recreation': [[2, 12, 'Christmas Scandal'], [4, 10, 'Citizen Knope'], [5, 9, 'Ron and Diane']],
+      'How I Met Your Mother': [[1, 11, 'The Limo'], [2, 11, 'How Lily Stole Christmas'], [4, 11, 'Little Minnesota'], [6, 12, 'False Positive'], [7, 12, 'Symphony of Illumination']],
+      'MASH': [[1, 12, 'Dear Dad'], [4, 9, 'The Kids'], [7, 15, 'Dear Sis'], [9, 5, 'Death Takes a Holiday'], [10, 10, '’Twas the Day After Christmas']],
+      "Schitt's Creek": [[4, 13, 'Merry Christmas, Johnny Rose']]
+    } },
+  { key: 'halloween', ch: 31, name: 'Halloween', from: [10, 1], to: [10, 31], color: '#d9772b', genre: /^halloween$/i,
+    title: /halloween|great pumpkin|ghostbusters|casper|beetlejuice|sleepy hollow|hocus pocus|addams family|nightmare before|coraline|corpse bride|frankenweenie|monster house|haunted mansion/i,
+    eps: {
+      'Brooklyn Nine-Nine': [[1, 6, 'Halloween'], [2, 4, 'Halloween II'], [3, 5, 'Halloween III'], [4, 5, 'Halloween IV'], [5, 4, 'HalloVeen'], [7, 11, 'Valloweaster']],
+      'Parks and Recreation': [[2, 7, 'Greg Pikitis'], [4, 5, 'Meet n Greet'], [5, 5, 'Halloween Surprise']],
+      'How I Met Your Mother': [[1, 6, 'The Slutty Pumpkin'], [7, 8, 'The Slutty Pumpkin Returns']]
+    } }
+];
+let tvCh = 3;
+const tvKey = t => (t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function seasonOn(d) {
+  const v = (d.getMonth() + 1) * 100 + d.getDate();
+  return TV_SEASONS.find(s => { const a = s.from[0] * 100 + s.from[1], b = s.to[0] * 100 + s.to[1]; return a <= b ? v >= a && v <= b : (v >= a || v <= b); });
+}
+function seasonStart(s, d) { // the date this season began, for d inside it
+  let y = d.getFullYear(); if ((d.getMonth() + 1) * 100 + d.getDate() < s.from[0] * 100 + s.from[1]) y--;
+  return new Date(y, s.from[0] - 1, s.from[1]);
+}
+function seededShuffle(arr, seed) {
+  let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const rnd = () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a;
+}
+function seasonPools(s) {
+  const video = ['Blu-ray', 'DVD', 'VHS'], hit = i => s.genre.test(i.genre || '') || s.title.test(i.title || '');
+  const eps = [];
+  items.filter(i => video.includes(i.format)).forEach(i => Object.keys(s.eps).forEach(show => {
+    if (tvKey(i.title).startsWith(tvKey(show))) s.eps[show].forEach(([se, e, t]) => eps.push({ item: i, show, se, e, t }));
+  }));
+  const withEps = new Set(eps.map(x => x.item.id));
+  return {
+    music: items.filter(i => ['Vinyl', 'CD'].includes(i.format) && hit(i)),
+    movies: items.filter(i => video.includes(i.format) && !withEps.has(i.id) && hit(i)),
+    eps
+  };
+}
+function seasonNight(s, d) {
+  const p = seasonPools(s), seed = s.key + seasonStart(s, d).getFullYear();
+  const music = seededShuffle(p.music, seed + 'm'), movies = seededShuffle(p.movies, seed + 'v'), eps = seededShuffle(p.eps, seed + 'e');
+  const n = Math.round((d - seasonStart(s, d)) / 864e5), ds = dateStr(d), out = [];
+  const slot = (time, kind, it, ep) => out.push({ id: `ch${s.ch}-${ds}-${time.replace(/\W/g, '')}`, slot_time: time, kind, item_id: it.id, item_format: it.format,
+    item_title: ep ? ep.t : it.title, sub: ep ? `${ep.show} · S${ep.se} E${ep.e} · ${it.format}` : `${it.format}${it.genre ? ' · ' + it.genre : ''}` });
+  if (music.length) slot('7:00 PM', 'Music', music[n % music.length]);
+  if (eps.length) slot('8:00 PM', 'TV', eps[(2 * n) % eps.length].item, eps[(2 * n) % eps.length]);
+  if (eps.length > 1) slot('8:30 PM', 'TV', eps[(2 * n + 1) % eps.length].item, eps[(2 * n + 1) % eps.length]);
+  if (movies.length) slot('9:00 PM', 'Movie', movies[n % movies.length]);
+  return { slots: out, pools: p, used: new Set(out.map(x => x.item_title + x.item_format)) };
+}
+function chDone() { try { return new Set(JSON.parse(localStorage.getItem('myshelf-ch-done') || '[]')); } catch (e) { return new Set(); } }
+function tvPickCh(c) { tvCh = c; localStorage.setItem('myshelf-tv-ch', String(c)); renderTVGrid(); }
+async function markChWatched(id) {
+  const done = chDone(); done.add(id); localStorage.setItem('myshelf-ch-done', JSON.stringify([...done].slice(-400)));
+  const s = TV_SEASONS.find(x => id.startsWith('ch' + x.ch + '-'));
+  const slot = s && seasonNight(s, getWeekDates()[tvDay]).slots.find(x => x.id === id);
+  const lib = slot && items.find(i => i.id === slot.item_id);
+  if (lib) {
+    const today = new Date().toISOString().split('T')[0], n = (lib.play_count || 0) + 1;
+    try { await sb(`shelf_items?id=eq.${lib.id}`, { method: 'PATCH', body: JSON.stringify({ play_count: n, last_played: today }) }); lib.play_count = n; lib.last_played = today; } catch (e) { console.error(e); }
+  }
+  renderTVGrid();
+  showToast(slot && slot.kind === 'Music' ? 'Marked as played ✓' : 'Marked as watched ✓');
+}
+function renderSeasonNight(s, d, night) {
+  const grid = document.getElementById('tvGrid');
+  const short = t => t.replace(':00', '').replace(/:30 PM$/, ':30');
+  if (!seasonOn(d) || seasonOn(d).key !== s.key) {
+    grid.innerHTML = `<div class="tv-msg">Ch ${s.ch} is off the air this night. Back on ${MONTHS_SHORT[s.from[0] - 1]} ${s.from[1]}.</div>`;
+    document.getElementById('tvWhen').textContent = `Ch ${s.ch} · ${night}`; document.getElementById('tvWhat').textContent = 'Off the air'; document.getElementById('tvHow').textContent = '';
+    return;
+  }
+  const { slots, pools, used } = seasonNight(s, d), done = chDone();
+  if (!slots.length) {
+    grid.innerHTML = `<div class="tv-msg">Nothing ${s.name.toLowerCase()} on the shelf yet. Give a movie the genre ${s.name} and it’s on.</div>`;
+    document.getElementById('tvWhen').textContent = `Ch ${s.ch} · ${night}`; document.getElementById('tvWhat').textContent = 'Off the air'; document.getElementById('tvHow').textContent = '';
+    return;
+  }
+  const hr = new Date().getHours(), hour = t => parseInt(t) + 12;
+  const on = (tvDay === 0 && (slots.find(x => !done.has(x.id) && hour(x.slot_time) >= hr) || slots.find(x => !done.has(x.id)))) || slots[0];
+  document.getElementById('tvWhen').textContent = `Ch ${s.ch} · ${night} ${short(on.slot_time)}`;
+  document.getElementById('tvWhat').textContent = on.item_title.replace(/:\s*(the\s+)?complete series$/i, '');
+  document.getElementById('tvHow').textContent = on.sub;
+  const verb = { Music: 'Played', TV: 'Watched', Movie: 'Watched' };
+  const also = [...pools.movies, ...pools.music].filter(i => !used.has(i.title + i.format)).map(i => i.title)
+    .concat(pools.eps.filter(x => !used.has(x.t + x.item.format)).map(x => `${x.show} “${x.t}”`));
+  const uniq = [...new Set(also)];
+  grid.innerHTML = slots.map(x => {
+    const v = verb[x.kind], ok = done.has(x.id);
+    return `<div class="tv-row${ok ? ' done' : ''}" data-slot="${esc(x.id)}">
+      <div class="t">${short(x.slot_time)}<span>${x.kind}</span></div><span class="sp" style="background:${SPINE_HEX[x.item_format] || '#8a7f72'}"></span>
+      <div class="m"><b>${esc(x.item_title)}</b><small>${esc(x.sub)}</small></div>
+      ${ok ? `<span class="ok">✓ ${v}</span>` : `<button type="button" onclick="markChWatched('${x.id}')">${v}</button>`}
+    </div>`;
+  }).join('') + (uniq.length ? `<div class="tv-also">Also on Ch ${s.ch}: ${esc(uniq.slice(0, 10).join(', '))}${uniq.length > 10 ? ` and ${uniq.length - 10} more` : ''}.</div>` : '');
+}
 function renderTVGrid() {
   const dates = getWeekDates();
   const grid = document.getElementById('tvGrid');
   grid.className = 'tv-line';
   document.getElementById('tvDays').innerHTML = dates.map((d, i) => `<button type="button" class="${i === tvDay ? 'on' : ''}" aria-pressed="${i === tvDay}" onclick="tvPickDay(${i})">${DAYS_SHORT[d.getDay()]}<b>${d.getDate()}</b></button>`).join('');
+  const season = dates.map(seasonOn).find(Boolean);
+  if (!season) tvCh = 3;
+  const chans = document.getElementById('tvChans'), set = document.getElementById('tvSet');
+  chans.classList.toggle('on', !!season);
+  document.getElementById('tvPanel').classList.toggle('seasonal', !!season);
+  chans.innerHTML = season ? `<button type="button" aria-pressed="${tvCh === 3}" onclick="tvPickCh(3)">Ch 3</button><button type="button" style="--ch:${season.color}" aria-pressed="${tvCh === season.ch}" onclick="tvPickCh(${season.ch})">Ch ${season.ch} · ${season.name}</button>` : '';
+  TV_SEASONS.forEach(s => set.classList.toggle(s.key, !!season && tvCh === s.ch && s.key === season.key));
+  if (season && tvCh === season.ch) return renderSeasonNight(season, dates[tvDay], tvDay === 0 ? 'Tonight' : DAYS_SHORT[dates[tvDay].getDay()]);
   const ds = dateStr(dates[tvDay]);
   const day = TV_SLOTS.map(t => tvSchedule.find(x => x.slot_date === ds && x.slot_time === t)).filter(Boolean);
   const night = tvDay === 0 ? 'Tonight' : DAYS_SHORT[dates[tvDay].getDay()];
@@ -3247,7 +3378,7 @@ function renderTVGrid() {
     return { title: x.item_title || '—', sub: `${x.item_format || ''}${series ? ' · next episode' : ''}`, kind };
   };
   if (!day.length) {
-    grid.innerHTML = '<div class="tv-msg">Nothing on this night. Shuffle makes a new week.</div>';
+    grid.innerHTML = '<div class="tv-msg">Nothing on this night. Shuffle makes a new week.</div>' + (season ? '<button type="button" class="wp-btn ghost tv-shuffle" onclick="generateGuide()">Shuffle the Week</button>' : '');
     document.getElementById('tvWhen').textContent = night; document.getElementById('tvWhat').textContent = 'Off the air'; document.getElementById('tvHow').textContent = '';
     return;
   }
@@ -3267,7 +3398,7 @@ function renderTVGrid() {
       <div class="m"><b>${esc(o.title)}</b><small>${esc(o.sub)}</small></div>
       ${x.watched ? `<span class="ok">✓ ${v}</span>` : `<button type="button" onclick="markWatched('${x.id}')">${v}</button>`}
     </div>`;
-  }).join('');
+  }).join('') + (season ? '<button type="button" class="wp-btn ghost tv-shuffle" onclick="generateGuide()">Shuffle the Week</button>' : '');
 }
 
 // ── EARN IT (2.4.27): a punch card per goal; every play punches a hole ──
@@ -3342,7 +3473,7 @@ function showLibraryUI() {
 async function openTVGuide() {
   hideLibraryUI();
   document.getElementById('tvPanel').classList.add('open');
-  curTab = 'tv'; markTab(); tvDay = 0;
+  curTab = 'tv'; markTab(); tvDay = 0; tvCh = parseInt(localStorage.getItem('myshelf-tv-ch')) || 3;
   document.getElementById('tvGrid').innerHTML = '<div class="tv-msg">Loading the guide…</div>';
   await loadTVGuide();
   if (tvSchedule.length > 0) {
@@ -3363,7 +3494,7 @@ document.addEventListener('keydown', e => {
     else if (document.getElementById('settingsOverlay').classList.contains('open')) closeSettings();
     else if (document.getElementById('tvPanel').classList.contains('open')) closeTVGuide();
     else if (document.getElementById('earnPanel').classList.contains('open')) closeEarn();
-    else if (document.getElementById('wishPanel').classList.contains('open')) closeWish();
+    else if (document.getElementById('wishPanel').classList.contains('open')) { if (wishPick) pickWish(wishPick); else closeWish(); }
     else if (document.getElementById('bulkPanel').classList.contains('open')) closeBulk();
     else closeModal();
   }
@@ -3372,7 +3503,7 @@ document.addEventListener('keydown', e => {
 // ── UPDATES (2.4.15, as in myStereo) ─────────────────────
 // A Home Screen app often wakes an old copy instead of starting fresh: when the site has a newer myShelf
 // (version.txt), say so and reload in place on a tap. Settings › Updates › Check for Update asks right away.
-const APP_VERSION = '2.4.27';
+const APP_VERSION = '2.4.28';
 const UPD = { at: 0, ver: null, shut: null };
 const verNum = s => (String(s || '').match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
 const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (x.length < 3 || y.length < 3) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
