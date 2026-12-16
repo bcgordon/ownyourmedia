@@ -1,3 +1,11 @@
+// 2.4.30 the whole cover always shows: a cover that's the case's shape fills it; any other is fitted in, over a blurred copy of itself.
+window.svFit = function (img) {
+  const box = img.parentNode;
+  if (!box || !img.naturalWidth || !box.clientHeight) return;
+  const r = (img.naturalWidth / img.naturalHeight) / (box.clientWidth / box.clientHeight);
+  box.classList.toggle('bleed', Math.abs(r - 1) < 0.1);
+  box.style.setProperty('--img', `url("${img.currentSrc || img.src}")`);
+};
 /* myShelf 2.4.25 (lamp light by the clock, Wish List outlines on the shelf, series numbers with gaps, the book you are reading with a ribbon, Be Kind Rewind stickers; 2.4.24 a calmer swipe in the coverflow, and a scrub bar under the title for long jumps; 2.4.22 set colours for the book genres, and a "No genre" chip at the end of the genre row; 2.4.19 the crate sorts by genre, with a record-store divider and tab in front of each genre, and the stack fanned so you see what's coming; 2.4.18 each spine's text part in its genre's colour, the genre chips with a matching dot; 2.4.17 the coverflow follows your finger, as in myStereo, and the arrows are gone; 2.4.16 coverflow once a case is out; add a genre or Edit right there; 2.4.15 bigger spines, the pull-off animation, your shelf order; 2.4.13 smaller spine titles, the crate's own Back/Flip; 2.4.12 the title under the art window; 2.4.11 art-window spines; 2.4.10 the Shelf view) — the Shelf view: your media standing in its cases.
    Used by the app (Shelf, next to List) and by a shared shelf (look only, #look=… in the address).
    ShelfView.show(el, items, { owner, onCase(item, style), onGenre(item, genre), onEdit(item) }) draws into el; ShelfView.refresh(items) redraws in place.
@@ -115,6 +123,12 @@
   .sv-pull{position:fixed;inset:0;z-index:2000;background:rgba(10,8,6,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .sv-front{position:relative;box-shadow:0 24px 40px rgba(0,0,0,.6);flex:none}
   .sv-front img,.sv-cf img,.sv-typed{width:100%;height:100%;object-fit:cover;display:block}
+  .sv-art{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:#111}
+  .sv-art::before{content:"";position:absolute;inset:-12%;background:var(--img) center/cover no-repeat;filter:blur(10px) brightness(.5)}
+  .sv-art img{position:relative;object-fit:contain}
+  .sv-art.bleed::before{display:none}
+  .sv-art.bleed img{object-fit:cover}
+  .sv-f-clam .sv-art{border-radius:4px}
   .sv-typed{display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;box-sizing:border-box;background:linear-gradient(160deg,#1f2d44,#0e1524);color:#efe8db;font:italic 700 22px/1.15 "Playfair Display",Georgia,serif}
   .sv-f-clam{width:226px;height:410px;background:linear-gradient(100deg,#fbfaf6,#e9e6dd);border-radius:14px;padding:12px;box-shadow:0 24px 40px rgba(0,0,0,.6),inset 0 0 0 1px #fff}
   .sv-f-clam img,.sv-f-clam .sv-typed{border-radius:4px}
@@ -513,7 +527,7 @@
   const slotOf = it => root && root.querySelector(`[data-i="${all.indexOf(it)}"]`);
   function coverHTML(it, d) {
     const cls = clsOf(it);
-    const art = it.cover_url ? `<img alt="" draggable="false" src="${esc(it.cover_url)}">` : `<div class="sv-typed">${esc(it.title)}</div>`;
+    const art = it.cover_url ? `<span class="sv-art"><img alt="" draggable="false" src="${esc(it.cover_url)}" onload="svFit(this)"></span>` : `<div class="sv-typed">${esc(it.title)}</div>`;
     return `<div class="sv-cf${d ? '' : ' sv-front'} sv-f-${cls}" data-d="${d}">${cls === 'clam' ? '<div class="hinge"></div>' : ''}${cls === 'lp' && !d ? '<div class="disc"></div>' : ''}${art}</div>`;
   }
   // Where a cover sits when it is k places from the middle (k can be a fraction while your finger moves it): as in myStereo's Cover Flow.
