@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* APP_VERSION: 2.4.30 — THE WHOLE COVER SHOWS IN EVERY CASE */
+  /* APP_VERSION: 2.4.32 — A SHARED SHELF SHOWS THE WISH LIST TOO: OUTLINES ON PLANKS, AND FIND IT */
 
   /* ── TOKENS ── */
   :root {
@@ -969,6 +969,13 @@
   .look-msg { padding: 3rem 1.5rem; text-align: center; color: #d9c9ad; font-size: 0.6rem; line-height: 1.5; }
   .look-foot { text-align: center; padding: 1rem 1rem 2rem; background: #2b2119; font-size: 0.46rem; color: #9c8f7a; }
   .look-foot a { color: #e0b25a; }
+  .look-tabs { display: flex; gap: 6px; padding: 10px 14px; background: #2b2119; position: sticky; top: var(--look-hh, 52px); z-index: 3; }
+  .look-tabs[hidden] { display: none; }
+  .look-tabs button { flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid rgba(240,213,143,.3); background: rgba(0,0,0,.25); color: #e6d8bf; font: 600 14px var(--font-body); cursor: pointer; }
+  .look-tabs button.on { background: #f0d58f; color: #2a1a0d; border-color: #f0d58f; }
+  #lookWish { padding: 12px 0 24px; color: #f4efe6; display: flex; flex-direction: column; gap: 12px; background: repeating-linear-gradient(90deg, rgba(0,0,0,.30) 0 1px, rgba(255,255,255,.05) 1px 2px, transparent 2px 32px), linear-gradient(#57381f, #432a17); }
+  #lookWish[hidden], #lookShelf[hidden] { display: none; }
+  .wsh-card .two.one { grid-template-columns: 1fr; }
   /* 2.4.27 shelf first: the slim strip always, a walnut tab bar, the Catalog (the old list), and walnut Wish List, TV Guide and Earn It */
   #subNav, #app .strip-switch, #app .hdr-full { display: none !important; }
   body.tab-catalog #app .app-count { display: block !important; }
@@ -989,6 +996,11 @@
   #gridWrap .card.has-cover { padding-left: 64px; min-height: 64px; }
   #gridWrap .card-cover { left: 12px; top: 8px; width: 40px; height: 40px; }
   #gridWrap .card-cover.tall { height: 48px; }
+  #gridWrap .card { padding-right: 56px; }
+  #gridWrap .card-actions { opacity: 1; top: 50%; right: 8px; transform: translateY(-50%); }
+  #gridWrap .card-actions .icon-btn.del { width: 44px; height: 44px; border: 0; background: transparent; color: #a04a3a; }
+  #gridWrap .card-actions .icon-btn.del svg { width: 18px; height: 18px; }
+  .btn-del { display: block; width: 100%; margin: 22px 0 6px; border: 1px solid #e3c3bb; border-radius: 8px; background: transparent; color: #b3412e; font: 600 15px var(--font-body); min-height: 48px; cursor: pointer; }
   #gridWrap .card-title { font: 600 15px/1.25 var(--font-body); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 28px; }
   #gridWrap .card-artist { font-size: 13px; }
   #gridWrap .card-format { font-size: 11px; letter-spacing: .1em; }
@@ -1158,7 +1170,9 @@
       <div class="app-count" id="lookCount"></div>
     </div>
   </header>
+  <div class="look-tabs" id="lookTabs" role="tablist" hidden><button type="button" role="tab" id="lookTabShelf" class="on" aria-selected="true" onclick="lookTab('shelf')">The Shelf</button><button type="button" role="tab" id="lookTabWish" aria-selected="false" onclick="lookTab('wish')">Wish List</button></div>
   <div id="lookShelf"><div class="look-msg">Taking the shelf down…</div></div>
+  <div id="lookWish" hidden></div>
   <div class="look-foot">Want your own? <a href="./">Set up a free myShelf</a>.</div>
 </div>
 
@@ -1415,7 +1429,7 @@
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Shelf Order</div><div class="settings-subtitle">Top to bottom in the Shelf view (on this phone)</div></div>
     <div class="so-list" id="soList"></div>
     <div style="display:flex;flex-direction:column;gap:0.3rem;padding:0.6rem 0 0.25rem;border-bottom:1px solid var(--bg-soft)"><div class="settings-title" style="font-size:0.7rem">Updates</div></div>
-    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.30</span></div>
+    <div class="upd-row"><button type="button" onclick="updNow()">Check for Update</button><span id="updLine">myShelf 2.4.32</span></div>
     <div class="share-shelf">
       <div class="share-title">Share My Shelf</div>
       <div class="share-note">A link that shows your shelf to anyone you send it to. They can look but not change anything, and they don't see your notes or plays.</div>
@@ -1551,6 +1565,7 @@
           <label>Notes</label>
           <textarea id="fNotes" placeholder="Edition, condition, anything else…"></textarea>
         </div>
+        <button type="button" class="btn-del" id="btnDelete" onclick="deleteItem(null, editingId)" style="display:none">Delete from My Shelf</button>
       </div>
       <div class="modal-footer">
         <button class="btn-cancel" onclick="closeModal()">Cancel</button>
@@ -1606,7 +1621,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="shelf.js?v=2.4.30"></script>
+<script src="shelf.js?v=2.4.32"></script>
 <script>
 const SUPABASE_URL = 'https://pknnhharadotkdvvkdoh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2Fw-nRJT74bovs1JSTBx_Q_zR-DgCPm';
@@ -2071,7 +2086,7 @@ function renderGrid() {
     <div class="card fmt-${formatClass(it.format)}${it.cover_url ? ' has-cover' : ''}" onclick="editItem('${it.id}')">
       ${it.cover_url ? `<img class="card-cover${['Blu-ray','DVD','VHS','Books'].includes(it.format) ? ' tall' : ''}" src="${esc(it.cover_url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
       <div class="card-actions">
-        <button class="icon-btn del" title="Delete" onclick="deleteItem(event,'${it.id}')">
+        <button class="icon-btn del" title="Delete" aria-label="Delete ${esc(it.title)}" onclick="deleteItem(event,'${it.id}')">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
         </button>
       </div>
@@ -2313,6 +2328,7 @@ function openModal(item=null) {
   editingId = item ? item.id : null;
   setModalTab('single');
   document.getElementById('modalTitle').textContent = item ? 'Edit Item' : 'Add Item';
+  document.getElementById('btnDelete').style.display = item ? '' : 'none';   // 2.4.31: Delete in Edit, never when adding
   document.getElementById('fTitle').value  = item?.title || '';
   document.getElementById('fFormat').value = item?.format || '';
   document.getElementById('fGenre').value  = item?.genre || '';
@@ -2395,11 +2411,13 @@ async function saveItem() {
 }
 
 async function deleteItem(e, id) {
-  e.stopPropagation();
-  if (!confirm('Remove this item from the shelf?')) return;
+  if (e) e.stopPropagation();
+  const it = items.find(i => i.id === id);
+  if (!id || !confirm(`Delete “${it ? it.title : 'this item'}” from My Shelf?`)) return;
   try {
     await sb(`${TABLE}?id=eq.${id}`, { method: 'DELETE', prefer: 'return=minimal', queue: true });
     items = items.filter(i => i.id !== id);
+    if (editingId === id) closeModal();
     renderGrid();
     showToast('Item removed');
   } catch(err) {
@@ -3580,7 +3598,7 @@ document.addEventListener('keydown', e => {
 // ── UPDATES (2.4.15, as in myStereo) ─────────────────────
 // A Home Screen app often wakes an old copy instead of starting fresh: when the site has a newer myShelf
 // (version.txt), say so and reload in place on a tap. Settings › Updates › Check for Update asks right away.
-const APP_VERSION = '2.4.30';
+const APP_VERSION = '2.4.32';
 const UPD = { at: 0, ver: null, shut: null };
 const verNum = s => (String(s || '').match(/(\d+)\.(\d+)\.(\d+)/) || []).slice(1).map(Number);
 const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); if (x.length < 3 || y.length < 3) return false; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
@@ -4163,11 +4181,59 @@ async function startLook(id) {
     const d = res.ok ? await res.json() : null;
     if (!d || !d.found) { el.innerHTML = '<div class="look-msg">This shelf isn’t shared anymore.<br>Ask for a new link.</div>'; return; }
     const n = d.items.length;
-    document.getElementById('lookCount').textContent = `${n} item${n !== 1 ? 's' : ''}`;
+    lookWishes = Array.isArray(d.wishes) ? d.wishes : [];
+    const w = lookWishes.length;
+    document.getElementById('lookCount').textContent = `${n} item${n !== 1 ? 's' : ''}${w ? ` · ${w} wanted` : ''}`;
     ShelfView.show(el, d.items, { owner: false });
+    if (w) {   // 2.4.32 the Wish List rides along: title, maker and format only, and Find It
+      const tabs = document.getElementById('lookTabs');
+      document.getElementById('lookTabShelf').textContent = `The Shelf · ${n}`;
+      document.getElementById('lookTabWish').textContent = `Wish List · ${w}`;
+      tabs.hidden = false;
+      document.documentElement.style.setProperty('--look-hh', document.querySelector('#lookApp header').offsetHeight + 'px');
+      renderLookWish();
+    }
   } catch (e) {
     el.innerHTML = '<div class="look-msg">No signal. Try again when you’re back online.</div>';
   }
+}
+
+// 2.4.32 a shared shelf's Wish List: the same outlines on planks, look only (Find It, nothing else)
+let lookWishes = [], lookPick = null;
+function lookTab(t) {
+  const wish = t === 'wish';
+  document.getElementById('lookShelf').hidden = wish;
+  document.getElementById('lookWish').hidden = !wish;
+  document.getElementById('lookTabShelf').classList.toggle('on', !wish);
+  document.getElementById('lookTabWish').classList.toggle('on', wish);
+  document.getElementById('lookTabShelf').setAttribute('aria-selected', String(!wish));
+  document.getElementById('lookTabWish').setAttribute('aria-selected', String(wish));
+  window.scrollTo(0, 0);
+}
+function pickLookWish(i) { lookPick = lookPick === i ? null : i; renderLookWish(); }
+function renderLookWish() {
+  const fmts = ['Vinyl', 'CD', 'Blu-ray', 'DVD', 'VHS', 'Books'];
+  const groups = {};
+  lookWishes.forEach((w, i) => { const f = fmts.includes(w.format) ? w.format : 'Any format'; (groups[f] = groups[f] || []).push(i); });
+  const per = Math.max(4, Math.floor((Math.min(window.innerWidth || 390, 1100) - 32) / 32));
+  let html = '<p class="wp-note">On the hunt for these. Tap one to find it.</p>';
+  Object.keys(groups).sort((a, b) => (fmts.indexOf(a) + 99) % 99 - (fmts.indexOf(b) + 99) % 99).forEach(f => {
+    const list = groups[f];
+    for (let k = 0; k < list.length; k += per) {
+      const row = list.slice(k, k + per);
+      html += `<div class="wsh-row">${row.map(i => `<button type="button" class="wsh-g${i === lookPick ? ' on' : ''}" aria-label="${esc(lookWishes[i].title)}, wanted" aria-pressed="${i === lookPick}" onclick="pickLookWish(${i})"><span>${esc(lookWishes[i].title)}</span></button>`).join('')}</div>
+        <div class="wp-plank">${k ? '' : `<span class="wp-tag">${esc(f)} · ${list.length}</span>`}</div>`;
+      if (row.includes(lookPick)) {
+        const w = lookWishes[lookPick];
+        html += `<section class="wsh-card" aria-label="${esc(w.title)}">
+          <button type="button" class="x" aria-label="Close" onclick="pickLookWish(${lookPick})">×</button>
+          <div><div class="k">${esc(w.format || 'Any format')} · wanted</div><h3>${esc(w.title)}</h3>${w.artist_director ? `<div class="s">${esc(w.artist_director)}</div>` : ''}</div>
+          <div class="two one"><button type="button" class="go" onclick="findWishOnline(lookWishes[${lookPick}])">Find It</button></div>
+        </section>`;
+      }
+    }
+  });
+  document.getElementById('lookWish').innerHTML = html;
 }
 
 // Keep the app itself on this phone, so it opens with no signal (sw.js)
