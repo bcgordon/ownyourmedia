@@ -251,6 +251,54 @@
       "shot": "/offline/goonies-shots/71555f3a-c3a9-4dbe-9498-97d61b8c70ed-1-105-c.jpeg",
       "device": "Analogue Pocket",
       "location": "Living Room"
+    },
+    {
+      "date": "2026-08-18",
+      "shot": "/offline/goonies-shots/8b585504-ee7b-48d8-9d8c-a2acef4983e2-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Plane"
+    },
+    {
+      "date": "2026-08-21",
+      "shot": "/offline/goonies-shots/209d01eb-d30c-4854-ba84-59cf1d7042c5-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Plane"
+    },
+    {
+      "date": "2026-09-04",
+      "shot": "/offline/goonies-shots/bc926ba6-f8b4-4d87-819b-f4f6ce63c209-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Nook"
+    },
+    {
+      "date": "2026-09-14",
+      "shot": "/offline/goonies-shots/cebf240d-68e5-4f26-8142-9dfddc6fcc79-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Nook"
+    },
+    {
+      "date": "2026-09-27",
+      "shot": "/offline/goonies-shots/3e4c2986-8b27-4440-a3f4-173967ec1f38-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Nook"
+    },
+    {
+      "date": "2026-10-08",
+      "shot": "/offline/goonies-shots/4451382a-ddbc-4ce7-b953-0918acaeef4e-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Car"
+    },
+    {
+      "date": "2026-12-14",
+      "shot": "/offline/goonies-shots/4336d792-47fe-445d-ac49-a891d0d01cb4-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Nook"
+    },
+    {
+      "date": "2026-12-19",
+      "shot": "/offline/goonies-shots/244802e2-c8ef-4877-8ba9-0099985b7ea6.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Nook"
     }
   ]
 }
