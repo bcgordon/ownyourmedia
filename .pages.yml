@@ -1,13 +1,19 @@
-# Pages CMS (https://pagescms.org): the editing screens for ownyourmedia.club. For now, only the Library
-# (offline/shelf.json and offline/covers/). Saving commits straight to main and the site updates in about a minute.
+# Pages CMS (https://pagescms.org): the editing screens for ownyourmedia.club: the Library
+# (offline/shelf.json and offline/covers/) and, since Dec 19, Goonies II (offline/goonies.json and offline/goonies-shots/). Saving commits straight to main and the site updates in about a minute.
 # Right after each save, .github/workflows/shelf.yml fills in any missing covers and takes location data out of
-# uploaded photos. Kept in oym-hq/source/site/live/; edit it there and copy it here.
+# uploaded photos (covers and Goonies II pictures). Kept in oym-hq/source/site/live/; edit it there and copy it here.
 
 media:
   - name: covers
     label: Covers
     input: offline/covers
     output: /offline/covers
+    rename: safe
+    extensions: [jpg, jpeg, png, webp]
+  - name: goonies
+    label: Goonies II pictures
+    input: offline/goonies-shots
+    output: /offline/goonies-shots
     rename: safe
     extensions: [jpg, jpeg, png, webp]
 
@@ -17,10 +23,10 @@ settings:
   commit:
     identity: app
     templates:
-      create: "Library: add {path} (via Pages CMS)"
-      update: "Library: update {path} (via Pages CMS)"
-      delete: "Library: delete {path} (via Pages CMS)"
-      rename: "Library: rename {oldPath} to {newPath} (via Pages CMS)"
+      create: "Add {path} (via Pages CMS)"
+      update: "Update {path} (via Pages CMS)"
+      delete: "Delete {path} (via Pages CMS)"
+      rename: "Rename {oldPath} to {newPath} (via Pages CMS)"
 
 content:
   - name: library
@@ -86,3 +92,38 @@ content:
             type: image
             options:
               media: covers
+  - name: goonies
+    label: Goonies II
+    type: file
+    path: offline/goonies.json
+    format: json
+    fields:
+      - name: runs
+        label: Clears
+        description: "One per time you beat it. Add each new one at the bottom; the page numbers them by date. Shows at ownyourmedia.club/offline/goonies/ (hidden: on /offline/ type the Konami code or tap the seal at the bottom five times)."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{date} · {device}"
+        fields:
+          - name: date
+            label: Date
+            type: date
+            options:
+              format: yyyy-MM-dd
+          - name: shot
+            label: Last screen
+            description: Your picture of the final screen. Location data is taken out and big pictures are shrunk within a few minutes.
+            type: image
+            options:
+              media: goonies
+          - name: device
+            label: Played on
+            type: select
+            options:
+              values: [NES, Analogue Pocket, iPhone, iPad]
+          - name: time
+            label: Time
+            description: "Optional. How long it took, like 1:12:34 or 58:41. The first and latest clears with a time show on the scoreboard."
+            type: string

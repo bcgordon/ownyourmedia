@@ -568,6 +568,23 @@ h1{font-weight:700}
   </section>
 
   <p class="shelfnote">Keep track of your own shelf with <a href="/myshelf/">myShelf</a>, free.</p>
+<script>// The way into /offline/goonies/ from /offline/ (Dec 19, BC): the Konami code on a keyboard, or five quick taps on the
+// crew seal in the footer. Listens on the document, because this runs before the footer is on the page.
+(function () {
+  var go = function () { location.href = '/offline/goonies/'; };
+  var code = 'arrowup arrowup arrowdown arrowdown arrowleft arrowright arrowleft arrowright b a', keys = [];
+  document.addEventListener('keydown', function (e) {
+    keys.push((e.key || '').toLowerCase()); if (keys.length > 10) keys.shift();
+    if (keys.join(' ') === code) { keys = []; go(); }
+  });
+  var taps = [];
+  document.addEventListener('click', function (e) {
+    if (!e.target.matches || !e.target.matches('footer.end > img')) return;
+    var now = Date.now(); taps = taps.filter(function (t) { return now - t < 2500; }); taps.push(now);
+    if (taps.length >= 5) go();
+  });
+})();
+</script>
 
 </main>
 <div class="stripes" style="margin-top:64px" aria-hidden="true"></div>
