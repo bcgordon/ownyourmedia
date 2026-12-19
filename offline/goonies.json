@@ -191,6 +191,66 @@
       "shot": "/offline/goonies-shots/7c30500b-75d9-46be-85cd-42b8d6974346-1-105-c.jpeg",
       "device": "Analogue Pocket",
       "location": "Living Room"
+    },
+    {
+      "date": "2026-05-11",
+      "shot": "/offline/goonies-shots/3d964afc-c193-401b-9d22-f51ba10524bc-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Nook"
+    },
+    {
+      "date": "2026-05-17",
+      "shot": "/offline/goonies-shots/df3b2471-386f-46d9-a523-8452c7dc7982-1-105-c.jpeg",
+      "device": "NES",
+      "location": "Basement"
+    },
+    {
+      "date": "2026-06-02",
+      "shot": "/offline/goonies-shots/2000e23d-5e17-44af-8377-cef32a457532-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Nook"
+    },
+    {
+      "date": "2026-06-13",
+      "shot": "/offline/goonies-shots/9a5847b2-bb92-4992-a1e5-409d1fdc8354-1-105-c.jpeg",
+      "device": "NES",
+      "location": "Basement"
+    },
+    {
+      "date": "2026-06-20",
+      "shot": "/offline/goonies-shots/776d6ebe-c998-4d73-89e3-5bb46868a953-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Living Room"
+    },
+    {
+      "date": "2026-06-29",
+      "shot": "/offline/goonies-shots/d26bf5ef-0092-4576-bac5-7d898a8dfe84-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Living Room"
+    },
+    {
+      "date": "2026-07-13",
+      "shot": "/offline/goonies-shots/1ed7c8fe-60d5-41a7-8e01-6a5659cc6ddb-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Nook"
+    },
+    {
+      "date": "2026-07-26",
+      "shot": "/offline/goonies-shots/cd6de555-9a46-4429-9492-9b817c5ce610-1-105-c.jpeg",
+      "device": "NES",
+      "location": "Basement"
+    },
+    {
+      "date": "2026-08-06",
+      "shot": "/offline/goonies-shots/be6bda9e-ac21-4658-a31c-e65b4793ceeb-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Nook"
+    },
+    {
+      "date": "2026-08-07",
+      "shot": "/offline/goonies-shots/71555f3a-c3a9-4dbe-9498-97d61b8c70ed-1-105-c.jpeg",
+      "device": "Analogue Pocket",
+      "location": "Living Room"
     }
   ]
 }
