@@ -13,6 +13,7 @@ copy at .github/scripts/fetch_covers.py; keep the two the same).
 - A pick whose "cover" file already exists is left alone, so a manual cover (a file BC put in offline/covers/)
   always wins. Every cover file with photo metadata (a phone photo's location) is re-saved without it, turned
   upright first, and shrunk to 1200px on the long side if it's bigger.
+- The Goonies II pictures in offline/goonies-shots/ (Dec 19) get the same cleanup, and any over 1200px is shrunk.
 - Nothing found: the pick keeps no cover and the page draws a typed one. Say so and add one by hand.
 Needs Pillow. Standard library otherwise.
 """
@@ -75,6 +76,21 @@ def save(raw, path):
     clean = Image.new('RGB', im.size); clean.paste(im)   # a fresh image carries no metadata
     clean.save(path, 'WEBP', quality=84)
 
+def clean_dir(d, name, shrink_all=False):
+    if not os.path.isdir(d): return
+    for f in sorted(os.listdir(d)):
+        fp = os.path.join(d, f)
+        try:
+            with Image.open(fp) as im:
+                meta = bool(im.info.get('exif') or im.getexif()); big = max(im.size) > 1200
+            if meta or (shrink_all and big):
+                with Image.open(fp) as im:
+                    im.load(); c = ImageOps.exif_transpose(im).convert('RGB')   # keep it upright once the rotation tag is gone
+                c.thumbnail((1200, 1200)); n = Image.new('RGB', c.size); n.paste(c)
+                n.save(fp, quality=88); print(f"CLEANED  {name}/{f} ({', '.join(w for w, on in (('photo metadata removed', meta), ('shrunk', big)) if on)})")
+        except Exception:
+            print(f"SKIPPED  {name}/{f} (not an image)")
+
 def main():
     args = sys.argv[1:]
     if not args: print(__doc__); sys.exit(2)
@@ -92,18 +108,9 @@ def main():
             print(f"NONE     {p.get('shelf')}: {p.get('title')} (typed cover until you add one)"); continue
         f = slug(p) + '.webp'; save(raw, os.path.join(cd, f)); p['cover'] = '/offline/covers/' + f; changed = True
         print(f"FETCHED  {p.get('shelf')}: {p.get('title')} -> covers/{f}"); time.sleep(1.5)
-    for f in sorted(os.listdir(cd)):
-        fp = os.path.join(cd, f)
-        try:
-            with Image.open(fp) as im:
-                meta = bool(im.info.get('exif') or im.getexif())
-            if meta:
-                with Image.open(fp) as im:
-                    im.load(); c = ImageOps.exif_transpose(im).convert('RGB')   # keep it upright once the rotation tag is gone
-                c.thumbnail((1200, 1200)); n = Image.new('RGB', c.size); n.paste(c)
-                n.save(fp, quality=88); print(f"CLEANED  covers/{f} (photo metadata removed)")
-        except Exception:
-            print(f"SKIPPED  covers/{f} (not an image)")
+    clean_dir(cd, 'covers')
+    # The Goonies II pictures (Dec 19): same cleanup, and any picture over 1200px is shrunk so the wall stays light.
+    clean_dir(os.path.join(live, 'offline', 'goonies-shots'), 'goonies-shots', shrink_all=True)
     if changed:
         json.dump(data, open(sp, 'w'), ensure_ascii=False, indent=2); open(sp, 'a').write('\n')
 
