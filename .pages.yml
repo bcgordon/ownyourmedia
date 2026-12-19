@@ -128,7 +128,7 @@ content:
             description: Optional. Where you played it.
             type: select
             options:
-              values: [Living Room, Nook, Car, Plane, Train, Remote Location]
+              values: [Living Room, Nook, Basement, Car, Plane, Train, Remote Location]
           - name: time
             label: Time
             description: "Optional. How long it took, like 1:12:34 or 58:41. The first and latest clears with a time show on the scoreboard."
