@@ -105,7 +105,7 @@ content:
         list:
           collapsible:
             collapsed: true
-            summary: "{date} · {device}"
+            summary: "{date} · {device} · {location}"
         fields:
           - name: date
             label: Date
@@ -123,6 +123,12 @@ content:
             type: select
             options:
               values: [NES, Analogue Pocket, iPhone, iPad]
+          - name: location
+            label: Where
+            description: Optional. Where you played it.
+            type: select
+            options:
+              values: [Living Room, Nook, Car, Plane, Train, Remote Location]
           - name: time
             label: Time
             description: "Optional. How long it took, like 1:12:34 or 58:41. The first and latest clears with a time show on the scoreboard."

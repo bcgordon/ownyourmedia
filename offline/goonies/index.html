@@ -391,6 +391,7 @@ h1{font-weight:700}
 .g-togo{font-size:12px;color:#B9B1A2;line-height:1.8}
 .g-togo b{color:#F4EDE0;font-weight:400}
 .g-dev{margin-top:16px;font-size:10px;line-height:1.8;color:#B9B1A2}
+.g-dev+.g-dev{margin-top:6px}
 .g-dev:empty{display:none}
 .g-pips{display:grid;grid-template-columns:repeat(26,1fr);gap:4px;margin-top:20px}
 .g-pips i{aspect-ratio:1;background:#2E2B27}
@@ -438,6 +439,7 @@ h1{font-weight:700}
   <section class="g-tv" aria-label="Scoreboard">
     <div class="g-row"><div class="g-clears">CLEARS <b id="gDone">0</b>/52</div><div class="g-togo" id="gTogo"></div></div>
     <div class="g-dev" id="gDev"></div>
+    <div class="g-dev" id="gPlace"></div>
     <div class="g-pips" id="gPips" aria-hidden="true"></div>
     <div class="g-times" id="gTimes" hidden>
       <div class="g-t first">FIRST CLEAR<span class="g-clock" id="gT1"></span><span id="gD1"></span></div>
@@ -457,7 +459,7 @@ h1{font-weight:700}
 <div class="foot-stripes" role="presentation"></div>
 
 <script>// /offline/goonies/ (Dec 19, BC): 52 Times Through. Reads /offline/goonies.json (kept in Pages CMS: date, shot, device,
-// and a time when BC has one). Everything from the file is drawn as plain text; shots load only from this site.
+// location, and a time when BC has one). Everything from the file is drawn as plain text; shots load only from this site.
 (function () {
   var GOAL = 52, YEAR = 2026;
   var MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -475,7 +477,7 @@ h1{font-weight:700}
     var runs = (Array.isArray(list) ? list : []).map(function (r) {
       r = r || {};
       var t = String(r.time || '').trim();
-      return { date: iso(r.date), shot: shotOK(r.shot), device: String(r.device || '').trim(), time: secs(t) != null ? t : '' };
+      return { date: iso(r.date), shot: shotOK(r.shot), device: String(r.device || '').trim(), place: String(r.location || '').trim(), time: secs(t) != null ? t : '' };
     }).filter(function (r) { return r.date; });
     runs.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     runs.forEach(function (r, i) { r.n = i + 1; });
@@ -488,10 +490,11 @@ h1{font-weight:700}
     if (left) { togo.append(el('b', '', left), ' TO GO'); } else { togo.append(el('b', '', 'GOAL!'), ' ALL 52'); }
     if (left && days > 0) { togo.append(el('br'), el('b', '', days), ' DAY' + (days === 1 ? '' : 'S') + ' LEFT IN ' + YEAR); }
 
-    var tally = {};
-    runs.forEach(function (r) { if (r.device) tally[r.device] = (tally[r.device] || 0) + 1; });
-    $('gDev').textContent = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; })
-      .map(function (k) { return k.toUpperCase() + ' ' + tally[k]; }).join('  ·  ');
+    function tally(key) {
+      var t = {}; runs.forEach(function (r) { if (r[key]) t[r[key]] = (t[r[key]] || 0) + 1; });
+      return Object.keys(t).sort(function (a, b) { return t[b] - t[a]; }).map(function (k) { return (k.toUpperCase() + ' ' + t[k]).replace(/ /g, '\u00a0'); }).join('\u00a0·  ');
+    }
+    $('gDev').textContent = tally('device'); $('gPlace').textContent = tally('place');
 
     var pips = $('gPips'); pips.textContent = '';
     for (var k = 1; k <= GOAL; k++) pips.appendChild(el('i', k <= done ? 'on' : k === done + 1 ? 'next' : ''));
@@ -517,7 +520,7 @@ h1{font-weight:700}
         if (r.shot) { var im = el('img'); im.src = r.shot; im.alt = 'The last screen, clear #' + r.n; im.loading = 'lazy'; b.appendChild(im); }
         else b.appendChild(el('div', 'g-slot', '★'));
         var row = el('div', 'g-n'); row.append(el('b', '', '#' + pad(r.n)), el('span', '', nice(r.date)));
-        b.append(row, el('span', 'g-clk', [r.device, r.time].filter(Boolean).join(' · ')));
+        b.append(row, el('span', 'g-clk', [r.device, r.place, r.time].filter(Boolean).join(' · ')));
         b.addEventListener('click', show.bind(null, r));
         li.appendChild(b);
       } else {
@@ -533,7 +536,7 @@ h1{font-weight:700}
   function show(r) {
     var im = $('gBigImg'); im.hidden = !r.shot; if (r.shot) { im.src = r.shot; im.alt = 'The last screen, clear #' + r.n; }
     $('gBigN').textContent = 'CLEAR #' + pad(r.n) + (r.time ? ' · ' + r.time : '');
-    $('gBigD').textContent = longDate(r.date) + (r.device ? ' · ' + r.device : '');
+    $('gBigD').textContent = [longDate(r.date), r.device, r.place].filter(Boolean).join(' · ');
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
   $('gX').addEventListener('click', function () { dlg.close(); });
