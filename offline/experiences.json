@@ -66,6 +66,14 @@
       "note": "A fun take on the classic Christmas Carol story. It's become an annual tradition.",
       "cover_type": "Movie",
       "cover": "/offline/covers/the-man-who-invented-christmas-movie.webp"
+    },
+    {
+      "date": "2026-12-16",
+      "kind": "Cocktail Hour",
+      "title": "Cocktails with Jeff",
+      "with": [],
+      "where": "W.A. Frost",
+      "note": "He had a white negroni. I had a solid old fashioned."
     }
   ]
 }
