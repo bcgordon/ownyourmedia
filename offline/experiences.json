@@ -29,6 +29,10 @@
     {
       "name": "Cocktail Hour",
       "plural": "Cocktail Hours"
+    },
+    {
+      "name": "Television Show",
+      "plural": "Television Shows"
     }
   ],
   "years": [
