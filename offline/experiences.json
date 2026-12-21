@@ -1,6 +1,7 @@
 {
   "_how": "Edit in Pages CMS (Experiences), or by hand. intro is the line under the title. kinds is your own list (name, and plural for the totals): add, rename or remove any; a kind typed on an entry that isn't in the list still counts, and a kind with no entries that year doesn't show. years: a short label for a year's button (like practice) and a note under its list. entries: date (YYYY-MM-DD), kind, title, with (first names), where (never an address), note (one line), photo (optional, in offline/experiences-photos/), cover_type (optional: Movie, TV show or Album), by (albums: the artist), cover (found for you when cover_type is set; your own upload wins), shelf (optional: a Library title, to show its cover and link to it). Kinds match whatever the capitals.",
   "intro": "The offline things I do with other people, from dinners and movie nights to board games and cocktail hours.",
+  "count": {},
   "kinds": [
     {
       "name": "Dinner",
@@ -76,6 +77,16 @@
       ],
       "where": "W.A. Frost",
       "note": "He had a white negroni. I had a solid old fashioned."
+    },
+    {
+      "date": "2026-12-18",
+      "kind": "Cocktail Party",
+      "title": "Runaway Anchor Cocktail Party",
+      "with": [
+        "The 5 Families"
+      ],
+      "where": "Benjamin and Kirsten's House",
+      "note": "All ten members of the Five Families were in attendance. With amazing food and snacks. And a custom menu built from bottles in their liquor cabinet. The Godfather was the hit of the night, alongside my latest invention \"Terese's Inkwell\", a kraken based cocktail."
     }
   ]
 }
