@@ -37,6 +37,13 @@ jobs:
             if pdftotext "$f" - | grep -Eiq '@runawayanchor\.com'; then echo "::error::$f has a Runaway Anchor email address."; bad=1; fi
           done < <(find . -name '*.pdf' -not -path './.git/*')
           exit $bad
+      - name: Pages CMS settings, workflows and JSON files parse
+        run: |
+          # Dec 22: a colon in an unquoted .pages.yml line broke every Pages CMS screen. Catch that before merging.
+          ruby -ryaml -e 'ARGV.each { |f| YAML.load_file(f) }' .pages.yml .github/workflows/*.yml || { echo "::error::A YAML file above doesn't parse."; exit 1; }
+          bad=0
+          for f in $(git ls-files '*.json' '*.webmanifest'); do python3 -m json.tool "$f" >/dev/null 2>&1 || { echo "::error::$f isn't valid JSON"; bad=1; }; done
+          exit $bad
   tape-server:
     name: Tape server tests
     runs-on: ubuntu-latest

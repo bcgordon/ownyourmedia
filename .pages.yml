@@ -241,7 +241,7 @@ content:
             type: string
           - name: cover
             label: Cover
-            description: Leave empty and one is found for you. Your own image always wins: to swap a found one, upload yours here.
+            description: "Leave empty and one is found for you. Your own image always wins: to swap a found one, upload yours here."
             type: image
             options:
               media: covers
