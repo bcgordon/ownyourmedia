@@ -14,6 +14,7 @@ copy at .github/scripts/fetch_covers.py; keep the two the same).
   always wins. Every cover file with photo metadata (a phone photo's location) is re-saved without it, turned
   upright first, and shrunk to 1200px on the long side if it's bigger.
 - The Goonies II pictures in offline/goonies-shots/ (Dec 19) get the same cleanup, and any over 1200px is shrunk.
+- So do the My Offline Experiences photos in offline/experiences-photos/ (Dec 21).
 - Nothing found: the pick keeps no cover and the page draws a typed one. Say so and add one by hand.
 Needs Pillow. Standard library otherwise.
 """
@@ -111,6 +112,8 @@ def main():
     clean_dir(cd, 'covers')
     # The Goonies II pictures (Dec 19): same cleanup, and any picture over 1200px is shrunk so the wall stays light.
     clean_dir(os.path.join(live, 'offline', 'goonies-shots'), 'goonies-shots', shrink_all=True)
+    # My Offline Experiences photos (Dec 21): the same.
+    clean_dir(os.path.join(live, 'offline', 'experiences-photos'), 'experiences-photos', shrink_all=True)
     if changed:
         json.dump(data, open(sp, 'w'), ensure_ascii=False, indent=2); open(sp, 'a').write('\n')
 
