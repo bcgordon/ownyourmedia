@@ -1,7 +1,8 @@
 # Pages CMS (https://pagescms.org): the editing screens for ownyourmedia.club: the Library
-# (offline/shelf.json and offline/covers/) and, since Dec 19, Goonies II (offline/goonies.json and offline/goonies-shots/). Saving commits straight to main and the site updates in about a minute.
+# (offline/shelf.json and offline/covers/), since Dec 19 Goonies II (offline/goonies.json and offline/goonies-shots/), and since
+# Dec 21 My Offline Experiences (offline/experiences.json and offline/experiences-photos/). Saving commits straight to main and the site updates in about a minute.
 # Right after each save, .github/workflows/shelf.yml fills in any missing covers and takes location data out of
-# uploaded photos (covers and Goonies II pictures). Kept in oym-hq/source/site/live/; edit it there and copy it here.
+# uploaded photos (covers, Goonies II pictures and Experiences photos). Kept in oym-hq/source/site/live/; edit it there and copy it here.
 
 media:
   - name: covers
@@ -14,6 +15,12 @@ media:
     label: Goonies II pictures
     input: offline/goonies-shots
     output: /offline/goonies-shots
+    rename: safe
+    extensions: [jpg, jpeg, png, webp]
+  - name: experiences
+    label: Experiences photos
+    input: offline/experiences-photos
+    output: /offline/experiences-photos
     rename: safe
     extensions: [jpg, jpeg, png, webp]
 
@@ -132,4 +139,97 @@ content:
           - name: time
             label: Time
             description: "Optional. How long it took, like 1:12:34 or 58:41. The first and latest clears with a time show on the scoreboard."
+            type: string
+  - name: experiences
+    label: My Offline Experiences
+    type: file
+    path: offline/experiences.json
+    format: json
+    fields:
+      - name: intro
+        label: Intro
+        description: The line under the title on ownyourmedia.club/offline/experiences/.
+        type: text
+      - name: kinds
+        label: Kinds
+        description: "Your list, in the order the totals show them. Add, rename or remove any. Plural is the word under a total (Dinners). A kind typed on an entry that isn't here still counts; a kind with no entries that year doesn't show."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{name}"
+        fields:
+          - name: name
+            label: Name
+            description: As you'll type it on an entry, e.g. Dinner.
+            type: string
+          - name: plural
+            label: Plural
+            description: For the totals, e.g. Dinners.
+            type: string
+      - name: years
+        label: Years
+        description: "Optional. A short label on a year's button (like practice) and a note under its list."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{year} · {label}"
+        fields:
+          - name: year
+            label: Year
+            type: number
+            options:
+              min: 2026
+              max: 2100
+          - name: label
+            label: Label
+            type: string
+          - name: note
+            label: Note
+            type: text
+      - name: entries
+        label: Entries
+        description: "One per time out. Add new ones anywhere; the page sorts them by date, newest first, and adds up the totals for you."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{date} · {kind} · {title}"
+        fields:
+          - name: date
+            label: Date
+            type: date
+            options:
+              format: yyyy-MM-dd
+          - name: kind
+            label: Kind
+            description: One of your kinds (Dinner, Movie night, Show, Game night, Outing, Hobby…) or a new one.
+            type: string
+          - name: title
+            label: Title
+            description: Short, e.g. Wingspan, badly. For a movie night, the movie.
+            type: string
+          - name: with
+            label: With
+            description: First names only, one per line.
+            type: string
+            list: true
+          - name: where
+            label: Where
+            description: "A place's name, or \"Dana's place\". Never an address."
+            type: string
+          - name: note
+            label: Note
+            description: Optional. Your one line.
+            type: text
+          - name: photo
+            label: Photo
+            description: Optional; most entries won't have one. Location data is taken out and big photos are shrunk within a few minutes, but the original upload stays in the site's history, so skip photos that show where someone lives.
+            type: image
+            options:
+              media: experiences
+          - name: shelf
+            label: On the shelf
+            description: Optional. The title of a book, record or movie in your Library, exactly as it is there, to show its cover.
             type: string

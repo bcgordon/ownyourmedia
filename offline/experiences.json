@@ -1,0 +1,16 @@
+{
+  "_how": "Edit in Pages CMS (Experiences), or by hand. intro is the line under the title. kinds is your own list (name, and plural for the totals): add, rename or remove any; a kind typed on an entry that isn't in the list still counts, and a kind with no entries that year doesn't show. years: a short label for a year's button (like practice) and a note under its list. entries: date (YYYY-MM-DD), kind, title, with (first names), where (never an address), note (one line), photo (optional, in offline/experiences-photos/), shelf (optional: a Library title, to show its cover).",
+  "intro": "The offline things I do with other people, from dinners to movie nights.",
+  "kinds": [
+    {"name": "Dinner", "plural": "Dinners"},
+    {"name": "Movie night", "plural": "Movie nights"},
+    {"name": "Show", "plural": "Shows"},
+    {"name": "Game night", "plural": "Game nights"},
+    {"name": "Outing", "plural": "Outings"},
+    {"name": "Hobby", "plural": "Hobbies"}
+  ],
+  "years": [
+    {"year": 2026, "label": "practice", "note": "Practice run: the last days of 2026 and the holiday break."}
+  ],
+  "entries": []
+}
