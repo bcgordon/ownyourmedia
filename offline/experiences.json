@@ -25,6 +25,10 @@
     {
       "name": "Hobby",
       "plural": "Hobbies"
+    },
+    {
+      "name": "Cocktail Hour",
+      "plural": "Cocktail Hours"
     }
   ],
   "years": [
