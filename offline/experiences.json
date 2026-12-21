@@ -52,7 +52,8 @@
       ],
       "where": "Home",
       "note": "A holiday classic we never fail to miss. Snow, Snow, Snow, Snow, SNOW!!",
-      "cover_type": "Movie"
+      "cover_type": "Movie",
+      "cover": "/offline/covers/white-christmas-movie.webp"
     },
     {
       "date": "2026-12-12",
@@ -63,7 +64,8 @@
       ],
       "where": "Home",
       "note": "A fun take on the classic Christmas Carol story. It's become an annual tradition.",
-      "cover_type": "Movie"
+      "cover_type": "Movie",
+      "cover": "/offline/covers/the-man-who-invented-christmas-movie.webp"
     }
   ]
 }
