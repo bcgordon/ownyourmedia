@@ -70,8 +70,10 @@
     {
       "date": "2026-12-16",
       "kind": "Cocktail Hour",
-      "title": "Cocktails with Jeff",
-      "with": [],
+      "title": "Cocktails",
+      "with": [
+        "Jeff"
+      ],
       "where": "W.A. Frost",
       "note": "He had a white negroni. I had a solid old fashioned."
     }
