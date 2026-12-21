@@ -150,6 +150,19 @@ content:
         label: Intro
         description: The line under the title on ownyourmedia.club/offline/experiences/.
         type: text
+      - name: count
+        label: Count word
+        description: "The word for every experience, in the totals and next to each month. Leave both empty for times together."
+        type: object
+        fields:
+          - name: one
+            label: One
+            description: "For a count of 1, like time together."
+            type: string
+          - name: many
+            label: Many
+            description: "For any other count, like times together."
+            type: string
       - name: kinds
         label: Kinds
         description: "Your list, in the order the totals show them. Add, rename or remove any. Plural is the word under a total (Dinners). A kind typed on an entry that isn't here still counts; a kind with no entries that year doesn't show."

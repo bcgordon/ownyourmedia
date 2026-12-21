@@ -594,6 +594,9 @@ h1{font-weight:700}
   function start(D, shelf) {
     D = D && typeof D === 'object' ? D : {};
     if (str(D.intro)) $('yIntro').textContent = str(D.intro);
+    // the count word (Dec 22): BC sets it in Pages CMS (count: one / many); "times together" until then
+    var cw = D.count && typeof D.count === 'object' ? D.count : {}, many = str(cw.many) || 'times together', one = str(cw.one) || (str(cw.many) ? many : 'time together');
+    var Many = many.charAt(0).toUpperCase() + many.slice(1);
     var kinds = (Array.isArray(D.kinds) ? D.kinds : []).map(function (k) { k = k || {}; return { name: str(k.name), plural: str(k.plural) }; }).filter(function (k) { return k.name; });
     var yinfo = {}; (Array.isArray(D.years) ? D.years : []).forEach(function (y) { y = y || {}; var n = str(y.year); if (/^\d{4}$/.test(n)) yinfo[n] = { label: str(y.label), note: str(y.note) }; });
     var picks = {}; (shelf && Array.isArray(shelf.picks) ? shelf.picks : []).forEach(function (p) { if (p && p.title) picks[str(p.title).toLowerCase()] = p; });
@@ -616,13 +619,13 @@ h1{font-weight:700}
         b.type = 'button'; b.dataset.y = v; b.setAttribute('aria-pressed', String(v === y)); bar.append(b);
       });
       bar.hidden = years.length < 2;
-      // the totals: BC's kinds in his order, then any other kind used, then times out and places; the people bar
+      // the totals: BC's kinds in BC's order, then any other kind used, then the count word (times together) and places; the people bar
       var n = {}, ppl = {}, at = {};
       L.forEach(function (x) { if (x.k) n[x.k] = (n[x.k] || 0) + 1; x.w.forEach(function (p) { ppl[p.toLowerCase()] = 1; }); if (x.at) at[x.at.toLowerCase()] = 1; });
       var cells = [];
       kinds.forEach(function (k) { if (n[k.name]) cells.push([k.plural || k.name, n[k.name]]); });
       Object.keys(n).forEach(function (k) { if (!kinds.some(function (q) { return q.name === k; })) cells.push([k, n[k]]); });
-      cells.push(['Times out', L.length], ['Places', Object.keys(at).length]);
+      cells.push([Many, L.length], ['Places', Object.keys(at).length]);
       var tot = $('yTot'); tot.textContent = ''; tot.hidden = !L.length;
       tot.style.setProperty('--cols', cells.length <= 6 ? 3 : 4);
       cells.forEach(function (c) { var d = el('div'); d.append(el('b', '', c[1]), el('span', '', c[0])); tot.append(d); });
@@ -633,7 +636,7 @@ h1{font-weight:700}
       var by = {}; L.forEach(function (x) { var m = +x.d.slice(5, 7) - 1; (by[m] = by[m] || []).push(x); });
       Object.keys(by).sort(function (a, b) { return b - a; }).forEach(function (m) {
         var h = el('h2', 'ymonth', MON[m] + ' ' + y), c = by[m].length;
-        h.append(el('small', '', c + (c === 1 ? ' time out' : ' times out'))); list.append(h);
+        h.append(el('small', '', c + ' ' + (c === 1 ? one : many))); list.append(h);
         by[m].forEach(function (x) {
           var dt = new Date(x.d + 'T12:00:00'), a = el('article', 'yent'), day = el('div', 'yday'), body = el('div');
           day.append(el('b', '', dt.getDate()), el('span', '', dt.toLocaleDateString('en-US', { weekday: 'short' })));
