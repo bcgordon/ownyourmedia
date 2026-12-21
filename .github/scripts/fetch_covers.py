@@ -15,6 +15,8 @@ copy at .github/scripts/fetch_covers.py; keep the two the same).
   upright first, and shrunk to 1200px on the long side if it's bigger.
 - The Goonies II pictures in offline/goonies-shots/ (Dec 19) get the same cleanup, and any over 1200px is shrunk.
 - So do the My Offline Experiences photos in offline/experiences-photos/ (Dec 21).
+- My Offline Experiences entries with Cover art set (Movie, TV show or Album) and no cover file yet get one the same way
+  (Dec 22), saved as offline/covers/<title>-<movie|tv-show|album>.webp and written into the entry's "cover".
 - Nothing found: the pick keeps no cover and the page draws a typed one. Say so and add one by hand.
 Needs Pillow. Standard library otherwise.
 """
@@ -55,9 +57,11 @@ def vinyl(p):
     for x in res:
         if x.get('artworkUrl100'): return get(x['artworkUrl100'].replace('100x100bb', '600x600bb'))
 
-def movie(p):
+def movie(p, tv_first=False):
     W = 'https://en.wikipedia.org/w/api.php?'
-    for t in [f"{p['title']} ({p.get('year')} film)", f"{p['title']} (film)", f"{p['title']} (TV series)", f"{p['title']} ({p.get('year')} TV series)", p['title']]:
+    tries = [f"{p['title']} ({p.get('year')} film)", f"{p['title']} (film)", f"{p['title']} (TV series)", f"{p['title']} ({p.get('year')} TV series)", p['title']]
+    if tv_first: tries = [f"{p['title']} (TV series)", f"{p['title']} (American TV series)", f"{p['title']} (British TV series)", p['title'], f"{p['title']} (film)"]
+    for t in tries:
         d = js(W + urllib.parse.urlencode({'action': 'parse', 'page': t, 'prop': 'wikitext', 'section': 0, 'format': 'json', 'redirects': 1}))
         w = ((d or {}).get('parse') or {}).get('wikitext', {}).get('*', '')
         if 'Infobox film' not in w and 'Infobox television' not in w: time.sleep(2); continue
@@ -68,6 +72,10 @@ def movie(p):
         for pg in q.get('query', {}).get('pages', {}).values():
             for ii in pg.get('imageinfo', []): return get(ii.get('thumburl') or ii['url'])
         return None
+
+def tv(p):
+    # a TV show: look for the series page first, then the same tries as a movie
+    return movie({**p, 'title': p['title'], 'year': p.get('year')}, tv_first=True)
 
 FIND = {'books': book, 'music': vinyl, 'vinyl': vinyl, 'movies': movie}   # 'vinyl' is the old name for music
 
@@ -112,6 +120,23 @@ def main():
     clean_dir(cd, 'covers')
     # The Goonies II pictures (Dec 19): same cleanup, and any picture over 1200px is shrunk so the wall stays light.
     clean_dir(os.path.join(live, 'offline', 'goonies-shots'), 'goonies-shots', shrink_all=True)
+    # My Offline Experiences (Dec 22): a cover for each entry with Cover art set and no cover file yet. Your own upload wins.
+    ep = os.path.join(live, 'offline', 'experiences.json')
+    if os.path.exists(ep):
+        ex = json.load(open(ep)); ex_changed = False
+        for e in ex.get('entries', []) if isinstance(ex, dict) else []:
+            kind = str(e.get('cover_type') or '').strip().lower(); title = str(e.get('title') or '').strip()
+            find = {'movie': movie, 'tv show': tv, 'album': vinyl}.get(kind)
+            f = os.path.basename(str(e.get('cover') or ''))
+            if not find or not title or (f and os.path.exists(os.path.join(cd, f))): continue
+            raw = find({'title': title, 'by': str(e.get('by') or '').strip(), 'year': None})
+            if not raw:
+                print(f"NONE     experiences: {title} ({kind}; typed cover until you add one)"); continue
+            f = slug({'title': title, 'year': kind}) + '.webp'; save(raw, os.path.join(cd, f))
+            e['cover'] = '/offline/covers/' + f; ex_changed = True
+            print(f"FETCHED  experiences: {title} -> covers/{f}"); time.sleep(1.5)
+        if ex_changed:
+            json.dump(ex, open(ep, 'w'), ensure_ascii=False, indent=2); open(ep, 'a').write('\n')
     # My Offline Experiences photos (Dec 21): the same.
     clean_dir(os.path.join(live, 'offline', 'experiences-photos'), 'experiences-photos', shrink_all=True)
     if changed:

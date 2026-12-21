@@ -229,7 +229,23 @@ content:
             type: image
             options:
               media: experiences
+          - name: cover_type
+            label: Cover art
+            description: "Movie, TV show or Album to show its cover (leave empty for none). The cover is found for you within a few minutes of saving, from the Title."
+            type: select
+            options:
+              values: [Movie, TV show, Album]
+          - name: by
+            label: By
+            description: Albums only. The artist, so the right album is found.
+            type: string
+          - name: cover
+            label: Cover
+            description: Leave empty and one is found for you. Your own image always wins: to swap a found one, upload yours here.
+            type: image
+            options:
+              media: covers
           - name: shelf
             label: On the shelf
-            description: Optional. The title of a book, record or movie in your Library, exactly as it is there, to show its cover.
+            description: Optional. The title of a book, record or movie in your Library, exactly as it is there, to show its cover and a link to it.
             type: string

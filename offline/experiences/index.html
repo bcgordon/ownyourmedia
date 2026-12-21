@@ -556,13 +556,20 @@ h1{font-weight:700}
 .ywhere{display:block;margin-top:3px;font:400 14px/1.3 var(--tw);color:var(--muted)}
 .yent p.yn{margin:8px 0 0;font-size:18px;line-height:1.5}
 .yshelf{display:inline-flex;align-items:center;gap:10px;margin-top:10px;font-size:15px}
-.yshelf img{width:34px;height:auto;box-shadow:0 3px 6px rgba(0,0,0,.2);border-radius:2px}
 .ypic{margin:16px 0 4px;max-width:340px;transform:rotate(-1.5deg);position:relative}
 .ypic img{display:block;width:100%;height:auto;border:8px solid #fff;box-shadow:0 8px 16px rgba(0,0,0,.18)}
 .ypic::before{content:"";position:absolute;left:50%;top:-10px;width:80px;height:22px;margin-left:-40px;transform:rotate(4deg);background:rgba(226,163,59,.55);z-index:1}
 .yempty{margin:40px 0 0;text-align:center;font-size:18px;color:var(--muted)}
 .ynote{margin:40px 0 0;text-align:center;font-size:16px;color:var(--muted)}
-@media (max-width:640px){.ytot div{padding:12px 4px 10px}.ytot b{font-size:28px}.ytot span{font-size:9.5px;letter-spacing:.08em}.ytot .ppl b{font-size:24px}.ytot .ppl span{font-size:11px}.yent{grid-template-columns:56px minmax(0,1fr);gap:14px}.yday b{font-size:30px}.yent h3{font-size:22px}}</style>
+@media (max-width:640px){.ytot div{padding:12px 4px 10px}.ytot b{font-size:28px}.ytot span{font-size:9.5px;letter-spacing:.08em}.ytot .ppl b{font-size:24px}.ytot .ppl span{font-size:11px}.yent{grid-template-columns:56px minmax(0,1fr);gap:14px}.yday b{font-size:30px}.yent h3{font-size:22px}}
+.ycov{float:right;width:96px;aspect-ratio:2/3;margin:2px 0 10px 18px;box-shadow:0 6px 14px rgba(0,0,0,.2);border-radius:3px;overflow:hidden;background:#ddd}
+.ycov.sq{aspect-ratio:1}
+.ycov img{display:block;width:100%;height:100%;object-fit:cover}
+.ycov.typed{display:flex;flex-direction:column;justify-content:flex-end;padding:10px 8px;background:var(--pen);color:#FAF5E9}
+.ycov.typed b{font:700 13px/1.15 var(--tw)}
+.ycov.typed span{margin-top:4px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.yent>div:last-child::after{content:"";display:block;clear:both}
+@media (max-width:640px){.ycov{width:78px;margin-left:12px}}</style>
   <p class="kick">Offline</p>
   <h1>My Offline <i>Experiences.</i></h1>
   <p class="olede" id="yIntro"></p>
@@ -592,7 +599,10 @@ h1{font-weight:700}
     var picks = {}; (shelf && Array.isArray(shelf.picks) ? shelf.picks : []).forEach(function (p) { if (p && p.title) picks[str(p.title).toLowerCase()] = p; });
     var E = (Array.isArray(D.entries) ? D.entries : []).map(function (x) {
       x = x || {};
-      return { d: iso(x.date), k: str(x.kind), t: str(x.title), w: names(x.with), at: str(x.where), n: str(x.note), pic: local(x.photo), shelf: picks[str(x.shelf).toLowerCase()] || null };
+      var k = str(x.kind), kk = kinds.filter(function (q) { return q.name.toLowerCase() === k.toLowerCase(); })[0];
+      var art = /^(movie|tv show|album)$/i.test(str(x.cover_type)) ? str(x.cover_type).toLowerCase() : '';
+      return { d: iso(x.date), k: kk ? kk.name : k, t: str(x.title), w: names(x.with), at: str(x.where), n: str(x.note), pic: local(x.photo), shelf: picks[str(x.shelf).toLowerCase()] || null,
+        art: art, cover: local(x.cover), by: str(x.by) };
     }).filter(function (x) { return x.d && (x.t || x.k); });
     var years = []; E.forEach(function (x) { var y = x.d.slice(0, 4); if (years.indexOf(y) < 0) years.push(y); });
     var now = String(new Date().getFullYear()); if (years.indexOf(now) < 0) years.push(now);
@@ -627,6 +637,14 @@ h1{font-weight:700}
         by[m].forEach(function (x) {
           var dt = new Date(x.d + 'T12:00:00'), a = el('article', 'yent'), day = el('div', 'yday'), body = el('div');
           day.append(el('b', '', dt.getDate()), el('span', '', dt.toLocaleDateString('en-US', { weekday: 'short' })));
+          // cover art (Dec 22): your own or the one the Action found; a typed cover until there is one; or the Library's, for an On the shelf title
+          var cov = x.cover || (x.shelf && local(x.shelf.cover)) || '';
+          if (cov || x.art) {
+            var cw = el('div', 'ycov' + (x.art === 'album' || (x.shelf && x.shelf.shelf === 'music') ? ' sq' : ''));
+            if (cov) { var ci0 = el('img'); ci0.src = cov; ci0.alt = ''; ci0.loading = 'lazy'; cw.append(ci0); }
+            else { cw.classList.add('typed'); cw.append(el('b', '', x.t), el('span', '', x.by || (x.art === 'tv show' ? 'TV' : x.art))); }
+            body.append(cw);
+          }
           if (x.k) body.append(el('span', 'ykind', x.k));
           if (x.t) body.append(el('h3', '', x.t));
           if (x.w.length) body.append(el('p', 'ywith', 'with ' + joinNames(x.w)));
@@ -635,7 +653,6 @@ h1{font-weight:700}
           if (x.n) body.append(el('p', 'yn', x.n));
           if (x.shelf) {
             var s = el('a', 'yshelf'); s.href = '/offline/library/#' + (/^(books|music|movies)$/.test(x.shelf.shelf) ? x.shelf.shelf : 'books');
-            var cv = local(x.shelf.cover); if (cv) { var ci = el('img'); ci.src = cv; ci.alt = ''; ci.loading = 'lazy'; s.append(ci); }
             s.append('On the shelf →'); body.append(s);
           }
           a.append(day, body); list.append(a);
