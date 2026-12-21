@@ -1,16 +1,60 @@
 {
   "_how": "Edit in Pages CMS (Experiences), or by hand. intro is the line under the title. kinds is your own list (name, and plural for the totals): add, rename or remove any; a kind typed on an entry that isn't in the list still counts, and a kind with no entries that year doesn't show. years: a short label for a year's button (like practice) and a note under its list. entries: date (YYYY-MM-DD), kind, title, with (first names), where (never an address), note (one line), photo (optional, in offline/experiences-photos/), shelf (optional: a Library title, to show its cover).",
-  "intro": "The offline things I do with other people, from dinners to movie nights.",
+  "intro": "The offline things I do with other people, from dinners and movie nights to board games and cocktail hours.",
   "kinds": [
-    {"name": "Dinner", "plural": "Dinners"},
-    {"name": "Movie night", "plural": "Movie nights"},
-    {"name": "Show", "plural": "Shows"},
-    {"name": "Game night", "plural": "Game nights"},
-    {"name": "Outing", "plural": "Outings"},
-    {"name": "Hobby", "plural": "Hobbies"}
+    {
+      "name": "Dinner",
+      "plural": "Dinners"
+    },
+    {
+      "name": "Movie night",
+      "plural": "Movie nights"
+    },
+    {
+      "name": "Show",
+      "plural": "Shows"
+    },
+    {
+      "name": "Game night",
+      "plural": "Game nights"
+    },
+    {
+      "name": "Outing",
+      "plural": "Outings"
+    },
+    {
+      "name": "Hobby",
+      "plural": "Hobbies"
+    }
   ],
   "years": [
-    {"year": 2026, "label": "practice", "note": "Practice run: the last days of 2026 and the holiday break."}
+    {
+      "year": 2026,
+      "label": "practice",
+      "note": "Practice run: the last days of 2026 and the holiday break."
+    }
   ],
-  "entries": []
+  "entries": [
+    {
+      "date": "2026-12-12",
+      "kind": "Movie Night",
+      "title": "The Man Who Invented Christmas",
+      "with": [
+        "Heidi"
+      ],
+      "where": "Home",
+      "note": "A fun take on the classic Christmas Carol story. It's become an annual tradition."
+    },
+    {
+      "date": "2026-11-28",
+      "kind": "Movie Night",
+      "title": "White Christmas",
+      "with": [
+        "Heidi"
+      ],
+      "where": "Home",
+      "note": "A holiday classic we never fail to miss. Snow, Snow, Snow, Snow, SNOW!!",
+      "shelf": "White Christmas, movie"
+    }
+  ]
 }
