@@ -571,7 +571,7 @@ h1{font-weight:700}
 .yent>div:last-child::after{content:"";display:block;clear:both}
 @media (max-width:640px){.ycov{width:78px;margin-left:12px}}</style>
   <p class="kick">Offline</p>
-  <h1>My Offline <i>Experiences.</i></h1>
+  <h1><span id="yH1">2027</span> <i>IRL</i></h1>
   <p class="olede" id="yIntro"></p>
   <nav class="otabs" aria-label="Offline"><a href="/offline/">Start here</a><a href="/offline/library/">Library</a><a href="/offline/beacon/">Beacon</a><a href="/offline/detox/">Detox</a><a href="/offline/lights/">Wall of lights</a><a href="/offline/experiences/" class="on" aria-current="page">Experiences</a></nav><script>(function(n){var a=n&&n.querySelector(".on");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
   <div class="lfilter yyear" id="yYear" role="group" aria-label="Year" hidden></div>
@@ -612,6 +612,7 @@ h1{font-weight:700}
     years.sort().reverse();
     var bar = $('yYear');
     function draw(y) {
+      $('yH1').textContent = y; // the header (Dec 22): "2027 IRL", the year follows the year button
       var L = E.filter(function (x) { return x.d.slice(0, 4) === y; }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
       bar.textContent = '';
       if (years.length > 1) years.forEach(function (v) {
