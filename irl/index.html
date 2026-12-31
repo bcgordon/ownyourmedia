@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IRL</title>
+<meta name="robots" content="noindex">
+<!-- IRL (Dec 30, BC): the quick-add form for My Offline Experiences. Source: oym-hq/source/site/live/irl/; edit it there and copy it here.
+     It lives at oym-apps.pages.dev/irl/ (ownyourmedia.club/irl/ sends you there): saving needs the Cloudflare side, /irl/save in _worker.js. -->
+<script>if (/^(www\.)?ownyourmedia\.club$/.test(location.hostname)) location.replace('https://oym-apps.pages.dev/irl/');</script>
+<meta name="theme-color" content="#F2EBD9">
+<meta name="apple-mobile-web-app-title" content="IRL">
+<link rel="apple-touch-icon" href="/assets/club-apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/assets/club-favicon-32.png">
+<link rel="manifest" href="/irl/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#C8442B;--gold:#D9A441;--paper:#F2EBD9;--sheet:#FAF5E9;--ink:#1C1B19;--muted:#6E665A;--pen:#1c2a6b;--rule:rgba(42,39,36,.25);--tw:"American Typewriter","Special Elite",Courier,monospace}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.45 var(--tw)}
+.phone{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#app{flex:1;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.link{background:none;border:0;padding:0 4px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+header{padding:20px 20px 12px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:34px;line-height:1.05;font-weight:400;margin:0}h1 em{font-style:normal;color:var(--red)}
+.bars{height:16px;background:linear-gradient(#C2503A 0 4px,transparent 4px 6px,#DEAE5B 6px 10px,transparent 10px 12px,#2E2D28 12px)}
+form{padding:4px 20px 0;flex:1}
+fieldset{border:0;margin:20px 0 0;padding:0}legend,.lab{display:block;padding:0;font-weight:700;margin-bottom:8px}
+.lab small,legend small{font-weight:400;color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:6px 14px;border:1.5px solid var(--ink);background:var(--sheet);border-radius:4px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#F4EDE0}
+.chips .new{border-style:dashed;border-color:var(--muted)}
+input[type=text],input[type=date],input[type=email],input[type=password],textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:4px;background:#fffdf6}
+.add{margin-top:8px}.hint{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.save{position:sticky;bottom:0;margin:24px -20px 0;padding:12px 20px calc(22px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--rule)}
+.big{width:100%;min-height:56px;border:0;border-radius:4px;background:var(--red);color:#fff;font-size:21px}
+#err{margin:0 0 8px;color:#a82f19}
+#done{padding:8px 20px calc(28px + env(safe-area-inset-bottom,0px));flex:1}
+.ent{display:grid;grid-template-columns:56px 1fr;gap:14px;padding:22px 0;border-block:1px dashed var(--rule);margin:18px 0}
+.day{text-align:center;color:var(--red);font-size:14px}.day b{display:block;font-size:32px;line-height:1;font-weight:400;color:var(--ink)}
+.kind{color:var(--red);font-size:15px}.ent h2{margin:4px 0 0;font-size:24px;line-height:1.15;font-weight:400;overflow-wrap:anywhere}
+.with{margin:6px 0 0;color:var(--pen);font-weight:700}.at{margin:2px 0 0;color:var(--muted);font-size:16px}.nt{margin:8px 0 0}
+.ent img{max-width:100%;margin-top:12px;border:7px solid #fff;box-shadow:0 5px 12px rgba(0,0,0,.2)}
+#in{padding:4px 20px 28px}#in .big{margin-top:24px}#inErr{color:#a82f19}.big:disabled{opacity:.6}a{color:inherit}
+</style>
+</head>
+<body>
+<main class="phone">
+<section id="signin" hidden><header><h1><em>IRL</em></h1></header><div class="bars"></div>
+<form id="in"><p>Sign in once with your myShelf email and password.</p>
+<label class="lab" for="email">Email</label><input type="email" id="email" autocomplete="username" required>
+<label class="lab" for="pw" style="margin-top:16px">Password</label><input type="password" id="pw" autocomplete="current-password" required>
+<button class="big" id="inGo">Sign in</button><p id="inErr" role="alert"></p>
+<p class="hint">Forgot it? Reset it in <a href="https://myshelf.ownyourmedia.club/myshelf/">myShelf</a>, then come back.</p></form></section>
+<section id="app" hidden><header><h1><span id="yr"></span> <em>IRL</em></h1></header><div class="bars"></div>
+<form id="f" novalidate>
+<fieldset><legend>What was it?</legend><div class="chips" id="kind"></div><input class="add" type="text" id="kindNew" placeholder="A new kind" aria-label="A new kind" hidden></fieldset>
+<fieldset><label class="lab" for="title" id="tl">Title</label><input type="text" id="title" autocomplete="off"><p class="hint" id="cov" hidden></p></fieldset>
+<fieldset><legend>With <small>first names</small></legend><div class="chips" id="with"></div><input class="add" type="text" id="withNew" placeholder="First name, then return" aria-label="Add a first name" hidden></fieldset>
+<fieldset><legend>Where</legend><div class="chips" id="where"></div><input class="add" type="text" id="whereNew" placeholder="The place's name, never an address" aria-label="A new place" hidden></fieldset>
+<fieldset><legend>When</legend><div class="chips" id="when"></div><input class="add" type="date" id="date" aria-label="Date" hidden></fieldset>
+<fieldset><label class="lab" for="note">Your one line <small>optional</small></label><textarea id="note" rows="2"></textarea></fieldset>
+<fieldset><div class="chips"><button type="button" class="new" id="pb">+ Photo</button></div><input type="file" id="photo" accept="image/*" hidden><p class="hint">Its location comes off before it leaves your phone. Skip ones that show where someone lives.</p></fieldset>
+<div class="save"><p id="err" role="alert" hidden></p><button class="big" id="go">Add it</button></div>
+</form></section>
+<section id="done" hidden><header style="padding-inline:0"><h1>Added.</h1></header><p style="margin:0">On the <a href="https://ownyourmedia.club/offline/experiences/">Experiences page</a> in about a minute.</p><div class="ent" id="ent"></div>
+<button class="big" type="button" id="again">Add another</button><p id="err2" role="alert" style="color:#a82f19" hidden></p><p><button class="link" type="button" id="edit">Fix something</button> <button class="link" type="button" id="undo">Take it back off</button></p></section>
+</main>
+<script src="/irl/irl.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2c3c0cf6367140999d0d1c59ae6a5626"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
