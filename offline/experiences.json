@@ -134,7 +134,8 @@
         "Charli"
       ],
       "where": "Home",
-      "cover_type": "Movie"
+      "cover_type": "Movie",
+      "cover": "/offline/covers/fellowship-of-the-ring-movie.webp"
     }
   ]
 }
