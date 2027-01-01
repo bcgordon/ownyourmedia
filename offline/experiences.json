@@ -124,6 +124,17 @@
       "where": "Anchor Fish and Chips",
       "note": "A tradition going back to the early 21st century. OG college friends still meeting to celebrate the holidays every year.",
       "photo": "/offline/experiences-photos/img-0813.jpg"
+    },
+    {
+      "date": "2026-12-30",
+      "kind": "Movie night",
+      "title": "Fellowship of the Ring",
+      "with": [
+        "Heidi",
+        "Charli"
+      ],
+      "where": "Home",
+      "cover_type": "Movie"
     }
   ]
 }
