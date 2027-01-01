@@ -136,6 +136,16 @@
       "where": "Home",
       "cover_type": "Movie",
       "cover": "/offline/covers/fellowship-of-the-ring-movie.webp"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "Theater",
+      "title": "And Then There Were None",
+      "with": [
+        "Charli"
+      ],
+      "where": "Guthrie Theater",
+      "photo": "/offline/experiences-photos/irl-mycdt2qhp2lw.jpg"
     }
   ]
 }
