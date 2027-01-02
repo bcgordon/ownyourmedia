@@ -177,6 +177,18 @@
       ],
       "where": "Home",
       "photo": "/offline/experiences-photos/irl-mydyui8iugaa.jpg"
+    },
+    {
+      "date": "2027-01-01",
+      "kind": "Movie night",
+      "title": "The Two Towers",
+      "with": [
+        "Heidi",
+        "JJ"
+      ],
+      "where": "Home",
+      "photo": "/offline/experiences-photos/irl-mydyws6p8k6g.jpg",
+      "cover_type": "Movie"
     }
   ]
 }
