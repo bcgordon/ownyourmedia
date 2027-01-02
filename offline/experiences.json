@@ -188,7 +188,8 @@
       ],
       "where": "Home",
       "photo": "/offline/experiences-photos/irl-mydyws6p8k6g.jpg",
-      "cover_type": "Movie"
+      "cover_type": "Movie",
+      "cover": "/offline/covers/the-two-towers-movie.webp"
     }
   ]
 }
