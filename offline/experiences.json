@@ -166,6 +166,16 @@
         "Heidi"
       ],
       "where": "Home"
+    },
+    {
+      "date": "2027-01-01",
+      "kind": "Full Album Listen",
+      "title": "Minari (vinyl)",
+      "with": [
+        "Heidi",
+        "JJ"
+      ],
+      "where": "Home"
     }
   ]
 }
